@@ -1,0 +1,21 @@
+{
+  "frames": 10000,
+  "base": {
+    "min": 9.728200000000001,
+    "median": 9.880600000000001,
+    "max": 9.970300000000009,
+    "spread": 2.450256057324532,
+    "uiNotifications": 10000,
+    "alarms": 1
+  },
+  "throttle70": {
+    "min": 7.69619999999999,
+    "median": 7.754599999999996,
+    "max": 7.903399999999976,
+    "spread": 2.6719624480951456,
+    "uiNotifications": 4999,
+    "alarms": 1
+  },
+  "callReductionPct": 50.01,
+  "timeReductionPct": 21.516911928425444
+}
