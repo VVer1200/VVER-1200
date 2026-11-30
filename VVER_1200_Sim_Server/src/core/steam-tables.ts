@@ -96,7 +96,7 @@ export class SteamTables {
   /**
    * Specific isobaric heat capacity of water c_p [J/(kg*K)].
    */
-  static cp_water(T_K: number, P_Pa: number): number {
+  static cp_water(T_K: number, _P_Pa: number): number {
     const T_C = T_K - 273.15;
     return Math.min(8000.0, 4200.0 + 1.2 * T_C + 0.015 * T_C * T_C);
   }

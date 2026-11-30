@@ -26,6 +26,12 @@ jobs:
         working-directory: VVER_1200_Sim_Server
         run: npm install
 
+      - name: Run TypeScript Type Check & ESLint
+        working-directory: VVER_1200_Sim_Server
+        run: |
+          npm run typecheck
+          npm run lint
+
       - name: Run 16 Automated Physics Validation Tests
         working-directory: VVER_1200_Sim_Server
         run: npm run simulation:test
