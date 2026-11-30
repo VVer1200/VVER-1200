@@ -10,6 +10,7 @@ import * as path from 'path';
 import { WebSocketServer, WebSocket } from 'ws';
 import { ReactorEngine } from './simulation/reactor-engine.js';
 import { ControlInputs } from './core/types.js';
+import { clampFinite, finiteOrFallback } from './control/command-sanitizer.js';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const MODE = process.env.NODE_ENV || 'development';
@@ -80,7 +81,7 @@ function applyCommand(cmd: { action: string; [key: string]: any }) {
 
     // 2. СУЗ и реактивность
     case 'SET_ROD_TARGET':
-      currentInputs.rodPositionTarget = Math.max(0.0, Math.min(1.0, Number(cmd.value)));
+      currentInputs.rodPositionTarget = clampFinite(cmd.value, 0.0, 1.0, currentInputs.rodPositionTarget);
       break;
     case 'SET_ROD_MODE':
       currentInputs.rodControlMode = cmd.value === 'AUTO' ? 'AUTO' : 'MANUAL';
@@ -94,7 +95,7 @@ function applyCommand(cmd: { action: string; [key: string]: any }) {
       if (currentInputs.pureWaterPumpActive) currentInputs.boronPumpActive = false;
       break;
     case 'SET_BORON_RATE':
-      currentInputs.boronInjectionRate = Number(cmd.value);
+      currentInputs.boronInjectionRate = finiteOrFallback(cmd.value, currentInputs.boronInjectionRate);
       break;
     case 'TRIP_AZ':
       currentInputs.manualScram = true;
@@ -111,7 +112,7 @@ function applyCommand(cmd: { action: string; [key: string]: any }) {
       break;
     }
     case 'SET_RCP_SPEED':
-      currentInputs.rcpSpeedTarget = Math.max(0.2, Math.min(1.0, Number(cmd.value)));
+      currentInputs.rcpSpeedTarget = clampFinite(cmd.value, 0.2, 1.0, currentInputs.rcpSpeedTarget);
       break;
 
     // 4. Компенсатор давления
@@ -119,10 +120,10 @@ function applyCommand(cmd: { action: string; [key: string]: any }) {
       currentInputs.pzrControlMode = cmd.value === 'AUTO' ? 'AUTO' : 'MANUAL';
       break;
     case 'SET_PZR_SPRAY':
-      currentInputs.pzrSprayValveTarget = Math.max(0.0, Math.min(1.0, Number(cmd.value)));
+      currentInputs.pzrSprayValveTarget = clampFinite(cmd.value, 0.0, 1.0, currentInputs.pzrSprayValveTarget);
       break;
     case 'SET_PZR_HEATERS':
-      currentInputs.pzrHeaterPowerTarget = Math.max(0.0, Math.min(2.52, Number(cmd.value)));
+      currentInputs.pzrHeaterPowerTarget = clampFinite(cmd.value, 0.0, 2.52, currentInputs.pzrHeaterPowerTarget);
       break;
 
     // 5. Парогенераторы и питательная вода
@@ -130,22 +131,22 @@ function applyCommand(cmd: { action: string; [key: string]: any }) {
       currentInputs.feedwaterControlMode = cmd.value === 'AUTO' ? 'AUTO' : 'MANUAL';
       break;
     case 'SET_FW_FLOW':
-      currentInputs.feedwaterFlowTarget = Math.max(0.0, Math.min(2400.0, Number(cmd.value)));
+      currentInputs.feedwaterFlowTarget = clampFinite(cmd.value, 0.0, 2400.0, currentInputs.feedwaterFlowTarget);
       break;
 
     // 6. Турбоустановка и редукционные установки
     case 'SET_TURBINE_VALVE':
-      currentInputs.turbineValveTarget = Math.max(0.0, Math.min(1.1, Number(cmd.value)));
+      currentInputs.turbineValveTarget = clampFinite(cmd.value, 0.0, 1.1, currentInputs.turbineValveTarget);
       break;
     case 'TRIP_TURBINE':
       currentInputs.turbineStopValvesOpen = Boolean(cmd.value);
       console.log(`[SERVER] Стопорные клапаны турбины (СК ТП): ${currentInputs.turbineStopValvesOpen ? 'ОТКРЫТЫ' : 'ПОСАЖЕНЫ (ТРИП ТУРБИНЫ)'}`);
       break;
     case 'SET_BRU_K':
-      currentInputs.bruKTarget = Number(cmd.value);
+      currentInputs.bruKTarget = finiteOrFallback(cmd.value, currentInputs.bruKTarget);
       break;
     case 'SET_BRU_A':
-      currentInputs.bruATarget = Number(cmd.value);
+      currentInputs.bruATarget = finiteOrFallback(cmd.value, currentInputs.bruATarget);
       break;
     case 'TOGGLE_GRID':
       currentInputs.gridConnected = Boolean(cmd.value);
