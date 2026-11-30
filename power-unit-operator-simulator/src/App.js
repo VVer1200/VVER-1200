@@ -87,6 +87,7 @@ export default function App() {
         });
         const unsubStatus = simulatorService.onStatusChange((status) => {
             setConnectionStatus(status);
+            if (status !== 'connected') setTelemetry(current => ({ ...current, isRealData: false }));
         });
         const unsubAlarm = simulatorService.onAlarm(({ text }) => {
             setJournal((current) => [
@@ -98,6 +99,7 @@ export default function App() {
             unsubTelemetry();
             unsubStatus();
             unsubAlarm();
+            simulatorService.disconnect();
         };
     }, []);
     // Таймер учебной сессии
@@ -147,4 +149,3 @@ export default function App() {
       </div>
     </div>);
 }
-

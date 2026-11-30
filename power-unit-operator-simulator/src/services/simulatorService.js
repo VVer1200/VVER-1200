@@ -38,6 +38,9 @@ class SimulatorService {
         this.url = DEFAULT_WS_URL;
         this.status = 'disconnected'; // 'connected' | 'connecting' | 'disconnected'
         this.reconnectTimer = null;
+        this.connectionTimer = null;
+        this.active = false;
+        this.attempts = 0;
         this.telemetryListeners = new Set();
         this.statusListeners = new Set();
         this.alarmListeners = new Set();
@@ -46,61 +49,70 @@ class SimulatorService {
         this.lastUpdateTimestamp = 0;
     }
     connect(url = DEFAULT_WS_URL) {
+        if (this.active) return;
+        this.active = true;
+        this.attempts = 0;
         this.url = url;
-        if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
-            return;
-        }
+        this._open();
+    }
+    _open() {
         this._setStatus('connecting');
         try {
-            this.ws = new WebSocket(this.url);
-            this.ws.onopen = () => {
-                this._setStatus('connected');
-                if (this.reconnectTimer) {
-                    clearTimeout(this.reconnectTimer);
-                    this.reconnectTimer = null;
-                }
-            };
-            this.ws.onclose = () => {
+            const socket = new WebSocket(this.url);
+            this.ws = socket;
+            const fail = () => {
+                if (this.ws !== socket) return;
+                this._release();
                 this._setStatus('disconnected');
                 this._scheduleReconnect();
             };
-            this.ws.onerror = () => {
-                this._setStatus('disconnected');
+            this.connectionTimer = setTimeout(fail, 5000);
+            socket.onopen = () => {
+                if (this.ws !== socket) return;
+                clearTimeout(this.connectionTimer);
+                this.connectionTimer = null;
+                this.attempts = 0;
+                this._setStatus('connected');
             };
-            this.ws.onmessage = (event) => {
+            socket.onclose = fail;
+            socket.onerror = fail;
+            socket.onmessage = event => {
+                if (this.ws !== socket) return;
                 try {
                     const data = JSON.parse(event.data);
-                    if (data.type === 'TELEMETRY') {
-                        this._handleTelemetry(data);
-                    }
-                }
-                catch (e) {
-                    console.error('[SimulatorService] Ошибка парсинга сообщения:', e);
-                }
+                    if (data.type === 'TELEMETRY') this._handleTelemetry(data);
+                } catch (e) { console.error('Invalid message:', e); }
             };
-        }
-        catch (e) {
+        } catch (e) {
+            this._release();
             this._setStatus('disconnected');
             this._scheduleReconnect();
         }
     }
+    _release() {
+        clearTimeout(this.connectionTimer);
+        clearTimeout(this.reconnectTimer);
+        this.connectionTimer = this.reconnectTimer = null;
+        const socket = this.ws;
+        this.ws = null;
+        this.lastTelemetry = null;
+        this.lastUpdateTimestamp = 0;
+        if (!socket) return;
+        socket.onopen = socket.onclose = socket.onerror = socket.onmessage = null;
+        if (socket.readyState < 2) socket.close();
+    }
     disconnect() {
-        if (this.reconnectTimer) {
-            clearTimeout(this.reconnectTimer);
-            this.reconnectTimer = null;
-        }
-        if (this.ws) {
-            this.ws.close();
-            this.ws = null;
-        }
+        this.active = false;
+        this._release();
         this._setStatus('disconnected');
     }
     _scheduleReconnect() {
-        if (this.reconnectTimer)
-            return;
+        if (!this.active || this.reconnectTimer !== null) return;
+        if (this.attempts >= 3) { this.active = false; return; }
+        this.attempts++;
         this.reconnectTimer = setTimeout(() => {
             this.reconnectTimer = null;
-            this.connect(this.url);
+            if (this.active) this._open();
         }, 2000);
     }
     _setStatus(status) {
@@ -229,4 +241,3 @@ class SimulatorService {
 }
 export const simulatorService = new SimulatorService();
 export default simulatorService;
-
