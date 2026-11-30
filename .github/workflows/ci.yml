@@ -30,6 +30,10 @@ jobs:
         working-directory: VVER_1200_Sim_Server
         run: npm run simulation:test
 
+      - name: Run Protection Subsystem Unit Tests
+        working-directory: VVER_1200_Sim_Server
+        run: npm run test:protection
+
       - name: Build TypeScript Project
         working-directory: VVER_1200_Sim_Server
         run: npm run build
