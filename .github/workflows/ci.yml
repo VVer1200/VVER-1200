@@ -61,6 +61,10 @@ jobs:
         working-directory: power-unit-operator-simulator
         run: npm install
 
+      - name: Run AZConfirmModal Unit Tests
+        working-directory: power-unit-operator-simulator
+        run: npm test -- --watchAll=false src/components/__tests__/AZConfirmModal.test.js
+
       - name: Build Production Bundle
         working-directory: power-unit-operator-simulator
         run: npm run build
