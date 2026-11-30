@@ -40,6 +40,10 @@ jobs:
         working-directory: VVER_1200_Sim_Server
         run: npm run test:protection
 
+      - name: Run Command Sanitizer Fault-Injection Tests
+        working-directory: VVER_1200_Sim_Server
+        run: npm run test:commands
+
       - name: Build TypeScript Project
         working-directory: VVER_1200_Sim_Server
         run: npm run build
