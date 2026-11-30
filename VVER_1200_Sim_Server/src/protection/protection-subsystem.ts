@@ -108,3 +108,5 @@ export class ProtectionSubsystem {
     return alarms;
   }
 }
+
+const unusedGateCheck = 1;

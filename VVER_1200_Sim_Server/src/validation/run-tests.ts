@@ -6,6 +6,7 @@
 
 import { ReactorEngine } from '../simulation/reactor-engine.js';
 import { ControlInputs } from '../core/types.js';
+import { ScenarioEngine } from '../scenarios/scenario-engine.js';
 
 interface TestResult {
   name: string;

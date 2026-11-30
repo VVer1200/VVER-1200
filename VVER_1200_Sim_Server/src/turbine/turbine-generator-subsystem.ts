@@ -84,8 +84,8 @@ export class TurbineGeneratorSubsystem {
     const M_turb = (N_turb_mech * 1e6) / currentOmega; // N*m
 
     // Rotor Inertia and Generator Electromechanics
-    let next_omega: number;
-    let P_electric: number;
+    let next_omega = omega_turb;
+    let P_electric = 0.0;
 
     if (equipment.gridBreakerClosed) {
       // Synchronized to infinite grid: frequency is firmly governed by 50.0 Hz grid
