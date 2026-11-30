@@ -8,6 +8,8 @@
     "start": "tsx src/server.ts",
     "server": "tsx src/server.ts",
     "simulation:test": "tsx src/validation/run-tests.ts",
+    "test:protection": "tsx --test src/validation/protection-subsystem.test.ts",
+    "test:protection:coverage": "node --experimental-test-coverage --import tsx --test src/validation/protection-subsystem.test.ts",
     "simulation:demo": "tsx src/cli/demo.ts",
     "simulation:export": "tsx src/cli/export-csv.ts",
     "TEST:SERVER": "tsx src/TEST_SERVER.ts"
