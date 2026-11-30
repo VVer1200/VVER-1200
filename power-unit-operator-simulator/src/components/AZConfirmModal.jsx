@@ -25,7 +25,8 @@ export const AZConfirmModal = ({ isOpen, onConfirm, onCancel, timeoutSeconds = 1
             setSecondsLeft((prev) => {
                 if (prev <= 1) {
                     clearInterval(intervalId);
-                    onCancel();
+                    if (typeof onCancel === 'function')
+                        onCancel();
                     return 0;
                 }
                 return prev - 1;
@@ -36,11 +37,18 @@ export const AZConfirmModal = ({ isOpen, onConfirm, onCancel, timeoutSeconds = 1
     if (!isOpen)
         return null;
     const handleConfirm = () => {
-        onConfirm({
-            action: 'SCRAM_MANUAL',
-            timestamp: Date.now(),
-            rodGroup: 'ALL_SUZ'
-        });
+        if (typeof onConfirm === 'function') {
+            onConfirm({
+                action: 'SCRAM_MANUAL',
+                timestamp: Date.now(),
+                rodGroup: 'ALL_SUZ'
+            });
+        }
+    };
+    const handleCancel = () => {
+        if (typeof onCancel === 'function') {
+            onCancel();
+        }
     };
     return (<div className="az-modal-overlay" style={overlayStyle}>
       <div className="az-modal-card" style={cardStyle}>
@@ -60,7 +68,7 @@ export const AZConfirmModal = ({ isOpen, onConfirm, onCancel, timeoutSeconds = 1
           <span>Подтверждаю осознанность аварийного воздействия</span>
         </label>
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
-          <button type="button" onClick={onCancel} style={cancelBtnStyle}>
+          <button type="button" onClick={handleCancel} style={cancelBtnStyle}>
             Отмена (Esc)
           </button>
           <button type="button" disabled={!isArmed} onClick={handleConfirm} style={isArmed ? confirmActiveBtnStyle : confirmDisabledBtnStyle}>

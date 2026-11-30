@@ -35,6 +35,12 @@ describe('AZConfirmModal Component (Боевая реализация)', () => {
         fireEvent.click(screen.getByRole('button', { name: /Отмена/i }));
         expect(onCancelMock).toHaveBeenCalledTimes(1);
     });
+    test('не падает с TypeError при отсутствии onCancel и onConfirm (DEF-UI-1)', () => {
+        render(<AZConfirmModal isOpen={true} />);
+        expect(() => fireEvent.click(screen.getByRole('button', { name: /Отмена/i }))).not.toThrow();
+        fireEvent.click(screen.getByRole('checkbox'));
+        expect(() => fireEvent.click(screen.getByRole('button', { name: /СБРОСИТЬ АЗ-1/i }))).not.toThrow();
+    });
 });
 describe('MockAZConfirmModal Component (Подмена для автотестов)', () => {
     test('мгновенно вызывает onConfirm при isOpen = true без рендеринга DOM', () => {
