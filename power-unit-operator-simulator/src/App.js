@@ -139,7 +139,7 @@ export default function App() {
         <main className="content">
           {page === 'dashboard' && (<DashboardPage session={session} operator={operator} scenario={scenario} journal={journal} telemetry={telemetry} setPage={setPage} connectionStatus={connectionStatus}/>)}
           {page === 'create' && (<CreateTrainingPage scenarios={scenarios} onStart={startSession}/>)}
-          {page === 'live' && (<LiveMonitorPage session={session} operator={operator} scenario={scenario} telemetry={telemetry} addLog={addLog} onFinish={finishSession}/>)}
+          {page === 'live' && (<LiveMonitorPage session={session} operator={operator} scenario={scenario} telemetry={telemetry} connectionStatus={connectionStatus} addLog={addLog} onFinish={finishSession}/>)}
           {page === 'journal' && (<JournalPage journal={journal} session={session} operator={operator} scenario={scenario}/>)}
           {page === 'results' && <ResultsPage rows={results}/>}
           {page === 'scenarios' && <ScenariosPage scenarios={scenarios} setPage={setPage}/>}

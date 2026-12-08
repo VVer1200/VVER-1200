@@ -43,6 +43,7 @@ function getDefaultInputs(): ControlInputs {
 }
 
 let currentInputs: ControlInputs = getDefaultInputs();
+let latestTelemetry: Record<string, unknown> | null = null;
 
 // Функция применения управляющих команд
 function applyCommand(cmd: { action: string; [key: string]: any }) {
@@ -97,6 +98,7 @@ function applyCommand(cmd: { action: string; [key: string]: any }) {
     case 'SET_BORON_RATE':
       currentInputs.boronInjectionRate = finiteOrFallback(cmd.value, currentInputs.boronInjectionRate);
       break;
+    case 'SCRAM':
     case 'TRIP_AZ':
       currentInputs.manualScram = true;
       console.log('[SERVER] СРАБОТАЛА АВАРИЙНАЯ ЗАЩИТА АЗ-1 (РУЧНОЙ СБРОС СТЕРЖНЕЙ)!');
@@ -200,6 +202,17 @@ const server = http.createServer((req, res) => {
       inputs: currentInputs,
       isSteadyState: engine.getState().diagnostics.isSteadyState
     }));
+    return;
+  }
+
+  if (parsedUrl.pathname === '/api/telemetry' && req.method === 'GET') {
+    if (!latestTelemetry) {
+      res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ error: 'Telemetry not initialized yet' }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(latestTelemetry));
     return;
   }
 
@@ -324,6 +337,7 @@ setInterval(() => {
     }
   };
 
+  latestTelemetry = telemetry;
   const message = JSON.stringify(telemetry);
 
   for (const client of wss.clients) {

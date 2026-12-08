@@ -4,6 +4,19 @@
  * @description Модуль WebSocket связи клиентской панели экзаменатора с сервером симулятора ВВЭР-1200.
  */
 const DEFAULT_WS_URL = process.env.REACT_APP_SIM_WS_URL || 'ws://localhost:3000';
+
+const safeNumber = (value, fallback = 0) => (
+    typeof value === 'number' && Number.isFinite(value) ? value : fallback
+);
+
+const safeFixed = (value, digits, fallback = 0) => (
+    Number(safeNumber(value, fallback).toFixed(digits))
+);
+
+const safeRound = (value, fallback = 0) => (
+    Math.round(safeNumber(value, fallback))
+);
+
 export const ALARM_NAMES = {
     LAMP_AZ1: 'Срабатывание аварийной защиты АЗ-1 (сброс стержней СУЗ)',
     LAMP_AZ2: 'Срабатывание аварийной защиты АЗ-2',
@@ -32,12 +45,14 @@ export const ALARM_NAMES = {
     LAMP_BORON_INJECTION: 'Подача борного концентрата в 1-й контур',
     LAMP_PURE_WATER: 'Подача чистой воды (дилюция)',
 };
-class SimulatorService {
+
+export class SimulatorService {
     constructor() {
         this.ws = null;
         this.url = DEFAULT_WS_URL;
         this.status = 'disconnected'; // 'connected' | 'connecting' | 'disconnected'
         this.reconnectTimer = null;
+        this.shouldReconnect = true;
         this.telemetryListeners = new Set();
         this.statusListeners = new Set();
         this.alarmListeners = new Set();
@@ -45,32 +60,55 @@ class SimulatorService {
         this.lastTelemetry = null;
         this.lastUpdateTimestamp = 0;
     }
+
     connect(url = DEFAULT_WS_URL) {
         this.url = url;
+        this.shouldReconnect = true;
         if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
             return;
         }
         this._setStatus('connecting');
         try {
-            this.ws = new WebSocket(this.url);
-            this.ws.onopen = () => {
+            const socket = new WebSocket(this.url);
+            this.ws = socket;
+
+            socket.onopen = () => {
+                if (this.ws !== socket) {
+                    return;
+                }
+                this.lastUpdateTimestamp = 0;
                 this._setStatus('connected');
                 if (this.reconnectTimer) {
                     clearTimeout(this.reconnectTimer);
                     this.reconnectTimer = null;
                 }
             };
-            this.ws.onclose = () => {
+
+            socket.onclose = () => {
+                if (this.ws !== socket) {
+                    return;
+                }
+                this.ws = null;
                 this._setStatus('disconnected');
-                this._scheduleReconnect();
+                if (this.shouldReconnect) {
+                    this._scheduleReconnect();
+                }
             };
-            this.ws.onerror = () => {
+
+            socket.onerror = () => {
+                if (this.ws !== socket) {
+                    return;
+                }
                 this._setStatus('disconnected');
             };
-            this.ws.onmessage = (event) => {
+
+            socket.onmessage = (event) => {
+                if (this.ws !== socket) {
+                    return;
+                }
                 try {
                     const data = JSON.parse(event.data);
-                    if (data.type === 'TELEMETRY') {
+                    if (data && data.type === 'TELEMETRY') {
                         this._handleTelemetry(data);
                     }
                 }
@@ -80,38 +118,57 @@ class SimulatorService {
             };
         }
         catch (e) {
+            this.ws = null;
             this._setStatus('disconnected');
-            this._scheduleReconnect();
+            if (this.shouldReconnect) {
+                this._scheduleReconnect();
+            }
         }
     }
+
     disconnect() {
+        this.shouldReconnect = false;
         if (this.reconnectTimer) {
             clearTimeout(this.reconnectTimer);
             this.reconnectTimer = null;
         }
         if (this.ws) {
-            this.ws.close();
+            const socket = this.ws;
             this.ws = null;
+            socket.onopen = null;
+            socket.onclose = null;
+            socket.onerror = null;
+            socket.onmessage = null;
+            socket.close();
         }
         this._setStatus('disconnected');
     }
+
     _scheduleReconnect() {
-        if (this.reconnectTimer)
+        if (!this.shouldReconnect || this.reconnectTimer) {
             return;
+        }
         this.reconnectTimer = setTimeout(() => {
             this.reconnectTimer = null;
-            this.connect(this.url);
+            if (this.shouldReconnect) {
+                this.connect(this.url);
+            }
         }, 2000);
     }
+
     _setStatus(status) {
         if (this.status !== status) {
             this.status = status;
             this.statusListeners.forEach((listener) => listener(status));
         }
     }
+
     _handleTelemetry(data) {
+        if (!data || typeof data !== 'object') {
+            return;
+        }
         // Проверка новых аварийных ламп
-        if (data.lamps) {
+        if (data.lamps && typeof data.lamps === 'object') {
             for (const [lampId, active] of Object.entries(data.lamps)) {
                 if (active && !this.lastLamps[lampId] && ALARM_NAMES[lampId]) {
                     const alarmText = ALARM_NAMES[lampId];
@@ -120,35 +177,43 @@ class SimulatorService {
             }
             this.lastLamps = { ...data.lamps };
         }
-        // Нормализация параметров для UI
+        // Нормализация параметров для UI с защитой от undefined/NaN
+        const rcpStates = Array.isArray(data.rcpStates) && data.rcpStates.length === 4
+            ? data.rcpStates.map(Boolean)
+            : [true, true, true, true];
         const mapped = {
-            power: Number(((typeof data.powerPct === "number" && Number.isFinite(data.powerPct)) ? data.powerPct : 0).toFixed(2)),
-            powerMW: Number(((typeof data.powerMW === "number" && Number.isFinite(data.powerMW)) ? data.powerMW : 0).toFixed(1)),
-            primaryPressure: Number(((typeof data.pPrimMPa === "number" && Number.isFinite(data.pPrimMPa)) ? data.pPrimMPa : 0).toFixed(2)),
-            outletTemp: Number(((typeof data.coreOutTempC === "number" && Number.isFinite(data.coreOutTempC)) ? data.coreOutTempC : 0).toFixed(1)),
-            inletTemp: Number(((typeof data.coreInTempC === "number" && Number.isFinite(data.coreInTempC)) ? data.coreInTempC : 0).toFixed(1)),
-            deltaT: Number(((typeof data.deltaTC === "number" && Number.isFinite(data.deltaTC)) ? data.deltaTC : 0).toFixed(1)),
-            sgLevel: Number(((typeof data.levelSgM === "number" && Number.isFinite(data.levelSgM)) ? data.levelSgM : 0).toFixed(2)),
-            secondaryPressure: Number(((typeof data.pSecMPa === "number" && Number.isFinite(data.pSecMPa)) ? data.pSecMPa : 0).toFixed(2)),
-            electric: Math.round(data.electricMW),
-            rpm: Math.round(data.turbRpm),
-            freq: Number(((typeof data.freqHz === "number" && Number.isFinite(data.freqHz)) ? data.freqHz : 0).toFixed(2)),
-            flowPrimKgS: Math.round(data.flowPrimKgS),
-            levelPzrM: Number(((typeof data.levelPzrM === "number" && Number.isFinite(data.levelPzrM)) ? data.levelPzrM : 0).toFixed(2)),
-            rcpStates: Array.isArray(data.rcpStates) ? data.rcpStates : [true, true, true, true],
-            rcpCountActive: data.rcpCountActive ?? 4,
-            rodPosActual: Number((data.rodPosActual * 100).toFixed(1)),
-            rodPosTarget: Number((data.rodPosTarget * 100).toFixed(1)),
-            valveActual: Number((data.valveActual * 100).toFixed(1)),
+            power: safeFixed(data.powerPct, 2, 0),
+            powerMW: safeFixed(data.powerMW, 1, 0),
+            primaryPressure: safeFixed(data.pPrimMPa, 2, 0),
+            outletTemp: safeFixed(data.coreOutTempC, 1, 0),
+            inletTemp: safeFixed(data.coreInTempC, 1, 0),
+            deltaT: safeFixed(data.deltaTC, 1, 0),
+            sgLevel: safeFixed(data.levelSgM, 2, 0),
+            secondaryPressure: safeFixed(data.pSecMPa, 2, 0),
+            electric: safeRound(data.electricMW, 0),
+            rpm: safeRound(data.turbRpm, 0),
+            freq: safeFixed(data.freqHz, 2, 50),
+            flowPrimKgS: safeRound(data.flowPrimKgS, 0),
+            levelPzrM: safeFixed(data.levelPzrM, 2, 0),
+            rcpStates,
+            rcpCountActive: typeof data.rcpCountActive === 'number' && Number.isFinite(data.rcpCountActive)
+                ? data.rcpCountActive
+                : rcpStates.filter(Boolean).length,
+            rodPosActual: safeFixed(safeNumber(data.rodPosActual, 0) * 100, 1, 0),
+            rodPosTarget: safeFixed(safeNumber(data.rodPosTarget, 0) * 100, 1, 0),
+            valveActual: safeFixed(safeNumber(data.valveActual, 0) * 100, 1, 0),
+            valveTarget: safeFixed(safeNumber(data.valveTarget, 0) * 100, 1, 0),
+            pzrControlMode: data.pzrControlMode || 'AUTO',
+            fwControlMode: data.fwControlMode || 'AUTO',
             scramActive: Boolean(data.scramActive),
             turbineStopValvesOpen: Boolean(data.turbineStopValvesOpen),
             gridBreakerClosed: Boolean(data.gridBreakerClosed),
-            boronPpm: Number(((typeof data.boronPpm === "number" && Number.isFinite(data.boronPpm)) ? data.boronPpm : 0).toFixed(1)),
-            fuelTempC: Number(((typeof data.fuelTempC === "number" && Number.isFinite(data.fuelTempC)) ? data.fuelTempC : 0).toFixed(1)),
-            reactivityTotalPcm: Number(((typeof data.reactivityTotalPcm === "number" && Number.isFinite(data.reactivityTotalPcm)) ? data.reactivityTotalPcm : 0).toFixed(1)),
-            lamps: data.lamps || {},
-            diagnostics: data.diagnostics || {},
-            simTime: data.time || 0,
+            boronPpm: safeFixed(data.boronPpm, 1, 0),
+            fuelTempC: safeFixed(data.fuelTempC, 1, 0),
+            reactivityTotalPcm: safeFixed(data.reactivityTotalPcm, 1, 0),
+            lamps: data.lamps && typeof data.lamps === 'object' ? data.lamps : {},
+            diagnostics: data.diagnostics && typeof data.diagnostics === 'object' ? data.diagnostics : {},
+            simTime: safeNumber(data.time, 0),
             isRealData: true,
         };
         this.lastTelemetry = mapped;
@@ -159,32 +224,47 @@ class SimulatorService {
             this.telemetryListeners.forEach((listener) => listener(mapped));
         }
     }
+
     // Подписки
     onTelemetry(listener) {
         this.telemetryListeners.add(listener);
-        if (this.lastTelemetry)
+        if (this.lastTelemetry) {
             listener(this.lastTelemetry);
+        }
         return () => this.telemetryListeners.delete(listener);
     }
+
     onStatusChange(listener) {
         this.statusListeners.add(listener);
         listener(this.status);
         return () => this.statusListeners.delete(listener);
     }
+
     onAlarm(listener) {
         this.alarmListeners.add(listener);
         return () => this.alarmListeners.delete(listener);
     }
-    // Отправка управляющих команд на сервер
+
+    // Отправка управляющих команд на сервер строго по контракту API_AND_PROTOCOLS.md
     sendCmd(action, value) {
         if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            const payload = typeof value === 'object' ? { action, ...value } : { action, value };
+            let payload;
+            if (value === undefined || value === null) {
+                payload = { action };
+            }
+            else if (typeof value === 'object') {
+                payload = { action, ...value };
+            }
+            else {
+                payload = { action, value };
+            }
             this.ws.send(JSON.stringify(payload));
             return true;
         }
         console.warn('[SimulatorService] Команда не отправлена: нет соединения с сервером');
         return false;
     }
+
     // Специфические воздействия экзаменатора
     injectEvent(label) {
         switch (label) {
@@ -197,36 +277,69 @@ class SimulatorService {
             case 'Отключение генератора от сети':
                 return this.tripGrid();
             case 'Сброс АЗ-1':
+            case 'Аварийная защита':
                 return this.tripAz();
             default:
                 return this.sendCmd('INJECT_FAULT', { fault: label });
         }
     }
+
+    setRodTarget(value) {
+        const clamped = Math.max(0.0, Math.min(1.0, Number(value)));
+        return this.sendCmd('SET_ROD_TARGET', Number.isFinite(clamped) ? clamped : 0.7);
+    }
+
     tripRcp(index = 1) {
         return this.sendCmd('TOGGLE_RCP', { index, value: false });
     }
+
     restoreRcp(index = 1) {
         return this.sendCmd('TOGGLE_RCP', { index, value: true });
     }
+
+    setPzrMode(mode = 'AUTO') {
+        return this.sendCmd('SET_PZR_MODE', mode === 'MANUAL' ? 'MANUAL' : 'AUTO');
+    }
+
+    setPzrHeaters(powerMW = 0.0) {
+        const clamped = Math.max(0.0, Math.min(2.52, Number(powerMW)));
+        return this.sendCmd('SET_PZR_HEATERS', Number.isFinite(clamped) ? clamped : 0.0);
+    }
+
+    setPzrSpray(opening = 0.0) {
+        const clamped = Math.max(0.0, Math.min(1.0, Number(opening)));
+        return this.sendCmd('SET_PZR_SPRAY', Number.isFinite(clamped) ? clamped : 0.0);
+    }
+
     injectPressureSurge() {
-        this.sendCmd('SET_PZR_MODE', 'MANUAL');
-        this.sendCmd('SET_PZR_HEATERS', 2.52);
-        return this.sendCmd('SET_PZR_SPRAY', 0.0);
+        const okMode = this.setPzrMode('MANUAL');
+        const okHeaters = this.setPzrHeaters(2.52);
+        const okSpray = this.setPzrSpray(0.0);
+        return okMode && okHeaters && okSpray;
     }
+
     injectSgLevelDrop() {
-        this.sendCmd('SET_FW_MODE', 'MANUAL');
-        return this.sendCmd('SET_FW_FLOW', 400.0);
+        const okMode = this.sendCmd('SET_FW_MODE', 'MANUAL');
+        const okFlow = this.sendCmd('SET_FW_FLOW', 400.0);
+        return okMode && okFlow;
     }
+
     tripGrid() {
         return this.sendCmd('TOGGLE_GRID', false);
     }
+
     tripAz() {
-        return this.sendCmd('TRIP_AZ', true);
+        return this.sendCmd('TRIP_AZ');
     }
+
+    scram() {
+        return this.tripAz();
+    }
+
     resetSim() {
-        return this.sendCmd('RESET', true);
+        return this.sendCmd('RESET');
     }
 }
+
 export const simulatorService = new SimulatorService();
 export default simulatorService;
-

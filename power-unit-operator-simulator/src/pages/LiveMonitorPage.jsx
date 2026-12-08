@@ -9,12 +9,13 @@ import { formatTime } from '../utils/formatters';
 import simulatorService, { ALARM_NAMES } from '../services/simulatorService';
 import AZConfirmModal from '../components/AZConfirmModal';
 import UiIcon from '../components/UiIcon';
-export default function LiveMonitorPage({ session, operator, scenario, telemetry, addLog, onFinish }) {
+export default function LiveMonitorPage({ session, operator, scenario, telemetry, connectionStatus = 'connected', addLog, onFinish }) {
     const [modal, setModal] = useState(false);
     const [azModal, setAzModal] = useState(false);
     const [mockModal, setMockModal] = useState(false);
     const [mockAction, setMockAction] = useState('Нажатие кнопки на БЩУ');
     const [mockNotice, setMockNotice] = useState(false);
+    const isOnline = connectionStatus === 'connected' && Boolean(telemetry.isRealData);
     const events = [
         { label: 'Отключение ГЦН-2', desc: 'Снижение циркуляции в петле №2' },
         { label: 'Рост давления первого контура', desc: 'Перевод КД в ручной режим, ТЭН на 100%' },
@@ -23,8 +24,13 @@ export default function LiveMonitorPage({ session, operator, scenario, telemetry
     ];
     // Отправляем воздействие серверу и регистрируем запрос инструктора в журнале.
     const inject = (label) => {
-        simulatorService.injectEvent(label);
-        addLog('instructor', `Инструктор инициировал воздействие на модель: ${label}.`);
+        const sent = simulatorService.injectEvent(label);
+        if (sent) {
+            addLog('instructor', `Инструктор инициировал воздействие на модель: ${label}.`);
+        }
+        else {
+            addLog('system', `Воздействие «${label}» не отправлено: нет соединения с сервером модели.`);
+        }
         setModal(false);
     };
     const handleTripAz = () => {
@@ -32,13 +38,23 @@ export default function LiveMonitorPage({ session, operator, scenario, telemetry
     };
     const handleConfirmAz = () => {
         setAzModal(false);
-        simulatorService.tripAz();
-        addLog('instructor', 'Оператор подтвердил экстренный сброс аварийной защиты АЗ-1.');
+        const sent = simulatorService.tripAz();
+        if (sent) {
+            addLog('instructor', 'Оператор подтвердил экстренный сброс аварийной защиты АЗ-1.');
+        }
+        else {
+            addLog('system', 'Команда АЗ-1 не отправлена: нет соединения с сервером модели.');
+        }
     };
     const handleResetSim = () => {
         if (window.confirm('Сбросить энергоблок в исходный номинальный стационарный режим 100%?')) {
-            simulatorService.resetSim();
-            addLog('system', 'Энергоблок сброшен в исходный режим 100% Nnom.');
+            const sent = simulatorService.resetSim();
+            if (sent) {
+                addLog('system', 'Энергоблок сброшен в исходный режим 100% Nnom.');
+            }
+            else {
+                addLog('system', 'Команда сброса не отправлена: нет соединения с сервером модели.');
+            }
         }
     };
     // Активные аварийные и предупредительные лампы из 29 ламп сервера
@@ -83,7 +99,7 @@ export default function LiveMonitorPage({ session, operator, scenario, telemetry
           <strong>Цифровой пульт энергоблока</strong>
           <span>Визуализация состояния энергоблока · показания измерительных каналов ниже</span>
         </div>
-        <div className="console-live-readout"><span>РЕАКТОР</span><b>{telemetry.power}%</b><small>{telemetry.isRealData ? 'ТЕЛЕМЕТРИЯ ОНЛАЙН' : 'ОЖИДАНИЕ ТЕЛЕМЕТРИИ'}</small></div>
+        <div className="console-live-readout"><span>РЕАКТОР</span><b>{telemetry.power}%</b><small>{isOnline ? 'ТЕЛЕМЕТРИЯ ОНЛАЙН' : 'ОЖИДАНИЕ ТЕЛЕМЕТРИИ'}</small></div>
       </section>
       <div className="section-heading"><div><span className="section-index">02.1</span><h3>Измерительные каналы</h3></div><span className="section-meta">ОБНОВЛЕНИЕ ПО WEBSOCKET</span></div>
       <div className="telemetry-grid">
@@ -97,7 +113,7 @@ export default function LiveMonitorPage({ session, operator, scenario, telemetry
 
       <div className="section-heading"><div><span className="section-index">02.2</span><h3>Мнемосхема и воздействия</h3></div><span className="section-meta">УПРАВЛЕНИЕ МОДЕЛЬЮ</span></div>
       <div className="live-grid mt">
-        <Panel title="Состояние технологической схемы" meta={telemetry.isRealData ? (<StatusBadge type="live">МОДЕЛЬ ПОДКЛЮЧЕНА</StatusBadge>) : (<StatusBadge type="warning">НЕТ СВЯЗИ С МОДЕЛЬЮ</StatusBadge>)}>
+        <Panel title="Состояние технологической схемы" meta={isOnline ? (<StatusBadge type="live">МОДЕЛЬ ПОДКЛЮЧЕНА</StatusBadge>) : (<StatusBadge type="warning">НЕТ СВЯЗИ С МОДЕЛЬЮ</StatusBadge>)}>
           <PlantMimic telemetry={telemetry}/>
         </Panel>
 
