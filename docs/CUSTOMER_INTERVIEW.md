@@ -67,3 +67,16 @@
 1. **Глубина моделирования ксенонового отравления:** требуется ли на КТ-2 расчет нестационарного отравления реактора ксеноном-135 (эффект «йодной ямы» при маневрах мощностью) или на текущем этапе достаточно квазистационарного запаса реактивности?
 2. **Формат отчета об экзамене:** какой вид протокола предпочтителен заказчику — экспорт таблицы CSV с замерами параметров или печатный бланк экзаменационного листа в PDF?
 3. **Хранение истории сессий:** использовать ли реляционную СУБД (PostgreSQL/SQLite) для долговременного хранения результатов экзаменов групп студентов, либо на этапе прототипа достаточно локального хранилища браузера (`localStorage` + файлы JSON).
+
+---
+
+## 5. Матрица трассировки потребностей заказчика на требования веб-интеграции (`v1.0`)
+
+| Потребность заказчика (раздел интервью) | Требование SRS (`docs/SRS_v1.0.md`) | Реализация (модули) | Подтверждение (тесты и отчёты) |
+|---|---|---|---|
+| Поток телеметрии 20 Гц и достоверные параметры без локальных подмен (п. 2.2, 2.3, 2.4) | `FR-INT-01`, `NFR-INT-01`, `NFR-INT-02` | `simulatorService.js`, `App.js`, `LiveMonitorPage.jsx` | `reports/experiments/run_telemetry_benchmark.mjs`, `docs/PERFORMANCE_BENCHMARKS.md` |
+| Дистанционный ввод воздействий инструктора и управление органами блока (п. 2.1, 2.2) | `FR-INT-02` | `simulatorService.js`, `LiveMonitorPage.jsx`, `VVER_1200_Sim_Server/src/server.ts` | `power-unit-operator-simulator/src/services/__tests__/simulatorService.test.js` |
+| Автоматическое восстановление WebSocket без перезагрузки интерфейса (п. 2.3) | `FR-INT-03`, `NFR-INT-04` | `simulatorService.js` (`_scheduleReconnect`, `shouldReconnect`) | `simulatorService.test.js`, `docs/adr/ADR-011.md` |
+| Своевременная индикация аварийных защит и табло БЩУ (п. 2.1, 2.2, разд. 3) | `FR-INT-04`, `NFR-INT-03` | `simulatorService.js` (`onAlarm`, мера `DEF-1`) | `reports/experiments/run_def1_verification.mjs`, `docs/THREAT_MODEL_AND_SECURITY.md` |
+| Контроль стабильности потока телеметрии в реальном времени (п. 2.4) | `FR-INT-05` | `simulatorService.js` (`onLinkQuality`), `Topbar.jsx` | `Topbar.test.js`, `simulatorService.test.js` |
+| Хронологический протокол учебной сессии с таймкодами и экспортом (п. 2.1, 2.2, разд. 4) | `FR-INT-06` | `JournalPage.jsx`, `src/utils/journalExport.js` | `src/utils/__tests__/journalExport.test.js` |
