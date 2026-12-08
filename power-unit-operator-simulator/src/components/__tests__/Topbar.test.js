@@ -20,5 +20,17 @@ describe('Topbar component', () => {
         expect(screen.getByText('Симулятор не подключен')).toBeInTheDocument();
         expect(screen.getByText('Запустите сервер симулятора (порт 3000)')).toBeInTheDocument();
     });
+    test('displays real-time Hz indicator and stale warning (>500 ms)', () => {
+        const { rerender } = render(
+            <Topbar title="Мониторинг" subtitle="Контроль" connectionStatus="connected" linkQuality={{ hz: 20, lastPacketAgeMs: 45, stale: false }}/>
+        );
+        expect(screen.getByText('ОНЛАЙН (20 Гц)')).toBeInTheDocument();
+
+        rerender(
+            <Topbar title="Мониторинг" subtitle="Контроль" connectionStatus="connected" linkQuality={{ hz: 0, lastPacketAgeMs: 750, stale: true }}/>
+        );
+        expect(screen.getByText('ПАУЗА ТЕЛЕМЕТРИИ (> 500 мс)')).toBeInTheDocument();
+        expect(screen.getByText(/Нет пакетов 750 мс/i)).toBeInTheDocument();
+    });
 });
 
