@@ -48,6 +48,10 @@ jobs:
         working-directory: VVER_1200_Sim_Server
         run: npm run build
 
+      - name: Run Dist Server Smoke Check
+        working-directory: VVER_1200_Sim_Server
+        run: npm run smoke:server
+
   # Проверка 2: Клиентская веб-панель (React SPA)
   frontend-ui:
     name: Frontend React Build
