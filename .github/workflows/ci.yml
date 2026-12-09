@@ -22,31 +22,39 @@ jobs:
           cache: 'npm'
           cache-dependency-path: VVER_1200_Sim_Server/package-lock.json
 
-      - name: Install dependencies
+      - name: Install dependencies (reproducible)
         working-directory: VVER_1200_Sim_Server
-        run: npm install
+        run: npm ci
 
       - name: Run TypeScript Type Check & ESLint
         working-directory: VVER_1200_Sim_Server
         run: |
-          npm run typecheck
-          npm run lint
+          mkdir -p ci-results
+          npm run typecheck 2>&1 | tee ci-results/typecheck.log
+          npm run lint 2>&1 | tee ci-results/lint.log
 
       - name: Run 16 Automated Physics Validation Tests
         working-directory: VVER_1200_Sim_Server
-        run: npm run simulation:test
+        run: npm run simulation:test 2>&1 | tee ci-results/simulation-test.log
 
       - name: Run Protection Subsystem Unit Tests
         working-directory: VVER_1200_Sim_Server
-        run: npm run test:protection
+        run: npm run test:protection 2>&1 | tee ci-results/protection-test.log
 
       - name: Run Command Sanitizer Fault-Injection Tests
         working-directory: VVER_1200_Sim_Server
-        run: npm run test:commands
+        run: npm run test:commands 2>&1 | tee ci-results/commands-test.log
 
       - name: Build TypeScript Project
         working-directory: VVER_1200_Sim_Server
         run: npm run build
+
+      - name: Upload Backend Quality Gate Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-ci-results
+          path: VVER_1200_Sim_Server/ci-results/
 
   # Проверка 2: Клиентская веб-панель (React SPA)
   frontend-ui:
@@ -61,9 +69,9 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install dependencies
+      - name: Install dependencies (reproducible)
         working-directory: power-unit-operator-simulator
-        run: npm install
+        run: npm ci
 
       - name: Run AZConfirmModal Unit Tests
         working-directory: power-unit-operator-simulator
