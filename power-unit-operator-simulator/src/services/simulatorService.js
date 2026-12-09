@@ -208,11 +208,17 @@ export class SimulatorService {
         const hz = this.packetTimestamps.length;
         const lastPacketAgeMs = this.lastPacketTimestamp > 0 ? Math.max(0, now - this.lastPacketTimestamp) : 0;
         const stale = this.status === 'connected' && this.lastPacketTimestamp > 0 && lastPacketAgeMs > 500;
+        const staleChanged = this.linkQuality.stale !== stale;
+
+        // На каждом пакете фиксируем метку времени; публикацию в UI делаем по таймеру (250 мс) или при смене stale
+        if (isNewPacket && !staleChanged) {
+            return;
+        }
+
         if (
+            staleChanged ||
             this.linkQuality.hz !== hz ||
-            this.linkQuality.stale !== stale ||
-            (stale && Math.abs(this.linkQuality.lastPacketAgeMs - lastPacketAgeMs) >= 100) ||
-            (!stale && this.linkQuality.lastPacketAgeMs !== lastPacketAgeMs && isNewPacket)
+            this.linkQuality.lastPacketAgeMs !== lastPacketAgeMs
         ) {
             this.linkQuality = { hz, lastPacketAgeMs, stale };
             this.linkQualityListeners.forEach((listener) => listener(this.linkQuality));

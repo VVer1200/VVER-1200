@@ -1,6 +1,7 @@
 /**
- * Воспроизводимый эксплуатационный замер задержки доставки и троттлинга (~70 мс)
- * модуля simulatorService.js при реальном потоке телеметрии 20 Гц от VVER_1200_Sim_Server.
+ * Воспроизводимый эксплуатационный замер клиентской обработки (JSON.parse + нормализация)
+ * и троттлинга (~70 мс) модуля simulatorService.js при реальном потоке телеметрии 20 Гц
+ * от VVER_1200_Sim_Server.
  *
  * Запуск: node reports/experiments/run_telemetry_benchmark.mjs
  * Выход:  reports/experiments/telemetry_benchmark_raw.json
@@ -14,8 +15,10 @@ import { fileURLToPath, pathToFileURL } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '../..');
+const serverRoot = path.join(repoRoot, 'VVER_1200_Sim_Server');
+const distEntry = path.join(serverRoot, 'dist', 'server.js');
 const require = createRequire(import.meta.url);
-const WebSocket = require(path.join(repoRoot, 'VVER_1200_Sim_Server/node_modules/ws'));
+const WebSocket = require(path.join(serverRoot, 'node_modules/ws'));
 global.WebSocket = WebSocket;
 
 const serviceUrl = pathToFileURL(
@@ -43,21 +46,85 @@ function stats(arr) {
   };
 }
 
+function stopServer(proc) {
+  return new Promise((resolve) => {
+    if (!proc || proc.exitCode !== null || proc.signalCode !== null) {
+      resolve();
+      return;
+    }
+    const forceTimer = setTimeout(() => {
+      try {
+        proc.kill('SIGKILL');
+      } catch {
+        // ignore if already exited
+      }
+      resolve();
+    }, 1000);
+
+    proc.once('close', () => {
+      clearTimeout(forceTimer);
+      resolve();
+    });
+
+    try {
+      proc.kill('SIGTERM');
+    } catch {
+      clearTimeout(forceTimer);
+      resolve();
+    }
+  });
+}
+
 function startServer() {
   return new Promise((resolve, reject) => {
-    const proc = spawn(process.execPath, ['dist/server.js'], {
-      cwd: path.join(repoRoot, 'VVER_1200_Sim_Server'),
+    if (!fs.existsSync(distEntry)) {
+      reject(new Error(`Собранный файл не найден: ${distEntry}. Сначала выполните npm run build в VVER_1200_Sim_Server.`));
+      return;
+    }
+
+    const proc = spawn(process.execPath, [distEntry], {
+      cwd: serverRoot,
       env: { ...process.env, PORT: String(PORT) },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    const timer = setTimeout(() => reject(new Error('Server start timeout')), 10000);
-    proc.stdout.on('data', (chunk) => {
-      if (chunk.toString().includes('УСПЕШНО ЗАПУЩЕН')) {
-        clearTimeout(timer);
+
+    let stdoutBuf = '';
+    let stderrBuf = '';
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      proc.stdout.off('data', onStdout);
+      proc.stderr.off('data', onStderr);
+      proc.off('exit', onEarlyExit);
+    };
+
+    const onStdout = (chunk) => {
+      stdoutBuf += chunk.toString('utf8');
+      if (stdoutBuf.includes('УСПЕШНО ЗАПУЩЕН')) {
+        cleanup();
         resolve(proc);
       }
-    });
-    proc.stderr.on('data', (chunk) => process.stderr.write(chunk));
+    };
+
+    const onStderr = (chunk) => {
+      stderrBuf += chunk.toString('utf8');
+      process.stderr.write(chunk);
+    };
+
+    const onEarlyExit = (code) => {
+      cleanup();
+      reject(new Error(`Сервер завершился до готовности (code=${code}). stderr: ${stderrBuf}`));
+    };
+
+    const timer = setTimeout(async () => {
+      cleanup();
+      await stopServer(proc);
+      reject(new Error(`Таймаут запуска dist/server.js на порту ${PORT}. stderr: ${stderrBuf}`));
+    }, 5000);
+
+    proc.stdout.on('data', onStdout);
+    proc.stderr.on('data', onStderr);
+    proc.once('exit', onEarlyExit);
   });
 }
 
@@ -67,7 +134,8 @@ const service = new SimulatorService();
 try {
   serverProc = await startServer();
 
-  const frameProcessingLatencyMs = [];
+  const jsonParseAndHandleLatencyMs = [];
+  const normalizeOnlyLatencyMs = [];
   const wsInterArrivalMs = [];
   const uiNotifyIntervalMs = [];
 
@@ -88,29 +156,39 @@ try {
   });
 
   const origHandle = service._handleTelemetry.bind(service);
+  service._handleTelemetry = (data) => {
+    const tNorm0 = performance.now();
+    origHandle(data);
+    normalizeOnlyLatencyMs.push(Number((performance.now() - tNorm0).toFixed(4)));
+  };
+
+  let resolveDone;
   const donePromise = new Promise((resolve) => {
-    service._handleTelemetry = (data) => {
-      const t0 = performance.now();
-      if (totalFrames === 0) startWallMs = t0;
-      if (prevWsTime !== null) {
-        wsInterArrivalMs.push(Number((t0 - prevWsTime).toFixed(4)));
-      }
-      prevWsTime = t0;
-
-      origHandle(data);
-
-      const dt = performance.now() - t0;
-      frameProcessingLatencyMs.push(Number(dt.toFixed(4)));
-      totalFrames += 1;
-
-      if (totalFrames >= TARGET_FRAMES) {
-        endWallMs = performance.now();
-        resolve();
-      }
-    };
+    resolveDone = resolve;
   });
 
   service.connect(`ws://localhost:${PORT}`);
+  const origOnMessage = service.ws.onmessage;
+  service.ws.onmessage = (event) => {
+    const t0 = performance.now();
+    if (totalFrames === 0) startWallMs = t0;
+    if (prevWsTime !== null) {
+      wsInterArrivalMs.push(Number((t0 - prevWsTime).toFixed(4)));
+    }
+    prevWsTime = t0;
+
+    origOnMessage(event);
+
+    const dtTotal = performance.now() - t0;
+    jsonParseAndHandleLatencyMs.push(Number(dtTotal.toFixed(4)));
+    totalFrames += 1;
+
+    if (totalFrames >= TARGET_FRAMES) {
+      endWallMs = performance.now();
+      resolveDone();
+    }
+  };
+
   await donePromise;
 
   const durationSec = Number(((endWallMs - startWallMs) / 1000).toFixed(3));
@@ -118,7 +196,8 @@ try {
   const actualUiHz = Number(((uiNotifications - 1) / durationSec).toFixed(2));
   const renderReductionPct = Number((((totalFrames - uiNotifications) / totalFrames) * 100).toFixed(2));
 
-  const latencyStats = stats(frameProcessingLatencyMs);
+  const clientPipelineStats = stats(jsonParseAndHandleLatencyMs);
+  const normalizeStats = stats(normalizeOnlyLatencyMs);
   const wsIntervalStats = stats(wsInterArrivalMs);
   const uiIntervalStats = stats(uiNotifyIntervalMs);
 
@@ -132,12 +211,13 @@ try {
       targetStreamHz: 20,
       clientThrottleMs: 70,
     },
+    methodology: 'Измеряется полное время клиентской обработки входящего WS-кадра в onmessage (JSON.parse + нормализация _handleTelemetry + проверка ламп + уведомление подписчиков UI), а также отдельно время чистой нормализации _handleTelemetry и интервалы прихода WS-кадров.',
     nfr: {
-      metric: 'Client telemetry delivery & normalization latency (ms)',
+      metric: 'Client telemetry processing latency: JSON.parse + normalization + dispatch (ms)',
       thresholdMs: NFR_LATENCY_THRESHOLD_MS,
-      measuredP95Ms: latencyStats.p95,
-      measuredMaxMs: latencyStats.max,
-      passed: latencyStats.p95 <= NFR_LATENCY_THRESHOLD_MS && latencyStats.max <= NFR_LATENCY_THRESHOLD_MS,
+      measuredP95Ms: clientPipelineStats.p95,
+      measuredMaxMs: clientPipelineStats.max,
+      passed: clientPipelineStats.p95 <= NFR_LATENCY_THRESHOLD_MS && clientPipelineStats.max <= NFR_LATENCY_THRESHOLD_MS,
     },
     summary: {
       totalFrames,
@@ -148,12 +228,14 @@ try {
       renderReductionPct,
     },
     stats: {
-      processingLatencyMs: latencyStats,
+      clientPipelineLatencyMs: clientPipelineStats,
+      processingLatencyMs: normalizeStats,
       wsInterArrivalMs: wsIntervalStats,
       uiNotifyIntervalMs: uiIntervalStats,
     },
     rawSamples: {
-      processingLatencyMs: frameProcessingLatencyMs,
+      clientPipelineLatencyMs: jsonParseAndHandleLatencyMs,
+      processingLatencyMs: normalizeOnlyLatencyMs,
       wsInterArrivalMs,
       uiNotifyIntervalMs,
     },
@@ -164,7 +246,5 @@ try {
   console.log('[BENCHMARK COMPLETE]', JSON.stringify({ nfr: report.nfr, summary: report.summary, stats: report.stats }, null, 2));
 } finally {
   service.disconnect();
-  if (serverProc) {
-    serverProc.kill();
-  }
+  await stopServer(serverProc);
 }

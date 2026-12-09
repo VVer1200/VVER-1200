@@ -212,15 +212,18 @@ describe('SimulatorService — контракт команд и устойчив
         const ws = MockWebSocket.instances[0];
         ws.emitOpen();
 
-        // Отправляем 10 пакетов с шагом 50 мс (~20 Гц)
-        for (let i = 0; i < 10; i += 1) {
+        // Отправляем 20 пакетов за 1 с с шагом 50 мс (~20 Гц)
+        for (let i = 0; i < 20; i += 1) {
             ws.emitMessage({ type: 'TELEMETRY', time: i * 0.05, powerPct: 100 });
             jest.advanceTimersByTime(50);
         }
 
+        // Публикация идёт по таймеру 250 мс (не на каждом из 20 пакетов)
+        expect(qualities.length).toBeLessThan(10);
         const activeQuality = service.getLinkQuality();
-        expect(activeQuality.hz).toBeGreaterThanOrEqual(9);
+        expect(activeQuality.hz).toBeGreaterThanOrEqual(19);
         expect(activeQuality.stale).toBe(false);
+        expect(activeQuality.lastPacketAgeMs).toBeGreaterThan(0);
 
         // Имитация паузы > 500 мс без входящих пакетов
         jest.advanceTimersByTime(750);
@@ -228,8 +231,8 @@ describe('SimulatorService — контракт команд и устойчив
         expect(staleQuality.stale).toBe(true);
         expect(staleQuality.lastPacketAgeMs).toBeGreaterThan(500);
 
-        // Приходит новый пакет — stale сбрасывается
-        ws.emitMessage({ type: 'TELEMETRY', time: 1.5, powerPct: 99.8 });
+        // Приходит новый пакет — stale сбрасывается немедленно
+        ws.emitMessage({ type: 'TELEMETRY', time: 2.0, powerPct: 99.8 });
         expect(service.getLinkQuality().stale).toBe(false);
 
         service.disconnect();
