@@ -34,7 +34,7 @@ function requestHttp(method, urlPath, rawBody = null) {
         try {
           json = JSON.parse(data);
         } catch {
-          json = null;
+          // non-JSON response body
         }
         resolve({ status: res.statusCode, text: data, json });
       });
