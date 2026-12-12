@@ -12,6 +12,7 @@
     "simulation:test": "tsx src/validation/run-tests.ts",
     "test:protection": "tsx --test src/validation/protection-subsystem.test.ts",
     "test:commands": "tsx --test src/validation/command-faults.test.ts",
+    "smoke:server": "node src/validation/smoke-server.mjs",
     "test:protection:coverage": "node --experimental-test-coverage --import tsx --test src/validation/protection-subsystem.test.ts",
     "simulation:demo": "tsx src/cli/demo.ts",
     "simulation:export": "tsx src/cli/export-csv.ts",
