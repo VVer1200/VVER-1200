@@ -119,3 +119,55 @@ flowchart TB
 Сетевое взаимодействие оптимизировано для низких задержек (< 10 мс по локальной сети):
 1. **Телеметрия**: JSON-пакет размером ~1.5 КБ транслируется подключенным клиентам каждые 50 мс.
 2. **Команды**: отправляются мгновенно клиентом в WebSocket-канал либо через HTTP POST `/api/command`.
+
+---
+
+## 5. Паспорт модуля веб-интеграции `simulatorService.js`
+
+- **Расположение:** `power-unit-operator-simulator/src/services/simulatorService.js`
+- **Назначение:** Единый клиентский транспортный слой (Singleton `simulatorService` и экспортируемый класс `SimulatorService`) для двустороннего обмена данными между веб-пультом экзаменатора на React и сервером симуляции ВВЭР-1200 по протоколу WebSocket. Выполняет нормализацию телеметрии, защиту от некорректных полей (`DEF-1`), троттлинг обновлений UI (`70 мс`), детектирование новых аварийных ламп БЩУ, подсчёт качества связи (`Гц` / пауза) и автопереподключение.
+
+### 5.1. Входы модуля
+- **Конфигурация подключения:** URL WebSocket-сервера (`process.env.REACT_APP_SIM_WS_URL || 'ws://localhost:3000'`), передаваемый в `connect(url)`.
+- **Входящий поток WebSocket:** JSON-сообщения `TELEMETRY` с частотой до 20 Гц от `VVER_1200_Sim_Server/src/server.ts`.
+- **Управляющие вызовы UI:** `sendCmd(action, value)`, `injectEvent(label)`, `tripRcp(index)`, `restoreRcp(index)`, `setRodTarget(value)`, `setPzrMode(mode)`, `setPzrHeaters(powerMW)`, `setPzrSpray(opening)`, `injectPressureSurge()`, `injectSgLevelDrop()`, `tripGrid()`, `tripAz()`, `scram()`, `resetSim()`.
+
+### 5.2. Выходы модуля
+- **Исходящий поток WebSocket:** JSON-команды вида `{"action":"..."}` / `{"action":"...","value":...}` / `{"action":"TOGGLE_RCP","index":1,"value":false}`, отправляемые на сервер; методы отправки возвращают `boolean` (`true` — отправлено, `false` — нет открытого соединения).
+- **Подписки (Observer API):**
+  - `onTelemetry(listener)` — нормализованный объект телеметрии для React UI (с троттлингом `70 мс`);
+  - `onStatusChange(listener)` — состояние соединения (`'connecting' | 'connected' | 'disconnected'`);
+  - `onAlarm(listener)` — события срабатывания новых ламп БЩУ `{ id, text }` без троттлинга;
+  - `onLinkQuality(listener)` — метрики канала `{ hz, lastPacketAgeMs, stale }`.
+
+### 5.3. Обработка ошибок и граничные случаи
+- **Битый JSON:** перехватывается в `try / catch` внутри `onmessage`, пишется в `console.error`, соединение не прерывается.
+- **Неполные / некорректные поля (`DEF-1`):** функции `safeNumber`, `safeFixed`, `safeRound` и валидация `rcpStates` исключают `TypeError` при `undefined`, `null`, `NaN`, `Infinity`.
+- **Обрыв или перезапуск сервера:** при `onclose` сохраняется `lastTelemetry`, статус переводится в `disconnected`, запускается таймер переподключения (`2000 мс`).
+- **Явное отключение (`disconnect()`):** флаг `shouldReconnect = false`, очистка таймеров и обработчиков сокета исключают «зомби»-переподключения.
+- **Отправка команды в оффлайне:** `sendCmd` проверяет `ws.readyState === WebSocket.OPEN` и возвращает `false`.
+
+### 5.4. Зависимости
+- Встроенный браузерный API `WebSocket` (в Node.js-тестах и скриптах — пакет `ws` или мок).
+- Переменная окружения `REACT_APP_SIM_WS_URL` (Create React App / Webpack).
+- Внешних runtime-библиотек не требует.
+
+### 5.5. Пример использования
+```javascript
+import simulatorService from './services/simulatorService';
+
+simulatorService.connect();
+
+const unsubTelemetry = simulatorService.onTelemetry((tel) => {
+  console.log(`Мощность: ${tel.power}%, P1: ${tel.primaryPressure} МПа`);
+});
+const unsubQuality = simulatorService.onLinkQuality(({ hz, stale }) => {
+  console.log(stale ? 'Пауза телеметрии > 500 мс' : `ОНЛАЙН (${hz} Гц)`);
+});
+
+simulatorService.tripRcp(1); // Отключение ГЦН-2
+
+// При размонтировании компонента:
+unsubTelemetry();
+unsubQuality();
+```

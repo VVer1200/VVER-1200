@@ -150,3 +150,29 @@
   ```json
   { "action": "RESET" }
   ```
+
+---
+
+## 4. Проверка клиентской стороны контракта (`simulatorService.js`)
+
+Для исключения рассинхронизации между веб-пультом, сервером `VVER_1200_Sim_Server` и клиентом Unity клиентская сторона контракта проверяется по трём контурам:
+
+1. **Контракт исходящих команд (Unit-тесты Jest):**
+   - Файл: `power-unit-operator-simulator/src/services/__tests__/simulatorService.test.js`.
+   - Проверяется, что `TOGGLE_RCP`, `SET_ROD_TARGET`, `SET_PZR_MODE`, `SET_PZR_HEATERS`, `SET_PZR_SPRAY`, `TRIP_AZ` (алиас `SCRAM`), `RESET` формируют JSON строго с ключом `action` без лишних полей и с ограничением числовых границ.
+2. **Контракт входящей телеметрии и защита `DEF-1`:**
+   - Файл: `reports/experiments/run_def1_verification.mjs` (`reports/experiments/def1_verification_results.json`).
+   - Проверяется совпадение ключей `TELEMETRY` со словарём `VVER_1200_Sim_Server/DATA_DICTIONARY_VVER1200.txt` и устойчивость нормализации к `undefined` / `null` / `NaN` / `Infinity` и невалидному JSON.
+3. **Эксплуатационная проверка потока 20 Гц и HTTP-синхронизации Unity:**
+   - Файл: `reports/experiments/run_telemetry_benchmark.mjs` (`reports/experiments/telemetry_benchmark_raw.json`).
+   - Дополнительно сервер предоставляет `GET /api/telemetry` с последним снимком `TELEMETRY` для синхронизации клиента Unity (`ReactorSimulationSystem.cs`).
+
+### Команды запуска проверки клиентского контракта
+```powershell
+cd power-unit-operator-simulator
+npm test -- --watchAll=false src/services/__tests__/simulatorService.test.js
+
+cd ..
+node reports/experiments/run_def1_verification.mjs
+node reports/experiments/run_telemetry_benchmark.mjs
+```
