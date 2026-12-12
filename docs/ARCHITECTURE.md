@@ -88,23 +88,48 @@ flowchart TB
 
 ## 3. Архитектура клиентской части (React 19)
 
-Веб-приложение построено на базе **React 19.1 (`react-scripts 5.0.1` / Create React App)** и Vanilla CSS (см. `power-unit-operator-simulator/package.json`):
-- **`PlantMimic`**: Высокодетализированная интерактивная SVG/CSS мнемосхема энергоблока ВВЭР-1200:
-  - Реакторный сосуд с анимацией погружения стержней СУЗ;
-  - Компенсатор давления со столбиком уровня и индикатором нагревателей/впрыска;
-  - 4 петли с индикаторами ГЦН (вращение/останов) и теплопередачи;
-  - Парогенератор с уровнем зеркала испарения;
-  - Турбина со скоростью вращения ротора и генератор, подключенный к энергосети.
-- **`AnnunciatorPanel`**: Светосигнальное табло БЩУ (матрица ламп аварийных и предупредительных сигнализаций с миганием при квитировании).
-- **`FaultInjectionPanel`**: Пульт экзаменатора для имитации аварийных ситуаций:
-  - «Отключение ГЦН-2»;
-  - «Рост давления первого контура (отказ КД)»;
-  - «Снижение расхода питательной воды / падение уровня ПГ»;
-  - «Отключение турбогенератора от сети»;
-  - «Ручной сброс аварийной защиты АЗ-1»;
-  - «Сброс блока в номинал 100%».
-- **`TelemetryCharts` & `KPI Cards`**: Цифровые приборы и графики переходных процессов реального времени.
-- **`EventLogger`**: Протокол сессии с категоризацией (Инструктор, Оператор, Система, Авария) и экспортом в CSV/JSON.
+Веб-приложение `power-unit-operator-simulator` построено как SPA на базе **React 19.1.1 (`react-scripts 5.0.1` / Create React App)**, декларативных inline SVG (`UiIcon.jsx`) и Vanilla CSS с поддержкой тёмной и светлой тем (`theme.css`, `control-room.css`, см. [`ADR-012`](./adr/ADR-012.md)).
+
+Корневой компонент `src/App.js` хранит состояние навигации (`page`), темы (`theme` в `localStorage['vver-theme']`), текущей учебной сессии (`session` в `localStorage['vver-session']`), журнала событий (`journal` в `localStorage['vver-journal']`), последнего среза телеметрии (`telemetry`) и статуса подключения WebSocket (`connectionStatus`). Через синглтон `src/services/simulatorService.js` приложение подписывается на потоки `onTelemetry` (троттлинг `70` мс), `onStatusChange` и `onAlarm` (без троттлинга) и распределяет данные вниз по 6 разделам: `DashboardPage`, `CreateTrainingPage`, `LiveMonitorPage`, `JournalPage`, `ResultsPage`, `ScenariosPage`.
+
+### 3.1. Компонент `PlantMimic` (`src/components/PlantMimic.jsx`)
+
+| Атрибут | Описание |
+|---|---|
+| **Назначение** | Интерактивная технологическая мнемосхема энергоблока ВВЭР-1200, отображающая цепочку из 4 узлов (`Реактор`, `Парогенератор`, `Турбина`, `Генератор`), связи (`I КОНТУР`, `ПАР`, `ВАЛ`), карточку-инспектор выбранного узла и состояние 4 главных циркуляционных насосов (`ГЦН-1`..`ГЦН-4`). |
+| **Входы** | Проп `telemetry` (объект, по умолчанию `{}`): `power` (%), `sgLevel` (м), `rpm` (об/мин), `electric` (МВт), `rcpStates` (`boolean[4]`), `scramActive` (`boolean`), `turbineStopValvesOpen` (`boolean`), `gridBreakerClosed` (`boolean`). Внутреннее состояние: `selected` (`'reactor' \| 'steam' \| 'turbine' \| 'generator'`, по умолчанию `'reactor'`), `flow` (`boolean`, по умолчанию `true` — управление анимацией потока). |
+| **Выходы** | Декларативная DOM/SVG-разметка контейнера `.plant-visual.plant-v3` (классы `flow-on`/`flow-off`), 4 интерактивные кнопки узлов с `aria-pressed` и статусом (`Номинальный режим` / `Отключён`, класс `offline`), карточка-инспектор `.plant-v3-inspect` и сетка 4 насосов `.plant-v3-pumps` (`running` / `stopped`). |
+| **Обработка ошибок и граничных случаев** | При отсутствии пропа используется `telemetry = {}`; отсутствующие числовые каналы безопасно подменяются строкой `'—'` через оператор `??`; при отсутствии `telemetry.rcpStates` применяется fallback `[true, true, true, true]`; при неизвестном `selected` инспектор безопасно возвращается к `stages[0]`. |
+| **Зависимости** | `react` (`useState`), `./PlantMimic.css`, `./UiIcon.jsx` (inline SVG-пиктограммы). Экспортируется из `src/components/index.js`; используется в `src/pages/DashboardPage.jsx` и `src/pages/LiveMonitorPage.jsx`. |
+
+### 3.2. Блок `AnnunciatorPanel` — светосигнальное табло БЩУ (в `src/pages/LiveMonitorPage.jsx`)
+
+В выпуске `v1.0` логика светосигнального табло БЩУ реализована встроенным функциональным блоком `.annunciator-banner` в `src/pages/LiveMonitorPage.jsx` (строки 46–76) без выделения в отдельный файл `AnnunciatorPanel.jsx` (выделение в самостоятельный переиспользуемый компонент запланировано в плане пост-релизного рефакторинга).
+
+| Атрибут | Описание |
+|---|---|
+| **Назначение** | Отображение активных аварийных (`АЗ`) и предупредительных (`ПРЕДУПР`) сигнализаций БЩУ в верхней зоне экрана мониторинга на основе серверной матрицы ламп. |
+| **Входы** | Карта флагов `telemetry.lamps` (`Record<string, boolean>`) из телеметрии `LiveMonitorPage` и словарь соответствий `ALARM_NAMES` (26 сопоставленных ламп из 29 серверных, импортируется из `src/services/simulatorService.js`). |
+| **Выходы** | При наличии активных ламп (`activeAlarms.length > 0`) рендерит контейнер `.annunciator-banner` со счётчиком активных сигналов и списком бейджей `.alarm-pill`: критические (класс `crit`, префикс `АЗ`) определяются по маске `LAMP_AZ*`, `LAMP_CRIT*` или `*_TRIP`; остальные активные лампы выводятся как предупредительные (класс `warn`, префикс `ПРЕДУПР`). Параллельно новые срабатывания ламп фиксируются в журнале событий через `simulatorService.onAlarm` в `src/App.js`. |
+| **Обработка ошибок и граничных случаев** | Конструкция `Object.entries(telemetry.lamps || {})` исключает `TypeError` при `telemetry.lamps === undefined` или `null`; фильтр `active && ALARM_NAMES[lampId]` безопасно отбрасывает неактивные и неизвестные идентификаторы ламп; при отсутствии срабатываний (`activeAlarms.length === 0`) блок возвращает `false` и не занимает экранное пространство. |
+| **Зависимости** | `src/pages/LiveMonitorPage.jsx`, `src/pages/LiveMonitorPage.css`, именованный экспорт `ALARM_NAMES` из `src/services/simulatorService.js`. |
+
+### 3.3. Компонент `AZConfirmModal` и подмена `MockAZConfirmModal` (`src/components/AZConfirmModal.jsx`, `src/components/MockAZConfirmModal.jsx`)
+
+| Атрибут | Описание |
+|---|---|
+| **Назначение** | Неблокирующее диалоговое окно двухшагового подтверждения ручного сброса аварийной защиты реактора АЗ-1, исключающее случайный аварийный останов энергоблока (`ADR-012`). Парный модуль `MockAZConfirmModal` реализует тот же публичный контракт без рендеринга DOM для автоматизированных тестов. |
+| **Входы** | Пропы `isOpen: boolean`, `onConfirm?: (payload) => void`, `onCancel?: () => void`, `timeoutSeconds?: number` (по умолчанию `10` с). Внутреннее состояние: `secondsLeft` (обратный отсчёт в секундах), `isArmed` (`boolean`, флаг взвода чекбокса осознанности). |
+| **Выходы** | При `isOpen === false` возвращает `null`. При `isOpen === true` рендерит модальный оверлей `.az-modal-overlay` с предупреждением, обратным отсчётом `secondsLeft`, чекбоксом осознанности, кнопкой `Отмена (Esc)` и кнопкой `СБРОСИТЬ АЗ-1` (`disabled={!isArmed}`). При подтверждении вызывает `onConfirm({ action: 'SCRAM_MANUAL', timestamp: Date.now(), rodGroup: 'ALL_SUZ' })`, что в `LiveMonitorPage.jsx` запускает `simulatorService.tripAz()` (команда `TRIP_AZ`) и запись в журнал. `MockAZConfirmModal` при `isOpen === true` немедленно вызывает `onConfirm` с флагом `isMocked: true` и возвращает `null`. |
+| **Обработка ошибок и граничных случаев** | Все вызовы колбэков (`handleConfirm`, `handleCancel` и автоотмена при `prev <= 1` внутри `setInterval`) защищены проверкой `typeof ... === 'function'`, что устраняет падение `TypeError` при пропущенных пропах (`DEF-UI-1`, PR `#16`). При закрытии окна (`!isOpen`) сбрасываются `secondsLeft` и `isArmed`; функция очистки `useEffect` гарантированно вызывает `clearInterval(intervalId)` без утечки таймеров. Ограничение `v1.0`: клавиша `Escape` не перехватывается на уровне `window.keydown` — отмена выполняется кнопкой `Отмена (Esc)` или по истечении таймера. |
+| **Зависимости** | `react` (`useState`, `useEffect`), встроенные инлайн-стили, единый экспорт `src/components/index.js`, вызов из `src/pages/LiveMonitorPage.jsx`, модульные тесты `src/components/__tests__/AZConfirmModal.test.js` (`7/7 PASS` в CI). |
+
+### 3.4. Вспомогательные UI-модули
+
+- **`TelemetryCard` (`src/components/TelemetryCard.jsx`)**: карточка измерительного канала (6 каналов на `LiveMonitorPage`), цветовые состояния `normal`/`warning`/`danger`, безопасный расчёт ширины шкалы (`42%` при нечисловом `value`).
+- **Пульт воздействий инструктора (в `src/pages/LiveMonitorPage.jsx`)**: ввод 4 аварийных ситуаций (`Отключение ГЦН-2`, `Рост давления первого контура`, `Снижение уровня в ПГ`, `Отключение генератора от сети`), ручной сброс АЗ-1 через `AZConfirmModal`, возврат в 100% (`RESET` через `window.confirm`) и демонстрационная имитация действия оператора (`mockModal`).
+- **`JournalPage` (`src/pages/JournalPage.jsx`)**: хронологическая лента событий с 5 фильтрами, текстовым поиском, переключением порядка сортировки и экспортом в `journal-vver1200.csv` (UTF-8 с BOM, разделитель `;`).
+- **Навигация и оформление (`Sidebar`, `Topbar`, `StatusBadge`, `Panel`, `EventRow`, `ReactorLogo`, `UiIcon`)**: отображение состояния WebSocket (`connected`/`connecting`/`disconnected`), переключение тем `dark`/`light` и векторная система иконок без внешних иконочных шрифтов.
 
 ---
 

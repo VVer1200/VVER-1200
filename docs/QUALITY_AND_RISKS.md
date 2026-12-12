@@ -1,6 +1,6 @@
-# Качество, трассировка тестов, риски, CR-001 и дефекты (`VVER_1200_Sim_Server`)
+# Качество, трассировка тестов, риски, изменения и дефекты (`VVER_1200_Sim_Server` и `power-unit-operator-simulator`)
 
-> **Автор и зона ответственности:** Миусский Е. А. (`GameCharge`), участок `VVER_1200_Sim_Server`  
+> **Авторы и зоны ответственности:** Миусский Е. А. (`GameCharge`, участок `VVER_1200_Sim_Server`), Яриш А. Д. (участок веб-интерфейса / БЩУ `power-unit-operator-simulator`)  
 > **Версия выпуска:** `v1.0`  
 
 ---
@@ -43,3 +43,50 @@
 - **Покрытие и засев дефектов (ПЗ № 2, `ProtectionSubsystem`):** 100% строк, 6 засеянных мутантов (`D1`–`D6`), на первом прогоне поймано `m = 4` (`D1`–`D4`), `D5` пойман после дополнения теста, `D6` — эквивалентный мутант IEEE 754, естественных дефектов в протоколе `n = 0`.
 - **Метрики Холстеда и цикломатическая сложность (ПЗ № 3):** `SteamTables.cp_water` ($V \approx 76.1$, $D = 5.00$, $CC = 1$), `SteamTables.rho_water` ($V \approx 187.3$, $D = 4.90$, $CC = 1$); `ProtectionSubsystem.evaluate` ($CC = 21$).
 - **Оценка остаточной дефектности по Миллсу (ПЗ № 4):** по протоколу ПЗ № 2 ($M = 6, m = 4, n = 0$) формальная оценка $\hat{N} = 0.00$, $\hat{R} = 0.00$; допущение равной обнаруживаемости нарушено (подтверждено находкой `DEF-SRV-1` инъекцией отказа О2 в `server.ts`), результат интерпретирован как учебная оценка.
+
+---
+
+## 5. Трассировка тестов участка веб-интерфейса (`power-unit-operator-simulator`)
+
+В быстром контуре CI (`.github/workflows/ci.yml`, джоба `frontend-ui`) на каждый PR и push в `main` выполняются воспроизводимая установка зависимостей (`npm ci`), модульные тесты окна подтверждения аварийной защиты (`AZConfirmModal.test.js`) и сборка production-пакета (`npm run build`):
+
+| Проверка / набор тестов | Команда запуска | Кол-во | Покрываемые требования | Входит в CI | Результат (актуальный) |
+|---|---|---:|---|:---:|---|
+| Модульные тесты `AZConfirmModal` и `MockAZConfirmModal` (`src/components/__tests__/AZConfirmModal.test.js`) | `npm test -- --watchAll=false src/components/__tests__/AZConfirmModal.test.js` | 7 | `FR-UI-03`, `NFR-UI-02`, `NFR-UI-03` (`DEF-UI-1`) | Да (`frontend-ui`) | `7/7 PASS` |
+| Базовые unit-тесты компонентов и утилит (`formatters`, `StatusBadge`, `TelemetryCard`, `PanelAndEventRow`, `Topbar`) | `npm test -- --watchAll=false` (локально, 5 наборов) | 18 | `FR-UI-04`, `FR-UI-05`, `NFR-UI-04` | Нет (локально) | `18/18 PASS` |
+| Сборка статического production-пакета (`build/`) | `npm run build` | 1 | `NFR-UI-01`, `NFR-UI-03` | Да (`frontend-ui`) | `PASS` (`87.04` КБ JS + `23.84` КБ CSS gzip) |
+
+### 5.1. Детальная трассировка тест-кейсов `AZConfirmModal.test.js`
+
+| № | Тест-кейс (`src/components/__tests__/AZConfirmModal.test.js`) | Проверяемое поведение | Связанное требование / дефект |
+|---:|---|---|---|
+| 1 | `не рендерится, если isOpen = false` | Возврат `null` без создания DOM-элементов оверлея при закрытом состоянии | `FR-UI-03` |
+| 2 | `отображает окно и заголовок при isOpen = true` | Отображение диалога и заголовка `ПОДТВЕРЖДЕНИЕ СБРОСА АЗ-1` | `FR-UI-03` |
+| 3 | `кнопка «СБРОСИТЬ АЗ-1» заблокирована, пока чекбокс не взведен` | Двухшаговая блокировка кнопки до клика по чекбоксу и разблокировка после него | `FR-UI-03`, `ADR-012` |
+| 4 | `клик по активной кнопке подтверждения вызывает onConfirm с SCRAM_MANUAL` | Однократный вызов `onConfirm` с payload `{ action: 'SCRAM_MANUAL', ... }` | `FR-UI-03`, `ADR-012` |
+| 5 | `клик по кнопке «Отмена» вызывает onCancel` | Однократный вызов `onCancel` при отмене оператором | `FR-UI-03` |
+| 6 | `не падает с TypeError при отсутствии onCancel и onConfirm (DEF-UI-1)` | Безопасная обработка кликов по «Отмена» и «СБРОСИТЬ АЗ-1» без переданных колбэков | `FR-UI-03`, `NFR-UI-02`, `DEF-UI-1` |
+| 7 | `MockAZConfirmModal: мгновенно вызывает onConfirm при isOpen = true без рендеринга DOM` | Сохранение публичного контракта тестовой подмены (`isMocked: true`, `action: 'SCRAM_MANUAL'`, DOM = `null`) | `FR-UI-03`, `ADR-012` |
+
+> **Примечание о локальных legacy-тестах страниц:** после редизайна веб-панели инструктора (коммит `b79d4f4`) 6 устаревших наборов (`App.test.js`, `Sidebar.test.js`, `CreateTrainingPage.test.js`, `JournalPage.test.js`, `ResultsPage.test.js`, `ScenariosPage.test.js`) содержат прежние текстовые селекторы (например, `Главная` вместо `Обзор энергоблока`). Они не входят в CI-шаг `frontend-ui` и зафиксированы как технический долг в риске `R-UI-04`.
+
+---
+
+## 6. Реестр рисков участка веб-интерфейса (`power-unit-operator-simulator`)
+
+| ID | Риск | Вероятность / Влияние | Мера снижения и доказательство |
+|---|---|---|---|
+| **R-UI-01** | Случайный ручной сброс АЗ-1 оператором/инструктором и срыв учебной сессии | Средняя / Критическое | Введено двухшаговое модальное окно `AZConfirmModal` (обязательный взвод чекбокса + таймер автоотмены `10` с, `ADR-012`), проверяется в CI (`AZConfirmModal.test.js`, `7/7 PASS`). |
+| **R-UI-02** | Падение дерева React (`TypeError`) из-за пропущенных callback-пропов или неполной телеметрии (`undefined`) | Средняя / Высокое | Устранён дефект `DEF-UI-1` (проверки `typeof ... === 'function'` в `AZConfirmModal.jsx`, PR `#16`), в `PlantMimic.jsx` и `LiveMonitorPage.jsx` применены дефолтные значения (`telemetry = {}`, `?? '—'`, `telemetry.lamps \|\| {}`). |
+| **R-UI-03** | Деградация отзывчивости браузера при потоке 20 Гц или потеря индикации разрыва связи WebSocket | Низкая / Среднее | Клиентский троттлинг `70` мс (`10–14` Гц) и автопереподключение каждые `2000` мс в `simulatorService.js`, лёгкий SVG/CSS-рендеринг (`110.88` КБ gzip), отключаемые анимации (`flow-off`, `immersive-off`). |
+| **R-UI-04** | Неактуальные текстовые селекторы в 6 legacy-тестах страниц после редизайна (`b79d4f4`) и встраивание табло БЩУ в `LiveMonitorPage.jsx` | Высокая / Среднее | Критичный контур безопасности (`AZConfirmModal.test.js`) и сборка (`npm run build`) контролируются CI; актуализация legacy-тестов и выделение `AnnunciatorPanel.jsx` внесены в план пост-релизных доработок. |
+| **R-UI-05** | Подключение собранного пакета `build/` к устаревшему URL сервера при смене порта на стенде | Средняя / Среднее | В `DEPLOYMENT_AND_OPERATIONS.md` и `ADR-012` зафиксировано правило пересборки `npm run build` при изменении `REACT_APP_SIM_WS_URL`; стандартный стенд использует `ws://localhost:3000`. |
+
+---
+
+## 7. Цикл дефекта `DEF-UI-1` (`AZConfirmModal`)
+
+- **Суть дефекта `DEF-UI-1`:** при использовании `<AZConfirmModal isOpen={true} />` без передачи callback-пропов `onCancel` и/или `onConfirm` нажатие кнопки «Отмена», кнопки «СБРОСИТЬ АЗ-1» или истечение `timeoutSeconds` вызывало необработанное исключение `TypeError: onCancel is not a function` / `TypeError: onConfirm is not a function`, приводящее к аварийному размонтированию React-приложения.
+- **Обнаружение:** анализ граничных случаев публичного контракта `AZConfirmModal` и негативный модульный тест без обязательных пропов.
+- **Исправление (PR `#16`, коммит `a29f38d`):** в `power-unit-operator-simulator/src/components/AZConfirmModal.jsx` добавлены проверки `if (typeof onCancel === 'function')` (в обработчике `handleCancel` и в колбэке автоотмены `setInterval` при `prev <= 1`) и `if (typeof onConfirm === 'function')` (в `handleConfirm`).
+- **Регрессионный тест и CI (PR `#15`, `#16`, коммиты `f8a1d5c`, `a29f38d`):** в `src/components/__tests__/AZConfirmModal.test.js` добавлен регрессионный тест `не падает с TypeError при отсутствии onCancel и onConfirm (DEF-UI-1)`, а прогон `AZConfirmModal.test.js` закреплён в джобе `frontend-ui` конвейера `.github/workflows/ci.yml` (`7/7 PASS`).
