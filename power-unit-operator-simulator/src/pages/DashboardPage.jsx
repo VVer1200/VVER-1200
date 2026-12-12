@@ -35,7 +35,7 @@ export default function DashboardPage({ session, operator, scenario, journal, te
           <span className="orbit-label orbit-label-top">VVER—1200</span><span className="orbit-label orbit-label-bottom">{telemetry.scramActive ? 'АВАРИЙНАЯ ЗАЩИТА' : power < 95 ? 'ОТКЛОНЕНИЕ МОЩНОСТИ' : 'НОМИНАЛЬНЫЙ РЕЖИМ'}</span>
         </div>
       </section>
-      <div className="section-heading"><div><span className="section-index">01.1</span><h3>Параметры энергоблока</h3></div><span className="section-meta">{telemetry.isRealData ? 'МОДЕЛЬ ПОДКЛЮЧЕНА' : 'НЕТ СВЯЗИ С МОДЕЛЬЮ'}</span></div>
+      <div className="section-heading"><div><span className="section-index">01.1</span><h3>Параметры энергоблока</h3></div><span className="section-meta">{connectionStatus === 'connected' && telemetry.isRealData ? 'МОДЕЛЬ ПОДКЛЮЧЕНА' : 'НЕТ СВЯЗИ С МОДЕЛЬЮ'}</span></div>
       <section className="instrument-strip">{readings.map(([label, value, unit, range, state], i) => <div className={`instrument ${state}`} key={label}><div className="instrument-top"><span>{String(i + 1).padStart(2, '0')}</span><i /></div><div className="instrument-label">{label}</div><div className="instrument-value">{value}<small>{unit}</small></div><div className="instrument-foot">Ориентир: {range}</div></div>)}</section>
       <div className="dashboard-main-grid">
         <section className="schematic-stage"><div className="stage-heading"><div><span className="eyebrow">02 / МНЕМОСХЕМА</span><h3>Технологическая цепочка</h3></div><span className="stage-chip">ПРИНЦИПИАЛЬНАЯ СХЕМА</span></div><PlantMimic telemetry={telemetry}/></section>
