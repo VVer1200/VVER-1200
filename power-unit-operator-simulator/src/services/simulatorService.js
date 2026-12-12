@@ -56,9 +56,14 @@ export class SimulatorService {
         this.telemetryListeners = new Set();
         this.statusListeners = new Set();
         this.alarmListeners = new Set();
+        this.linkQualityListeners = new Set();
         this.lastLamps = {};
         this.lastTelemetry = null;
         this.lastUpdateTimestamp = 0;
+        this.packetTimestamps = [];
+        this.lastPacketTimestamp = 0;
+        this.linkQualityTimer = null;
+        this.linkQuality = { hz: 0, lastPacketAgeMs: 0, stale: false };
     }
 
     connect(url = DEFAULT_WS_URL) {
@@ -77,6 +82,9 @@ export class SimulatorService {
                     return;
                 }
                 this.lastUpdateTimestamp = 0;
+                this.packetTimestamps = [];
+                this.lastPacketTimestamp = Date.now();
+                this._startLinkQualityMonitor();
                 this._setStatus('connected');
                 if (this.reconnectTimer) {
                     clearTimeout(this.reconnectTimer);
@@ -89,6 +97,7 @@ export class SimulatorService {
                     return;
                 }
                 this.ws = null;
+                this._stopLinkQualityMonitor();
                 this._setStatus('disconnected');
                 if (this.shouldReconnect) {
                     this._scheduleReconnect();
@@ -128,6 +137,7 @@ export class SimulatorService {
 
     disconnect() {
         this.shouldReconnect = false;
+        this._stopLinkQualityMonitor();
         if (this.reconnectTimer) {
             clearTimeout(this.reconnectTimer);
             this.reconnectTimer = null;
@@ -163,10 +173,68 @@ export class SimulatorService {
         }
     }
 
+    _startLinkQualityMonitor() {
+        if (this.linkQualityTimer) {
+            clearInterval(this.linkQualityTimer);
+        }
+        this.linkQualityTimer = setInterval(() => {
+            this._updateLinkQuality(Date.now(), false);
+        }, 250);
+    }
+
+    _stopLinkQualityMonitor() {
+        if (this.linkQualityTimer) {
+            clearInterval(this.linkQualityTimer);
+            this.linkQualityTimer = null;
+        }
+        this.packetTimestamps = [];
+        this.lastPacketTimestamp = 0;
+        const next = { hz: 0, lastPacketAgeMs: 0, stale: false };
+        if (this.linkQuality.hz !== 0 || this.linkQuality.stale || this.linkQuality.lastPacketAgeMs !== 0) {
+            this.linkQuality = next;
+            this.linkQualityListeners.forEach((listener) => listener(next));
+        }
+    }
+
+    _updateLinkQuality(now, isNewPacket) {
+        if (isNewPacket) {
+            this.packetTimestamps.push(now);
+            this.lastPacketTimestamp = now;
+        }
+        const cutoff = now - 1000;
+        while (this.packetTimestamps.length > 0 && this.packetTimestamps[0] < cutoff) {
+            this.packetTimestamps.shift();
+        }
+        const hz = this.packetTimestamps.length;
+        const lastPacketAgeMs = this.lastPacketTimestamp > 0 ? Math.max(0, now - this.lastPacketTimestamp) : 0;
+        const stale = this.status === 'connected' && this.lastPacketTimestamp > 0 && lastPacketAgeMs > 500;
+        const staleChanged = this.linkQuality.stale !== stale;
+
+        // На каждом пакете фиксируем метку времени; публикацию в UI делаем по таймеру (250 мс) или при смене stale
+        if (isNewPacket && !staleChanged) {
+            return;
+        }
+
+        if (
+            staleChanged ||
+            this.linkQuality.hz !== hz ||
+            this.linkQuality.lastPacketAgeMs !== lastPacketAgeMs
+        ) {
+            this.linkQuality = { hz, lastPacketAgeMs, stale };
+            this.linkQualityListeners.forEach((listener) => listener(this.linkQuality));
+        }
+    }
+
+    getLinkQuality() {
+        return { ...this.linkQuality };
+    }
+
     _handleTelemetry(data) {
         if (!data || typeof data !== 'object') {
             return;
         }
+        const now = Date.now();
+        this._updateLinkQuality(now, true);
         // Проверка новых аварийных ламп
         if (data.lamps && typeof data.lamps === 'object') {
             for (const [lampId, active] of Object.entries(data.lamps)) {
@@ -218,7 +286,6 @@ export class SimulatorService {
         };
         this.lastTelemetry = mapped;
         // Ограничение частоты обновления слушателей React до 10-15 раз в секунду (плавный UI без перегрузки CPU)
-        const now = Date.now();
         if (now - this.lastUpdateTimestamp >= 70) {
             this.lastUpdateTimestamp = now;
             this.telemetryListeners.forEach((listener) => listener(mapped));
@@ -243,6 +310,12 @@ export class SimulatorService {
     onAlarm(listener) {
         this.alarmListeners.add(listener);
         return () => this.alarmListeners.delete(listener);
+    }
+
+    onLinkQuality(listener) {
+        this.linkQualityListeners.add(listener);
+        listener(this.linkQuality);
+        return () => this.linkQualityListeners.delete(listener);
     }
 
     // Отправка управляющих команд на сервер строго по контракту API_AND_PROTOCOLS.md

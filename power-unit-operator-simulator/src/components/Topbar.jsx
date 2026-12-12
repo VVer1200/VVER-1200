@@ -1,14 +1,37 @@
-// Назначение файла: Верхняя панель: название раздела, состояние связи и переключение темы.
+// Назначение файла: Верхняя панель: название раздела, состояние связи (Гц / задержка) и переключение темы.
 import React from 'react';
 import './Topbar.css';
 import UiIcon from './UiIcon';
-export default function Topbar({ title, subtitle, connectionStatus = 'disconnected', theme = 'dark', onToggleTheme = () => { } }) {
+
+export default function Topbar({
+    title,
+    subtitle,
+    connectionStatus = 'disconnected',
+    linkQuality = null,
+    theme = 'dark',
+    onToggleTheme = () => { },
+}) {
     const statusInfo = {
         connected: ['Энергоблок ВВЭР-1200 в сети', 'Телеметрия в реальном времени (20 Гц)'],
         connecting: ['Подключение к симулятору...', 'Ожидание ответа WebSocket (порт 3000)'],
         disconnected: ['Симулятор не подключен', 'Запустите сервер симулятора (порт 3000)'],
     };
-    const [stateText, stateSub] = statusInfo[connectionStatus] || statusInfo.disconnected;
+
+    let [stateText, stateSub] = statusInfo[connectionStatus] || statusInfo.disconnected;
+    let dotClass = connectionStatus;
+
+    if (connectionStatus === 'connected' && linkQuality) {
+        if (linkQuality.stale) {
+            dotClass = 'stale';
+            stateText = 'ПАУЗА ТЕЛЕМЕТРИИ (> 500 мс)';
+            stateSub = `Нет пакетов ${linkQuality.lastPacketAgeMs} мс (${linkQuality.hz} Гц)`;
+        }
+        else {
+            stateText = `ОНЛАЙН (${linkQuality.hz} Гц)`;
+            stateSub = `Телеметрия в реальном времени · пауза ${linkQuality.lastPacketAgeMs} мс`;
+        }
+    }
+
     return (<header className="topbar">
       <div className="topbar-copy">
         <div className="breadcrumb">ЛАЭС / ТРЕНАЖЕР ВВЭР-1200 / {title.toUpperCase()}</div>
@@ -21,7 +44,7 @@ export default function Topbar({ title, subtitle, connectionStatus = 'disconnect
           <span>{theme === 'dark' ? 'Светлая' : 'Тёмная'}</span>
         </button>
         <div className="plant-state">
-          <span className={connectionStatus}/>
+          <span className={dotClass}/>
           <div>
             <b>{stateText}</b>
             <small>{stateSub}</small>
@@ -35,4 +58,3 @@ export default function Topbar({ title, subtitle, connectionStatus = 'disconnect
       </div>
     </header>);
 }
-

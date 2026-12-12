@@ -73,6 +73,7 @@ export default function App() {
     const [session, setSession] = useState(() => JSON.parse(localStorage.getItem('vver-session') || 'null') || initialSession);
     const [telemetry, setTelemetry] = useState(initialTelemetry);
     const [connectionStatus, setConnectionStatus] = useState('connecting');
+    const [linkQuality, setLinkQuality] = useState({ hz: 0, lastPacketAgeMs: 0, stale: false });
     useEffect(() => {
         localStorage.setItem('vver-journal', JSON.stringify(journal));
     }, [journal]);
@@ -88,6 +89,9 @@ export default function App() {
         const unsubStatus = simulatorService.onStatusChange((status) => {
             setConnectionStatus(status);
         });
+        const unsubLinkQuality = simulatorService.onLinkQuality((quality) => {
+            setLinkQuality(quality);
+        });
         const unsubAlarm = simulatorService.onAlarm(({ text }) => {
             setJournal((current) => [
                 ...current,
@@ -97,6 +101,7 @@ export default function App() {
         return () => {
             unsubTelemetry();
             unsubStatus();
+            unsubLinkQuality();
             unsubAlarm();
         };
     }, []);
@@ -135,7 +140,7 @@ export default function App() {
     return (<div className="app-shell">
       <Sidebar page={page} setPage={setPage} connectionStatus={connectionStatus}/>
       <div className="main-area">
-        <Topbar title={titles[page][0]} subtitle={titles[page][1]} connectionStatus={connectionStatus} theme={theme} onToggleTheme={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}/>
+        <Topbar title={titles[page][0]} subtitle={titles[page][1]} connectionStatus={connectionStatus} linkQuality={linkQuality} theme={theme} onToggleTheme={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}/>
         <main className="content">
           {page === 'dashboard' && (<DashboardPage session={session} operator={operator} scenario={scenario} journal={journal} telemetry={telemetry} setPage={setPage} connectionStatus={connectionStatus}/>)}
           {page === 'create' && (<CreateTrainingPage scenarios={scenarios} onStart={startSession}/>)}
