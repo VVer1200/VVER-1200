@@ -1,0 +1,61 @@
+{
+  "timestamp": "2026-12-08T22:35:09.359Z",
+  "controlId": "DEF-1",
+  "module": "power-unit-operator-simulator/src/services/simulatorService.js",
+  "scenarios": [
+    {
+      "id": "DEF-1-ALLOW-01",
+      "type": "ALLOWED",
+      "description": "Штатный полный пакет TELEMETRY корректно нормализуется и доставляется в UI",
+      "passed": true,
+      "details": {
+        "threw": false,
+        "mappedPower": 100,
+        "mappedPrimaryPressure": 16.2,
+        "mappedElectric": 1186,
+        "mappedRodPosActual": 70
+      }
+    },
+    {
+      "id": "DEF-1-REJECT-01",
+      "type": "REJECTED_MALFORMED_FIELDS",
+      "description": "Битые поля (undefined, null, NaN, Infinity, неверные типы) не вызывают TypeError и заменяются безопасными конечными значениями",
+      "passed": true,
+      "details": {
+        "threw": false,
+        "errorMessage": null,
+        "fallbackPower": 0,
+        "fallbackFreq": 50,
+        "fallbackRcpStates": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "fallbackRcpCountActive": 4
+      }
+    },
+    {
+      "id": "DEF-1-REJECT-02",
+      "type": "REJECTED_NON_OBJECT",
+      "description": "Не-объектные значения (null, строка, число) отклоняются без исключений и не обновляют состояние UI",
+      "passed": true,
+      "details": {
+        "threw": false,
+        "notifications": 0
+      }
+    },
+    {
+      "id": "DEF-1-REJECT-03",
+      "type": "REJECTED_INVALID_JSON",
+      "description": "Невалидный JSON-пакет перехватывается без падения клиента, слушатели UI не вызываются",
+      "passed": true,
+      "details": {
+        "threw": false,
+        "loggedError": true,
+        "notifications": 0
+      }
+    }
+  ],
+  "allPassed": true
+}
