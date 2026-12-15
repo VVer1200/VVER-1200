@@ -22,7 +22,7 @@ describe('Sidebar component', () => {
     });
     test('highlights currently active page button', () => {
         render(<Sidebar page="scenarios" setPage={() => { }} connectionStatus="connected"/>);
-        const button = screen.getByText('Сценарии').closest('button');
+        const button = screen.getByRole('button', { name: 'Сценарии' });
         expect(button).toHaveClass('active');
     });
 });

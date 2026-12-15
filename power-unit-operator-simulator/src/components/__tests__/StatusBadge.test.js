@@ -8,15 +8,15 @@ describe('StatusBadge component', () => {
         expect(screen.getByText('Активен')).toBeInTheDocument();
     });
     test('applies default status-badge normal class', () => {
-        const { container } = render(<StatusBadge>Норма</StatusBadge>);
-        const badge = container.querySelector('.status-badge');
-        expect(badge).toHaveClass('normal');
+        render(<StatusBadge>Норма</StatusBadge>);
+        const badge = screen.getByText('Норма');
+        expect(badge).toHaveClass('status-badge', 'normal');
     });
     test('applies warning and danger classes correctly', () => {
-        const { container: c1 } = render(<StatusBadge type="warning">Внимание</StatusBadge>);
-        expect(c1.querySelector('.status-badge')).toHaveClass('warning');
-        const { container: c2 } = render(<StatusBadge type="danger">Авария</StatusBadge>);
-        expect(c2.querySelector('.status-badge')).toHaveClass('danger');
+        render(<StatusBadge type="warning">Внимание</StatusBadge>);
+        expect(screen.getByText('Внимание')).toHaveClass('status-badge', 'warning');
+        render(<StatusBadge type="danger">Авария</StatusBadge>);
+        expect(screen.getByText('Авария')).toHaveClass('status-badge', 'danger');
     });
 });
 

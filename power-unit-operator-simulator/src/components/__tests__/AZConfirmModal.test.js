@@ -1,12 +1,12 @@
 // Назначение файла: Автоматические тесты для проверки соответствующего компонента или страницы.
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { AZConfirmModal } from '../AZConfirmModal';
 import { MockAZConfirmModal } from '../MockAZConfirmModal';
 describe('AZConfirmModal Component (Боевая реализация)', () => {
     test('не рендерится, если isOpen = false', () => {
         const { container } = render(<AZConfirmModal isOpen={false} onConfirm={jest.fn()} onCancel={jest.fn()}/>);
-        expect(container.firstChild).toBeNull();
+        expect(container).toBeEmptyDOMElement();
     });
     test('отображает окно и заголовок при isOpen = true', () => {
         render(<AZConfirmModal isOpen={true} onConfirm={jest.fn()} onCancel={jest.fn()}/>);
@@ -46,7 +46,7 @@ describe('MockAZConfirmModal Component (Подмена для автотесто
     test('мгновенно вызывает onConfirm при isOpen = true без рендеринга DOM', () => {
         const onConfirmMock = jest.fn();
         const { container } = render(<MockAZConfirmModal isOpen={true} onConfirm={onConfirmMock}/>);
-        expect(container.firstChild).toBeNull();
+        expect(container).toBeEmptyDOMElement();
         expect(onConfirmMock).toHaveBeenCalledTimes(1);
         expect(onConfirmMock).toHaveBeenCalledWith(expect.objectContaining({ isMocked: true, action: 'SCRAM_MANUAL' }));
     });

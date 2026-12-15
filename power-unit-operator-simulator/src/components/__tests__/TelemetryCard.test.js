@@ -11,10 +11,10 @@ describe('TelemetryCard component', () => {
         expect(screen.getByText('Рабочий диапазон 95–105%')).toBeInTheDocument();
     });
     test('applies warning and danger modifier classes', () => {
-        const { container: c1 } = render(<TelemetryCard label="Давление I контура" value={17.8} unit="МПа" range="Норма 16.2" state="danger"/>);
-        expect(c1.querySelector('.telemetry-card')).toHaveClass('danger');
-        const { container: c2 } = render(<TelemetryCard label="Температура" value={332} unit="°C" range="Норма 328" state="warning"/>);
-        expect(c2.querySelector('.telemetry-card')).toHaveClass('warning');
+        render(<TelemetryCard label="Давление I контура" value={17.8} unit="МПа" range="Норма 16.2" state="danger"/>);
+        expect(screen.getByRole('img', { name: 'Критическое состояние' })).toHaveClass('danger');
+        render(<TelemetryCard label="Температура" value={332} unit="°C" range="Норма 328" state="warning"/>);
+        expect(screen.getByRole('img', { name: 'Предупреждение' })).toHaveClass('warning');
     });
 });
 
