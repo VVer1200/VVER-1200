@@ -9,13 +9,14 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { WebSocketServer, WebSocket } from 'ws';
 import { ReactorEngine } from './simulation/reactor-engine.js';
-import { ControlInputs } from './core/types.js';
+import { AnnunciatorLamps, ControlInputs, ReactorState } from './core/types.js';
 import { clampFinite, finiteOrFallback } from './control/command-sanitizer.js';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const MODE = process.env.NODE_ENV || 'development';
 const VERSION = '1.0.0';
 const BUILD_ID = 'kt01-v1';
+const MAX_WS_BUFFER_BYTES = 64 * 1024; // 64 КБ: порог backpressure на клиента WS
 const engine = new ReactorEngine();
 
 // Исходное стационарное состояние органов управления (100% Nnom)
@@ -42,8 +43,205 @@ function getDefaultInputs(): ControlInputs {
   };
 }
 
+export interface TelemetryPayload {
+  type: 'TELEMETRY';
+  time: number;
+  powerMW: number;
+  powerPct: number;
+  qFissMW: number;
+  fuelTempC: number;
+  periodSec: number;
+  boronPpm: number;
+  reactivityTotalPcm: number;
+  reactivityDopplerPcm: number;
+  reactivityCoolantPcm: number;
+  reactivityRodsPcm: number;
+  reactivityBoronPcm: number;
+  pPrimMPa: number;
+  coreInTempC: number;
+  coreOutTempC: number;
+  deltaTC: number;
+  tCoolAvgC: number;
+  flowPrimKgS: number;
+  levelPzrM: number;
+  pzrHeaterPowerMW: number;
+  pzrHeaterGroups: number;
+  pzrSprayFlowKgS: number;
+  rcpStates: [boolean, boolean, boolean, boolean];
+  rcpCountActive: number;
+  rcpSpeed: number;
+  pSecMPa: number;
+  steamFlowKgS: number;
+  turbFlowKgS: number;
+  bruKFlowKgS: number;
+  bruAFlowKgS: number;
+  levelSgM: number;
+  electricMW: number;
+  turbMechMW: number;
+  turbRpm: number;
+  freqHz: number;
+  turbineStopValvesOpen: boolean;
+  gridBreakerClosed: boolean;
+  rodPosActual: number;
+  rodPosTarget: number;
+  valveActual: number;
+  valveTarget: number;
+  pzrControlMode: ControlInputs['pzrControlMode'];
+  fwControlMode: ControlInputs['feedwaterControlMode'];
+  boronPumpRunning: boolean;
+  pureWaterPumpRunning: boolean;
+  scramActive: boolean;
+  lamps: AnnunciatorLamps;
+  diagnostics: {
+    isSteadyState: boolean;
+    energyErrorMW: number;
+    energyRelPct: number;
+    numericalStable: boolean;
+  };
+}
+
 let currentInputs: ControlInputs = getDefaultInputs();
-let latestTelemetry: Record<string, unknown> | null = null;
+let latestState: ReactorState | null = null;
+let reusableTelemetry: TelemetryPayload | null = null;
+
+export function buildTelemetryPayload(
+  state: ReactorState,
+  inputs: ControlInputs,
+): TelemetryPayload {
+  return {
+    type: 'TELEMETRY',
+    time: state.simulationTime,
+
+    // Нейтроника и тепло
+    powerMW: state.derived.Q_thermal,
+    powerPct: state.derived.powerPercent,
+    qFissMW: state.derived.Q_fiss,
+    fuelTempC: state.derived.T_fuel_C,
+    periodSec: state.derived.reactor_period_s,
+    boronPpm: state.internal.C_boron,
+
+    // Реактивность
+    reactivityTotalPcm: state.derived.reactivity_total_pcm,
+    reactivityDopplerPcm: state.derived.reactivity_doppler_pcm,
+    reactivityCoolantPcm: state.derived.reactivity_coolant_pcm,
+    reactivityRodsPcm: state.derived.reactivity_rods_pcm,
+    reactivityBoronPcm: state.derived.reactivity_boron_pcm,
+
+    // Первый контур
+    pPrimMPa: state.derived.P_prim_MPa,
+    coreInTempC: state.derived.T_core_in_C,
+    coreOutTempC: state.derived.T_core_out_C,
+    deltaTC: state.derived.deltaT_core,
+    tCoolAvgC: state.derived.T_cool_avg_C,
+    flowPrimKgS: state.internal.W_prim,
+    levelPzrM: state.derived.level_pzr_m,
+    pzrHeaterPowerMW: state.equipment.pzrHeaterPowerActual,
+    pzrHeaterGroups: state.equipment.pzrHeaterGroupsActive,
+    pzrSprayFlowKgS: state.equipment.pzrSprayFlowActual,
+
+    // Главные насосы (4 петли)
+    rcpStates: state.equipment.rcpStates,
+    rcpCountActive: state.equipment.rcpCountActive,
+    rcpSpeed: state.equipment.rcpSpeedActual,
+
+    // Второй контур и ПГ
+    pSecMPa: state.derived.P_sec_MPa,
+    steamFlowKgS: state.derived.D_steam_total,
+    turbFlowKgS: state.derived.D_turb,
+    bruKFlowKgS: state.derived.D_bruK,
+    bruAFlowKgS: state.derived.D_bruA,
+    levelSgM: state.derived.level_sg_m,
+
+    // Турбогенератор
+    electricMW: state.derived.P_electric,
+    turbMechMW: state.derived.N_turb_mech,
+    turbRpm: (state.internal.omega_turb * 60) / (2 * Math.PI),
+    freqHz: state.derived.frequency_Hz,
+    turbineStopValvesOpen: state.equipment.turbineStopValvesOpen,
+    gridBreakerClosed: state.equipment.gridBreakerClosed,
+
+    // Органы управления
+    rodPosActual: state.equipment.rodPositionActual,
+    rodPosTarget: inputs.rodPositionTarget,
+    valveActual: state.equipment.turbineValveActual,
+    valveTarget: inputs.turbineValveTarget,
+    pzrControlMode: inputs.pzrControlMode,
+    fwControlMode: inputs.feedwaterControlMode,
+    boronPumpRunning: state.equipment.boronPumpRunning,
+    pureWaterPumpRunning: state.equipment.pureWaterPumpRunning,
+    scramActive: state.equipment.scramActive,
+
+    // 29 Сигнальных Ламп / Табло БЩУ
+    lamps: state.alarms.lamps,
+
+    // Диагностика
+    diagnostics: {
+      isSteadyState: state.diagnostics.isSteadyState,
+      energyErrorMW: state.diagnostics.energyBalanceErrorMW,
+      energyRelPct: state.diagnostics.energyBalanceRelPercent,
+      numericalStable: state.diagnostics.numericalStable,
+    },
+  };
+}
+
+function populateTelemetryPayload(
+  target: TelemetryPayload,
+  state: ReactorState,
+  inputs: ControlInputs,
+): TelemetryPayload {
+  target.time = state.simulationTime;
+  target.powerMW = state.derived.Q_thermal;
+  target.powerPct = state.derived.powerPercent;
+  target.qFissMW = state.derived.Q_fiss;
+  target.fuelTempC = state.derived.T_fuel_C;
+  target.periodSec = state.derived.reactor_period_s;
+  target.boronPpm = state.internal.C_boron;
+  target.reactivityTotalPcm = state.derived.reactivity_total_pcm;
+  target.reactivityDopplerPcm = state.derived.reactivity_doppler_pcm;
+  target.reactivityCoolantPcm = state.derived.reactivity_coolant_pcm;
+  target.reactivityRodsPcm = state.derived.reactivity_rods_pcm;
+  target.reactivityBoronPcm = state.derived.reactivity_boron_pcm;
+  target.pPrimMPa = state.derived.P_prim_MPa;
+  target.coreInTempC = state.derived.T_core_in_C;
+  target.coreOutTempC = state.derived.T_core_out_C;
+  target.deltaTC = state.derived.deltaT_core;
+  target.tCoolAvgC = state.derived.T_cool_avg_C;
+  target.flowPrimKgS = state.internal.W_prim;
+  target.levelPzrM = state.derived.level_pzr_m;
+  target.pzrHeaterPowerMW = state.equipment.pzrHeaterPowerActual;
+  target.pzrHeaterGroups = state.equipment.pzrHeaterGroupsActive;
+  target.pzrSprayFlowKgS = state.equipment.pzrSprayFlowActual;
+  target.rcpStates = state.equipment.rcpStates;
+  target.rcpCountActive = state.equipment.rcpCountActive;
+  target.rcpSpeed = state.equipment.rcpSpeedActual;
+  target.pSecMPa = state.derived.P_sec_MPa;
+  target.steamFlowKgS = state.derived.D_steam_total;
+  target.turbFlowKgS = state.derived.D_turb;
+  target.bruKFlowKgS = state.derived.D_bruK;
+  target.bruAFlowKgS = state.derived.D_bruA;
+  target.levelSgM = state.derived.level_sg_m;
+  target.electricMW = state.derived.P_electric;
+  target.turbMechMW = state.derived.N_turb_mech;
+  target.turbRpm = (state.internal.omega_turb * 60) / (2 * Math.PI);
+  target.freqHz = state.derived.frequency_Hz;
+  target.turbineStopValvesOpen = state.equipment.turbineStopValvesOpen;
+  target.gridBreakerClosed = state.equipment.gridBreakerClosed;
+  target.rodPosActual = state.equipment.rodPositionActual;
+  target.rodPosTarget = inputs.rodPositionTarget;
+  target.valveActual = state.equipment.turbineValveActual;
+  target.valveTarget = inputs.turbineValveTarget;
+  target.pzrControlMode = inputs.pzrControlMode;
+  target.fwControlMode = inputs.feedwaterControlMode;
+  target.boronPumpRunning = state.equipment.boronPumpRunning;
+  target.pureWaterPumpRunning = state.equipment.pureWaterPumpRunning;
+  target.scramActive = state.equipment.scramActive;
+  target.lamps = state.alarms.lamps;
+  target.diagnostics.isSteadyState = state.diagnostics.isSteadyState;
+  target.diagnostics.energyErrorMW = state.diagnostics.energyBalanceErrorMW;
+  target.diagnostics.energyRelPct = state.diagnostics.energyBalanceRelPercent;
+  target.diagnostics.numericalStable = state.diagnostics.numericalStable;
+  return target;
+}
 
 export interface ServerCommand {
   action: string;
@@ -271,13 +469,13 @@ function handleStatusRequest(res: http.ServerResponse): void {
 }
 
 function handleTelemetryRequest(res: http.ServerResponse): void {
-  if (!latestTelemetry) {
+  if (!latestState) {
     res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ error: 'Telemetry not initialized yet' }));
     return;
   }
   res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-  res.end(JSON.stringify(latestTelemetry));
+  res.end(JSON.stringify(buildTelemetryPayload(latestState, currentInputs)));
 }
 
 function handleCommandPost(req: http.IncomingMessage, res: http.ServerResponse): void {
@@ -354,94 +552,39 @@ wss.on('connection', (ws: WebSocket) => {
   });
 });
 
+function hasOpenWebSocketClients(): boolean {
+  for (const client of wss.clients) {
+    if (client.readyState === WebSocket.OPEN) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function broadcastTelemetry(message: string): void {
+  for (const client of wss.clients) {
+    if (client.readyState === WebSocket.OPEN && client.bufferedAmount < MAX_WS_BUFFER_BYTES) {
+      client.send(message);
+    }
+  }
+}
+
 // 3. Главный физический цикл симуляции Real-Time (20 Гц: dt = 0.05 с = 50 мс)
 const DT = 0.05;
 setInterval(() => {
   const state = engine.step(DT, currentInputs);
+  latestState = state;
 
-  const telemetry = {
-    type: 'TELEMETRY',
-    time: state.simulationTime,
-
-    // Нейтроника и тепло
-    powerMW: state.derived.Q_thermal,
-    powerPct: state.derived.powerPercent,
-    qFissMW: state.derived.Q_fiss,
-    fuelTempC: state.derived.T_fuel_C,
-    periodSec: state.derived.reactor_period_s,
-    boronPpm: state.internal.C_boron,
-
-    // Реактивность
-    reactivityTotalPcm: state.derived.reactivity_total_pcm,
-    reactivityDopplerPcm: state.derived.reactivity_doppler_pcm,
-    reactivityCoolantPcm: state.derived.reactivity_coolant_pcm,
-    reactivityRodsPcm: state.derived.reactivity_rods_pcm,
-    reactivityBoronPcm: state.derived.reactivity_boron_pcm,
-
-    // Первый контур
-    pPrimMPa: state.derived.P_prim_MPa,
-    coreInTempC: state.derived.T_core_in_C,
-    coreOutTempC: state.derived.T_core_out_C,
-    deltaTC: state.derived.deltaT_core,
-    tCoolAvgC: state.derived.T_cool_avg_C,
-    flowPrimKgS: state.internal.W_prim,
-    levelPzrM: state.derived.level_pzr_m,
-    pzrHeaterPowerMW: state.equipment.pzrHeaterPowerActual,
-    pzrHeaterGroups: state.equipment.pzrHeaterGroupsActive,
-    pzrSprayFlowKgS: state.equipment.pzrSprayFlowActual,
-
-    // Главные насосы (4 петли)
-    rcpStates: state.equipment.rcpStates,
-    rcpCountActive: state.equipment.rcpCountActive,
-    rcpSpeed: state.equipment.rcpSpeedActual,
-
-    // Второй контур и ПГ
-    pSecMPa: state.derived.P_sec_MPa,
-    steamFlowKgS: state.derived.D_steam_total,
-    turbFlowKgS: state.derived.D_turb,
-    bruKFlowKgS: state.derived.D_bruK,
-    bruAFlowKgS: state.derived.D_bruA,
-    levelSgM: state.derived.level_sg_m,
-
-    // Турбогенератор
-    electricMW: state.derived.P_electric,
-    turbMechMW: state.derived.N_turb_mech,
-    turbRpm: (state.internal.omega_turb * 60) / (2 * Math.PI),
-    freqHz: state.derived.frequency_Hz,
-    turbineStopValvesOpen: state.equipment.turbineStopValvesOpen,
-    gridBreakerClosed: state.equipment.gridBreakerClosed,
-
-    // Органы управления
-    rodPosActual: state.equipment.rodPositionActual,
-    rodPosTarget: currentInputs.rodPositionTarget,
-    valveActual: state.equipment.turbineValveActual,
-    valveTarget: currentInputs.turbineValveTarget,
-    pzrControlMode: currentInputs.pzrControlMode,
-    fwControlMode: currentInputs.feedwaterControlMode,
-    boronPumpRunning: state.equipment.boronPumpRunning,
-    pureWaterPumpRunning: state.equipment.pureWaterPumpRunning,
-    scramActive: state.equipment.scramActive,
-
-    // 29 Сигнальных Ламп / Табло БЩУ
-    lamps: state.alarms.lamps,
-
-    // Диагностика
-    diagnostics: {
-      isSteadyState: state.diagnostics.isSteadyState,
-      energyErrorMW: state.diagnostics.energyBalanceErrorMW,
-      energyRelPct: state.diagnostics.energyBalanceRelPercent,
-      numericalStable: state.diagnostics.numericalStable
-    }
-  };
-
-  latestTelemetry = telemetry;
-  const message = JSON.stringify(telemetry);
-
-  for (const client of wss.clients) {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(message);
-    }
+  if (!hasOpenWebSocketClients()) {
+    return;
   }
+
+  reusableTelemetry = reusableTelemetry
+    ? populateTelemetryPayload(reusableTelemetry, state, currentInputs)
+    : buildTelemetryPayload(state, currentInputs);
+
+  const message = JSON.stringify(reusableTelemetry);
+  broadcastTelemetry(message);
 }, DT * 1000);
 
 server.listen(PORT, () => {
