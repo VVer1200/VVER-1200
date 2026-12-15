@@ -45,126 +45,255 @@ function getDefaultInputs(): ControlInputs {
 let currentInputs: ControlInputs = getDefaultInputs();
 let latestTelemetry: Record<string, unknown> | null = null;
 
-// Функция применения управляющих команд
-function applyCommand(cmd: { action: string; [key: string]: any }) {
-  switch (cmd.action) {
-    // 1. Воздействия сценариев инструктора / экзаменатора
-    case 'INJECT_FAULT': {
-      const fault = cmd.fault || cmd.value;
-      console.log(`[SERVER] Инструктор инициировал воздействие: ${fault}`);
-      switch (fault) {
-        case 'RCP2_TRIP':
-        case 'Отключение ГЦН-2':
-          currentInputs.rcpActive[1] = false;
-          break;
-        case 'PRESSURE_SURGE':
-        case 'Рост давления первого контура':
-          currentInputs.pzrControlMode = 'MANUAL';
-          currentInputs.pzrHeaterPowerTarget = 2.52; // Максимальная мощность ТЭН
-          currentInputs.pzrSprayValveTarget = 0.0;  // Закрыт впрыск
-          break;
-        case 'SG_LEVEL_DROP':
-        case 'Снижение уровня в ПГ':
-          currentInputs.feedwaterControlMode = 'MANUAL';
-          currentInputs.feedwaterFlowTarget = 400.0; // Снижение расхода питательной воды
-          break;
-        case 'GRID_LOSS':
-        case 'Отключение генератора от сети':
-          currentInputs.gridConnected = false;
-          break;
-        case 'AZ_TRIP':
-        case 'Аварийная защита':
-          currentInputs.manualScram = true;
-          break;
-      }
-      break;
-    }
+export interface ServerCommand {
+  action: string;
+  value?: number | boolean | string;
+  fault?: string;
+  index?: number | string;
+}
 
-    // 2. СУЗ и реактивность
-    case 'SET_ROD_TARGET':
-      currentInputs.rodPositionTarget = clampFinite(cmd.value, 0.0, 1.0, currentInputs.rodPositionTarget);
-      break;
-    case 'SET_ROD_MODE':
-      currentInputs.rodControlMode = cmd.value === 'AUTO' ? 'AUTO' : 'MANUAL';
-      break;
-    case 'SET_BORON_PUMP':
-      currentInputs.boronPumpActive = Boolean(cmd.value);
-      if (currentInputs.boronPumpActive) currentInputs.pureWaterPumpActive = false;
-      break;
-    case 'SET_PURE_WATER_PUMP':
-      currentInputs.pureWaterPumpActive = Boolean(cmd.value);
-      if (currentInputs.pureWaterPumpActive) currentInputs.boronPumpActive = false;
-      break;
-    case 'SET_BORON_RATE':
-      currentInputs.boronInjectionRate = finiteOrFallback(cmd.value, currentInputs.boronInjectionRate);
-      break;
-    case 'SCRAM':
-    case 'TRIP_AZ':
-      currentInputs.manualScram = true;
-      console.log('[SERVER] СРАБОТАЛА АВАРИЙНАЯ ЗАЩИТА АЗ-1 (РУЧНОЙ СБРОС СТЕРЖНЕЙ)!');
-      break;
+type CommandHandler = (cmd: ServerCommand) => void;
+type CommandGroupHandler = (cmd: ServerCommand) => boolean;
 
-    // 3. Главные циркуляционные насосы (4 петли)
-    case 'TOGGLE_RCP': {
-      const pumpIdx = Number(cmd.index);
-      if (pumpIdx >= 0 && pumpIdx < 4) {
-        currentInputs.rcpActive[pumpIdx] = Boolean(cmd.value);
-        console.log(`[SERVER] ГЦН-${pumpIdx + 1}: ${currentInputs.rcpActive[pumpIdx] ? 'ВКЛ' : 'ОТКЛ'}`);
-      }
-      break;
-    }
-    case 'SET_RCP_SPEED':
-      currentInputs.rcpSpeedTarget = clampFinite(cmd.value, 0.2, 1.0, currentInputs.rcpSpeedTarget);
-      break;
+function isServerCommand(data: unknown): data is ServerCommand {
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    typeof (data as { action?: unknown }).action === 'string'
+  );
+}
 
-    // 4. Компенсатор давления
-    case 'SET_PZR_MODE':
-      currentInputs.pzrControlMode = cmd.value === 'AUTO' ? 'AUTO' : 'MANUAL';
-      break;
-    case 'SET_PZR_SPRAY':
-      currentInputs.pzrSprayValveTarget = clampFinite(cmd.value, 0.0, 1.0, currentInputs.pzrSprayValveTarget);
-      break;
-    case 'SET_PZR_HEATERS':
-      currentInputs.pzrHeaterPowerTarget = clampFinite(cmd.value, 0.0, 2.52, currentInputs.pzrHeaterPowerTarget);
-      break;
-
-    // 5. Парогенераторы и питательная вода
-    case 'SET_FW_MODE':
-      currentInputs.feedwaterControlMode = cmd.value === 'AUTO' ? 'AUTO' : 'MANUAL';
-      break;
-    case 'SET_FW_FLOW':
-      currentInputs.feedwaterFlowTarget = clampFinite(cmd.value, 0.0, 2400.0, currentInputs.feedwaterFlowTarget);
-      break;
-
-    // 6. Турбоустановка и редукционные установки
-    case 'SET_TURBINE_VALVE':
-      currentInputs.turbineValveTarget = clampFinite(cmd.value, 0.0, 1.1, currentInputs.turbineValveTarget);
-      break;
-    case 'TRIP_TURBINE':
-      currentInputs.turbineStopValvesOpen = Boolean(cmd.value);
-      console.log(`[SERVER] Стопорные клапаны турбины (СК ТП): ${currentInputs.turbineStopValvesOpen ? 'ОТКРЫТЫ' : 'ПОСАЖЕНЫ (ТРИП ТУРБИНЫ)'}`);
-      break;
-    case 'SET_BRU_K':
-      currentInputs.bruKTarget = finiteOrFallback(cmd.value, currentInputs.bruKTarget);
-      break;
-    case 'SET_BRU_A':
-      currentInputs.bruATarget = finiteOrFallback(cmd.value, currentInputs.bruATarget);
-      break;
-    case 'TOGGLE_GRID':
-      currentInputs.gridConnected = Boolean(cmd.value);
-      console.log(`[SERVER] Генератор: ${currentInputs.gridConnected ? 'ПОДКЛЮЧЕН К СЕТИ' : 'ОТКЛЮЧЕН ОТ СЕТИ'}`);
-      break;
-
-    // 7. Сброс блока в номинал 100%
-    case 'RESET':
-      currentInputs = getDefaultInputs();
-      engine.reset();
-      console.log('[SERVER] Энергоблок сброшен в исходный стационарный режим 100%');
-      break;
-
-    default:
-      console.warn('[SERVER] Неизвестная команда:', cmd);
+function dispatchFromMap(
+  handlers: Record<string, CommandHandler>,
+  cmd: ServerCommand,
+): boolean {
+  if (!Object.prototype.hasOwnProperty.call(handlers, cmd.action)) {
+    return false;
   }
+  handlers[cmd.action](cmd);
+  return true;
+}
+
+function parseAutoManualMode(value: ServerCommand['value']): 'AUTO' | 'MANUAL' {
+  return value === 'AUTO' ? 'AUTO' : 'MANUAL';
+}
+
+// 1. Воздействия сценариев инструктора / экзаменатора
+function injectPressureSurge(): void {
+  currentInputs.pzrControlMode = 'MANUAL';
+  currentInputs.pzrHeaterPowerTarget = 2.52; // Максимальная мощность ТЭН
+  currentInputs.pzrSprayValveTarget = 0.0;  // Закрыт впрыск
+}
+
+function injectSgLevelDrop(): void {
+  currentInputs.feedwaterControlMode = 'MANUAL';
+  currentInputs.feedwaterFlowTarget = 400.0; // Снижение расхода питательной воды
+}
+
+const FAULT_HANDLERS: Record<string, () => void> = {
+  RCP2_TRIP: () => { currentInputs.rcpActive[1] = false; },
+  'Отключение ГЦН-2': () => { currentInputs.rcpActive[1] = false; },
+  PRESSURE_SURGE: injectPressureSurge,
+  'Рост давления первого контура': injectPressureSurge,
+  SG_LEVEL_DROP: injectSgLevelDrop,
+  'Снижение уровня в ПГ': injectSgLevelDrop,
+  GRID_LOSS: () => { currentInputs.gridConnected = false; },
+  'Отключение генератора от сети': () => { currentInputs.gridConnected = false; },
+  AZ_TRIP: () => { currentInputs.manualScram = true; },
+  'Аварийная защита': () => { currentInputs.manualScram = true; },
+};
+
+function handleFaultCommand(cmd: ServerCommand): boolean {
+  if (cmd.action !== 'INJECT_FAULT') {
+    return false;
+  }
+  const fault = cmd.fault || cmd.value;
+  console.log(`[SERVER] Инструктор инициировал воздействие: ${fault}`);
+  if (typeof fault === 'string' && Object.prototype.hasOwnProperty.call(FAULT_HANDLERS, fault)) {
+    FAULT_HANDLERS[fault]();
+  }
+  return true;
+}
+
+// 2. СУЗ и реактивность
+function handleManualScram(): void {
+  currentInputs.manualScram = true;
+  console.log('[SERVER] СРАБОТАЛА АВАРИЙНАЯ ЗАЩИТА АЗ-1 (РУЧНОЙ СБРОС СТЕРЖНЕЙ)!');
+}
+
+const REACTIVITY_HANDLERS: Record<string, CommandHandler> = {
+  SET_ROD_TARGET: (cmd) => {
+    currentInputs.rodPositionTarget = clampFinite(cmd.value, 0.0, 1.0, currentInputs.rodPositionTarget);
+  },
+  SET_ROD_MODE: (cmd) => {
+    currentInputs.rodControlMode = parseAutoManualMode(cmd.value);
+  },
+  SET_BORON_PUMP: (cmd) => {
+    currentInputs.boronPumpActive = Boolean(cmd.value);
+    if (currentInputs.boronPumpActive) currentInputs.pureWaterPumpActive = false;
+  },
+  SET_PURE_WATER_PUMP: (cmd) => {
+    currentInputs.pureWaterPumpActive = Boolean(cmd.value);
+    if (currentInputs.pureWaterPumpActive) currentInputs.boronPumpActive = false;
+  },
+  SET_BORON_RATE: (cmd) => {
+    currentInputs.boronInjectionRate = finiteOrFallback(cmd.value, currentInputs.boronInjectionRate);
+  },
+  SCRAM: handleManualScram,
+  TRIP_AZ: handleManualScram,
+};
+
+function handleReactivityCommand(cmd: ServerCommand): boolean {
+  return dispatchFromMap(REACTIVITY_HANDLERS, cmd);
+}
+
+// 3. Главные циркуляционные насосы (4 петли) и 1-й контур
+const PRIMARY_LOOP_HANDLERS: Record<string, CommandHandler> = {
+  TOGGLE_RCP: (cmd) => {
+    const pumpIdx = Number(cmd.index);
+    if (pumpIdx >= 0 && pumpIdx < 4) {
+      currentInputs.rcpActive[pumpIdx] = Boolean(cmd.value);
+      console.log(`[SERVER] ГЦН-${pumpIdx + 1}: ${currentInputs.rcpActive[pumpIdx] ? 'ВКЛ' : 'ОТКЛ'}`);
+    }
+  },
+  SET_RCP_SPEED: (cmd) => {
+    currentInputs.rcpSpeedTarget = clampFinite(cmd.value, 0.2, 1.0, currentInputs.rcpSpeedTarget);
+  },
+};
+
+function handlePrimaryLoopCommand(cmd: ServerCommand): boolean {
+  return dispatchFromMap(PRIMARY_LOOP_HANDLERS, cmd);
+}
+
+// 4. Компенсатор давления и парогенераторы (питательная вода)
+const PRESSURIZER_AND_SG_HANDLERS: Record<string, CommandHandler> = {
+  SET_PZR_MODE: (cmd) => {
+    currentInputs.pzrControlMode = parseAutoManualMode(cmd.value);
+  },
+  SET_PZR_SPRAY: (cmd) => {
+    currentInputs.pzrSprayValveTarget = clampFinite(cmd.value, 0.0, 1.0, currentInputs.pzrSprayValveTarget);
+  },
+  SET_PZR_HEATERS: (cmd) => {
+    currentInputs.pzrHeaterPowerTarget = clampFinite(cmd.value, 0.0, 2.52, currentInputs.pzrHeaterPowerTarget);
+  },
+  SET_FW_MODE: (cmd) => {
+    currentInputs.feedwaterControlMode = parseAutoManualMode(cmd.value);
+  },
+  SET_FW_FLOW: (cmd) => {
+    currentInputs.feedwaterFlowTarget = clampFinite(cmd.value, 0.0, 2400.0, currentInputs.feedwaterFlowTarget);
+  },
+};
+
+function handlePressurizerAndSgCommand(cmd: ServerCommand): boolean {
+  return dispatchFromMap(PRESSURIZER_AND_SG_HANDLERS, cmd);
+}
+
+// 5. Турбоустановка, БРУ, энергосистема и сброс блока в 100%
+const TURBINE_AND_RESET_HANDLERS: Record<string, CommandHandler> = {
+  SET_TURBINE_VALVE: (cmd) => {
+    currentInputs.turbineValveTarget = clampFinite(cmd.value, 0.0, 1.1, currentInputs.turbineValveTarget);
+  },
+  TRIP_TURBINE: (cmd) => {
+    currentInputs.turbineStopValvesOpen = Boolean(cmd.value);
+    console.log(`[SERVER] Стопорные клапаны турбины (СК ТП): ${currentInputs.turbineStopValvesOpen ? 'ОТКРЫТЫ' : 'ПОСАЖЕНЫ (ТРИП ТУРБИНЫ)'}`);
+  },
+  SET_BRU_K: (cmd) => {
+    currentInputs.bruKTarget = finiteOrFallback(cmd.value, currentInputs.bruKTarget);
+  },
+  SET_BRU_A: (cmd) => {
+    currentInputs.bruATarget = finiteOrFallback(cmd.value, currentInputs.bruATarget);
+  },
+  TOGGLE_GRID: (cmd) => {
+    currentInputs.gridConnected = Boolean(cmd.value);
+    console.log(`[SERVER] Генератор: ${currentInputs.gridConnected ? 'ПОДКЛЮЧЕН К СЕТИ' : 'ОТКЛЮЧЕН ОТ СЕТИ'}`);
+  },
+  RESET: () => {
+    currentInputs = getDefaultInputs();
+    engine.reset();
+    console.log('[SERVER] Энергоблок сброшен в исходный стационарный режим 100%');
+  },
+};
+
+function handleTurbineAndResetCommand(cmd: ServerCommand): boolean {
+  return dispatchFromMap(TURBINE_AND_RESET_HANDLERS, cmd);
+}
+
+const COMMAND_GROUP_HANDLERS: CommandGroupHandler[] = [
+  handleFaultCommand,
+  handleReactivityCommand,
+  handlePrimaryLoopCommand,
+  handlePressurizerAndSgCommand,
+  handleTurbineAndResetCommand,
+];
+
+// Функция применения управляющих команд
+function applyCommand(cmd: ServerCommand): void {
+  for (const handleGroup of COMMAND_GROUP_HANDLERS) {
+    if (handleGroup(cmd)) {
+      return;
+    }
+  }
+  console.warn('[SERVER] Неизвестная команда:', cmd);
+}
+
+function applyParsedCommand(parsed: unknown): void {
+  if (isServerCommand(parsed)) {
+    applyCommand(parsed);
+  } else {
+    console.warn('[SERVER] Неизвестная команда:', parsed);
+  }
+}
+
+function tryServeDashboard(pathname: string, res: http.ServerResponse): boolean {
+  if (pathname !== '/' && pathname !== '/index.html') {
+    return false;
+  }
+  const htmlPath = path.resolve('TEST_DASHBOARD.html');
+  if (!fs.existsSync(htmlPath)) {
+    return false;
+  }
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  fs.createReadStream(htmlPath).pipe(res);
+  return true;
+}
+
+function handleStatusRequest(res: http.ServerResponse): void {
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify({
+    status: 'online',
+    version: VERSION,
+    buildId: BUILD_ID,
+    mode: MODE,
+    simTime: engine.getState().simulationTime,
+    inputs: currentInputs,
+    isSteadyState: engine.getState().diagnostics.isSteadyState
+  }));
+}
+
+function handleTelemetryRequest(res: http.ServerResponse): void {
+  if (!latestTelemetry) {
+    res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ error: 'Telemetry not initialized yet' }));
+    return;
+  }
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(latestTelemetry));
+}
+
+function handleCommandPost(req: http.IncomingMessage, res: http.ServerResponse): void {
+  let body = '';
+  req.on('data', chunk => { body += chunk; });
+  req.on('end', () => {
+    try {
+      const parsed: unknown = JSON.parse(body);
+      applyParsedCommand(parsed);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: true }));
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Invalid JSON' }));
+    }
+  });
 }
 
 // 1. Создаем HTTP сервер с CORS и REST-эндпоинтами
@@ -182,54 +311,22 @@ const server = http.createServer((req, res) => {
 
   const parsedUrl = new URL(req.url || '/', `http://${req.headers.host}`);
 
-  if (parsedUrl.pathname === '/' || parsedUrl.pathname === '/index.html') {
-    const htmlPath = path.resolve('TEST_DASHBOARD.html');
-    if (fs.existsSync(htmlPath)) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      fs.createReadStream(htmlPath).pipe(res);
-      return;
-    }
+  if (tryServeDashboard(parsedUrl.pathname, res)) {
+    return;
   }
 
   if (parsedUrl.pathname === '/api/status' && req.method === 'GET') {
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({
-      status: 'online',
-      version: VERSION,
-      buildId: BUILD_ID,
-      mode: MODE,
-      simTime: engine.getState().simulationTime,
-      inputs: currentInputs,
-      isSteadyState: engine.getState().diagnostics.isSteadyState
-    }));
+    handleStatusRequest(res);
     return;
   }
 
   if (parsedUrl.pathname === '/api/telemetry' && req.method === 'GET') {
-    if (!latestTelemetry) {
-      res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ error: 'Telemetry not initialized yet' }));
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify(latestTelemetry));
+    handleTelemetryRequest(res);
     return;
   }
 
   if (parsedUrl.pathname === '/api/command' && req.method === 'POST') {
-    let body = '';
-    req.on('data', chunk => { body += chunk; });
-    req.on('end', () => {
-      try {
-        const cmd = JSON.parse(body);
-        applyCommand(cmd);
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: true }));
-      } catch {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ success: false, error: 'Invalid JSON' }));
-      }
-    });
+    handleCommandPost(req, res);
     return;
   }
 
@@ -245,8 +342,8 @@ wss.on('connection', (ws: WebSocket) => {
 
   ws.on('message', (data: string) => {
     try {
-      const cmd = JSON.parse(data.toString());
-      applyCommand(cmd);
+      const parsed: unknown = JSON.parse(data.toString());
+      applyParsedCommand(parsed);
     } catch (e) {
       console.error('[SERVER] Ошибка разбора команды WebSocket:', e);
     }
