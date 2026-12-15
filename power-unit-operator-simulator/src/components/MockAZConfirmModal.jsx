@@ -1,5 +1,5 @@
 // Назначение файла: Тестовая подмена окна аварийной защиты для автоматических тестов.
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 /**
  * @file MockAZConfirmModal.jsx
  * @module MockAZConfirmModal
