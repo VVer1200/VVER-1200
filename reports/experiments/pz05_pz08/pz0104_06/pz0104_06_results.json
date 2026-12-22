@@ -1,0 +1,152 @@
+{
+  "nodeVersion": "v24.16.0",
+  "beforeCommit": "15c471c~1 (b502c73)",
+  "afterCommit": "15c471c",
+  "contractExpectedStreamNotifs": 4,
+  "r1Repeats": [
+    {
+      "run": 1,
+      "version": "15c471c~1 (b502c73)",
+      "packets": 20,
+      "timerTicks": 4,
+      "streamNotifs": 21,
+      "staleEnterNotified": true,
+      "staleRecoverNotified": true,
+      "diagLog": []
+    },
+    {
+      "run": 2,
+      "version": "15c471c~1 (b502c73)",
+      "packets": 20,
+      "timerTicks": 4,
+      "streamNotifs": 21,
+      "staleEnterNotified": true,
+      "staleRecoverNotified": true,
+      "diagLog": []
+    },
+    {
+      "run": 3,
+      "version": "15c471c~1 (b502c73)",
+      "packets": 20,
+      "timerTicks": 4,
+      "streamNotifs": 21,
+      "staleEnterNotified": true,
+      "staleRecoverNotified": true,
+      "diagLog": []
+    }
+  ],
+  "locTrace": [
+    {
+      "event": "UI_NOTIFY",
+      "lq": {
+        "hz": 0,
+        "lastPacketAgeMs": 0,
+        "stale": false
+      }
+    },
+    {
+      "event": "CALL_ENTER",
+      "packet": 1,
+      "t": 1000,
+      "isNewPacket": true,
+      "prevHz": 0,
+      "prevStale": false
+    },
+    {
+      "event": "UI_NOTIFY",
+      "lq": {
+        "hz": 1,
+        "lastPacketAgeMs": 0,
+        "stale": false
+      }
+    },
+    {
+      "event": "CALL_EXIT",
+      "packet": 1,
+      "newHz": 1,
+      "newStale": false
+    },
+    {
+      "event": "CALL_ENTER",
+      "packet": 2,
+      "t": 1050,
+      "isNewPacket": true,
+      "prevHz": 1,
+      "prevStale": false
+    },
+    {
+      "event": "UI_NOTIFY",
+      "lq": {
+        "hz": 2,
+        "lastPacketAgeMs": 0,
+        "stale": false
+      }
+    },
+    {
+      "event": "CALL_EXIT",
+      "packet": 2,
+      "newHz": 2,
+      "newStale": false
+    },
+    {
+      "event": "CALL_ENTER",
+      "packet": 3,
+      "t": 1100,
+      "isNewPacket": true,
+      "prevHz": 2,
+      "prevStale": false
+    },
+    {
+      "event": "UI_NOTIFY",
+      "lq": {
+        "hz": 3,
+        "lastPacketAgeMs": 0,
+        "stale": false
+      }
+    },
+    {
+      "event": "CALL_EXIT",
+      "packet": 3,
+      "newHz": 3,
+      "newStale": false
+    }
+  ],
+  "r3Comparison": {
+    "before": {
+      "version": "15c471c~1",
+      "packets": 20,
+      "timerTicks": 4,
+      "streamNotifs": 21,
+      "staleEnterNotified": true,
+      "staleRecoverNotified": true,
+      "diagLog": [
+        "[DIAG][15c471c~1] t=1000ms src=packet#1 hz=1 stale=false notified=true totalNotifs=2",
+        "[DIAG][15c471c~1] t=1050ms src=packet#2 hz=2 stale=false notified=true totalNotifs=3",
+        "[DIAG][15c471c~1] t=1100ms src=packet#3 hz=3 stale=false notified=true totalNotifs=4",
+        "[DIAG][15c471c~1] t=1250ms src=timer#1 hz=6 stale=false notified=false totalNotifs=7",
+        "[DIAG][15c471c~1] t=1500ms src=timer#2 hz=11 stale=false notified=false totalNotifs=12",
+        "[DIAG][15c471c~1] t=1750ms src=timer#3 hz=16 stale=false notified=false totalNotifs=17",
+        "[DIAG][15c471c~1] t=1950ms src=packet#20 hz=20 stale=false notified=true totalNotifs=21",
+        "[DIAG][15c471c~1] t=2000ms src=timer#4 hz=20 stale=false notified=false totalNotifs=21"
+      ]
+    },
+    "after": {
+      "version": "15c471c",
+      "packets": 20,
+      "timerTicks": 4,
+      "streamNotifs": 5,
+      "staleEnterNotified": true,
+      "staleRecoverNotified": true,
+      "diagLog": [
+        "[DIAG][15c471c] t=1000ms src=packet#1 hz=1 stale=false notified=false totalNotifs=1",
+        "[DIAG][15c471c] t=1050ms src=packet#2 hz=2 stale=false notified=false totalNotifs=1",
+        "[DIAG][15c471c] t=1100ms src=packet#3 hz=3 stale=false notified=false totalNotifs=1",
+        "[DIAG][15c471c] t=1250ms src=timer#1 hz=6 stale=false notified=true totalNotifs=2",
+        "[DIAG][15c471c] t=1500ms src=timer#2 hz=11 stale=false notified=true totalNotifs=3",
+        "[DIAG][15c471c] t=1750ms src=timer#3 hz=16 stale=false notified=true totalNotifs=4",
+        "[DIAG][15c471c] t=1950ms src=packet#20 hz=20 stale=false notified=false totalNotifs=4",
+        "[DIAG][15c471c] t=2000ms src=timer#4 hz=20 stale=false notified=true totalNotifs=5"
+      ]
+    }
+  }
+}
