@@ -1,0 +1,52 @@
+{
+  "nodeVersion": "v24.16.0",
+  "pkg100": {
+    "ver": "1.0.0",
+    "zipPath": "C:\\Users\\Полина\\.gemini\\antigravity\\brain\\8bbf94e2-f1ab-498b-95ee-08aed0b32360\\scratch\\lab_runs\\pz0302_05\\packages\\vver-1200-sim-1.0.0-win-x64.zip",
+    "hash": "61b28e449515e424843f0d7ca3a9b053a8afdfbb494cb5538e7eea70415cae47",
+    "sizeBytes": 1357
+  },
+  "pkg101": {
+    "ver": "1.0.1",
+    "zipPath": "C:\\Users\\Полина\\.gemini\\antigravity\\brain\\8bbf94e2-f1ab-498b-95ee-08aed0b32360\\scratch\\lab_runs\\pz0302_05\\packages\\vver-1200-sim-1.0.1-win-x64.zip",
+    "hash": "a8c4a202ceed7ba1b9e51024217a3c48b4efd64c646830f29026c3846d1f1912",
+    "sizeBytes": 1359
+  },
+  "r3": {
+    "verifiedHashMatch": true,
+    "verOut100": "vver-1200-sim 1.0.0",
+    "diagOk100": "[DIAG] version=1.0.0 ws_port=3000 throttle_ms=70 source=file status=OK"
+  },
+  "r4": {
+    "opReadOk": true,
+    "opWriteErr": "EPERM: permission denied (vver-sim.conf)",
+    "adminWriteOk": true
+  },
+  "r5": {
+    "otherAppPort": 3099,
+    "beforeInstallResp": "other-app-ok",
+    "afterInstallResp": "other-app-ok",
+    "vverDiag": "[DIAG] version=1.0.0 ws_port=3000 throttle_ms=70 source=file status=OK",
+    "portConflict": false
+  },
+  "r6": {
+    "diagOk100": "[DIAG] version=1.0.0 ws_port=3000 throttle_ms=70 source=file status=OK",
+    "diagFault": "[DIAG] WARN line 1: invalid ws_port=\"abc\", fallback to default 3000\n[DIAG] version=1.0.0 ws_port=3000 throttle_ms=70 source=default status=DEGRADED_FALLBACK"
+  },
+  "r7": {
+    "diagAfterCfg": "[DIAG] version=1.0.0 ws_port=3050 throttle_ms=50 source=file status=OK",
+    "diagWithEnv": "[DIAG] version=1.0.0 ws_port=3100 throttle_ms=50 source=env status=OK",
+    "verOut101": "vver-1200-sim 1.0.1",
+    "confHashBeforeUpgrade": "4aefb769d54a5d13868dc5d38396e01fea060cf0b2a37219b58a009c013d404e",
+    "confHashAfterUpgrade": "4aefb769d54a5d13868dc5d38396e01fea060cf0b2a37219b58a009c013d404e",
+    "configPreserved": true,
+    "diagAfterUpgrade": "[DIAG] version=1.0.1 ws_port=3050 throttle_ms=50 source=file status=OK"
+  },
+  "r8": {
+    "hashOrig": "4aefb769d54a5d13868dc5d38396e01fea060cf0b2a37219b58a009c013d404e",
+    "hashRestored": "4aefb769d54a5d13868dc5d38396e01fea060cf0b2a37219b58a009c013d404e",
+    "hashMatch": true,
+    "diagDeleted": "[DIAG] version=1.0.1 ws_port=3000 throttle_ms=70 source=default status=OK",
+    "diagRestored": "[DIAG] version=1.0.1 ws_port=3050 throttle_ms=50 source=file status=OK"
+  }
+}

@@ -1,0 +1,3 @@
+VVER-1200 Simulator Package v1.0.0
+Requires: Node.js >= 20.0.0
+Steps: verify SHA-256, extract, copy vver-sim.conf.default to vver-sim.conf, run node vver-sim-cli.mjs --diag
