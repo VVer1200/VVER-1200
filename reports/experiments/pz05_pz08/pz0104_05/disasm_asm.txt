@@ -1,0 +1,20 @@
+
+Dump of file vver_check_magic.obj
+
+File Type: COFF OBJECT
+
+vver_check_magic:
+  0000000000000000: 33 C0              xor         eax,eax
+  0000000000000002: 48 85 C9           test        rcx,rcx
+  0000000000000005: 74 0F              je          0000000000000016
+  0000000000000007: 48 83 FA 04        cmp         rdx,4
+  000000000000000B: 72 09              jb          0000000000000016
+  000000000000000D: 81 39 56 56 45 52  cmp         dword ptr [rcx],52455656h
+  0000000000000013: 0F 94 C0           sete        al
+  0000000000000016: C3                 ret
+
+  Summary
+
+           0 .data
+          D4 .debug$S
+          17 .text$mn
