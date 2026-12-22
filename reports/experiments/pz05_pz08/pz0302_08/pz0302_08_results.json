@@ -1,0 +1,93 @@
+{
+  "headCommit": "6720215954e392be50098950b69b7e0c89cded93",
+  "firstCommit": "fe2e77c894baf160dc4b16a7be02097d42591c80",
+  "commitCount": 50,
+  "sbomSummary": {
+    "totalComponents": 130,
+    "runtimeComponentsCount": 4,
+    "devComponentsCount": 126,
+    "runtimeComponents": [
+      {
+        "name": "@types/node",
+        "version": "22.20.1",
+        "dev": false,
+        "license": "MIT"
+      },
+      {
+        "name": "@types/ws",
+        "version": "8.18.1",
+        "dev": false,
+        "license": "MIT"
+      },
+      {
+        "name": "undici-types",
+        "version": "6.21.0",
+        "dev": false,
+        "license": "MIT"
+      },
+      {
+        "name": "ws",
+        "version": "8.21.3",
+        "dev": false,
+        "license": "MIT"
+      }
+    ]
+  },
+  "historyScan": {
+    "range": "fe2e77c..6720215",
+    "commitsScanned": 50,
+    "rulesChecked": [
+      "AWS Access Key",
+      "Private Key PEM",
+      "GitHub PAT",
+      "Generic Bearer/Secret assignment"
+    ],
+    "confirmedSecrets": 0
+  },
+  "rc1": {
+    "tag": "v1.0.0-rc1",
+    "buildId": 101,
+    "commit": "6720215",
+    "zipName": "vver-1200-sim-v1.0.0-rc1-win-x64.zip",
+    "zipPath": "C:\\Users\\Полина\\.gemini\\antigravity\\brain\\8bbf94e2-f1ab-498b-95ee-08aed0b32360\\scratch\\lab_runs\\pz0302_08\\rc_packages\\vver-1200-sim-v1.0.0-rc1-win-x64.zip",
+    "sha256": "1e847ce406ab972f11539df73997baf9ee2ac207e22977dd1baf179c816e1c13",
+    "devIncluded": true
+  },
+  "rc2": {
+    "tag": "v1.0.0-rc2",
+    "buildId": 102,
+    "commit": "6720215",
+    "zipName": "vver-1200-sim-v1.0.0-rc2-win-x64.zip",
+    "zipPath": "C:\\Users\\Полина\\.gemini\\antigravity\\brain\\8bbf94e2-f1ab-498b-95ee-08aed0b32360\\scratch\\lab_runs\\pz0302_08\\rc_packages\\vver-1200-sim-v1.0.0-rc2-win-x64.zip",
+    "sha256": "2c5bc1680824c0896ddfd1ce2d4f8a2e11d400bc75de6be8aa651ea3b0846c9f",
+    "devIncluded": false
+  },
+  "rc2Checks": {
+    "installedVersion": "v1.0.0-rc2 (build #102, commit 6720215)",
+    "moduleVersion": "v1.0.0-rc2",
+    "nominal210": {
+      "accepted": true,
+      "code": "OK",
+      "bytes": 210,
+      "opId": "RC2-OP-01"
+    },
+    "boundary256": {
+      "accepted": true,
+      "code": "OK",
+      "bytes": 256,
+      "opId": "RC2-OP-02"
+    },
+    "over257": {
+      "accepted": false,
+      "code": "ERR_FRAME_LIMIT",
+      "bytes": 257,
+      "opId": "RC2-OP-03"
+    },
+    "recovery210": {
+      "accepted": true,
+      "code": "OK",
+      "bytes": 210,
+      "opId": "RC2-OP-04"
+    }
+  }
+}

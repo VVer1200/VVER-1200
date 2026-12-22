@@ -1,0 +1,98 @@
+{
+  "bomFormat": "CycloneDX-lite",
+  "specVersion": "1.5",
+  "generatedAt": "2026-12-19T08:35:03.354Z",
+  "sourceLockfile": "VVER_1200_Sim_Server/package-lock.json",
+  "commit": "6720215954e392be50098950b69b7e0c89cded93",
+  "totalComponents": 130,
+  "runtimeComponentsCount": 4,
+  "devComponentsCount": 126,
+  "runtimeComponents": [
+    {
+      "name": "@types/node",
+      "version": "22.20.1",
+      "dev": false,
+      "license": "MIT"
+    },
+    {
+      "name": "@types/ws",
+      "version": "8.18.1",
+      "dev": false,
+      "license": "MIT"
+    },
+    {
+      "name": "undici-types",
+      "version": "6.21.0",
+      "dev": false,
+      "license": "MIT"
+    },
+    {
+      "name": "ws",
+      "version": "8.21.3",
+      "dev": false,
+      "license": "MIT"
+    }
+  ],
+  "sampleDevComponents": [
+    {
+      "name": "@cacheable/memory",
+      "version": "2.2.0",
+      "dev": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@cacheable/utils",
+      "version": "2.5.0",
+      "dev": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@esbuild/aix-ppc64",
+      "version": "0.28.2",
+      "dev": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@esbuild/android-arm",
+      "version": "0.28.2",
+      "dev": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@esbuild/android-arm64",
+      "version": "0.28.2",
+      "dev": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@esbuild/android-x64",
+      "version": "0.28.2",
+      "dev": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@esbuild/darwin-arm64",
+      "version": "0.28.2",
+      "dev": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@esbuild/darwin-x64",
+      "version": "0.28.2",
+      "dev": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@esbuild/freebsd-arm64",
+      "version": "0.28.2",
+      "dev": true,
+      "license": "MIT"
+    },
+    {
+      "name": "@esbuild/freebsd-x64",
+      "version": "0.28.2",
+      "dev": true,
+      "license": "MIT"
+    }
+  ]
+}
