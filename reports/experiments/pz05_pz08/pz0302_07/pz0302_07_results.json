@@ -1,0 +1,87 @@
+{
+  "prodLimitBytes": 65536,
+  "testLimitBytes": 256,
+  "scenarios": [
+    {
+      "id": "OP-01",
+      "name": "Штатный (210 байт)",
+      "bytes": 210,
+      "res": {
+        "accepted": true,
+        "code": "OK",
+        "bytes": 210,
+        "uiState": {
+          "powerPct": 99.8,
+          "pPrimMPa": 16.15,
+          "updates": 1
+        }
+      }
+    },
+    {
+      "id": "OP-02",
+      "name": "Точная граница (256 байт)",
+      "bytes": 256,
+      "res": {
+        "accepted": true,
+        "code": "OK",
+        "bytes": 256,
+        "uiState": {
+          "powerPct": 99.8,
+          "pPrimMPa": 16.15,
+          "updates": 2
+        }
+      }
+    },
+    {
+      "id": "OP-03",
+      "name": "Превышение лимита (257 байт)",
+      "bytes": 257,
+      "res": {
+        "accepted": false,
+        "code": "ERR_FRAME_LIMIT",
+        "bytes": 257,
+        "uiUpdates": 2
+      },
+      "jsonParseSkipped": true,
+      "uiUnchanged": true
+    },
+    {
+      "id": "OP-04",
+      "name": "Повреждённые поля DEF-1",
+      "bytes": 57,
+      "res": {
+        "accepted": true,
+        "code": "OK_SANITIZED",
+        "bytes": 57,
+        "uiState": {
+          "powerPct": 0,
+          "pPrimMPa": 0,
+          "updates": 3
+        }
+      }
+    },
+    {
+      "id": "OP-05",
+      "name": "Контрольный штатный после отказа",
+      "bytes": 210,
+      "res": {
+        "accepted": true,
+        "code": "OK",
+        "bytes": 210,
+        "uiState": {
+          "powerPct": 99.8,
+          "pPrimMPa": 16.15,
+          "updates": 4
+        }
+      }
+    }
+  ],
+  "diagLog": [
+    "op=OP-01 code=OK bytes=210 action=ACCEPTED",
+    "op=OP-02 code=OK bytes=256 action=ACCEPTED",
+    "op=OP-03 code=ERR_FRAME_LIMIT bytes=257 limit=256 action=REJECTED",
+    "op=OP-04 code=OK_SANITIZED bytes=57 action=ACCEPTED",
+    "op=OP-05 code=OK bytes=210 action=ACCEPTED"
+  ],
+  "canaryLeaked": false
+}
