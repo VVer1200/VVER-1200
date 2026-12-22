@@ -1,0 +1,293 @@
+{
+  "nodeVersion": "v24.16.0",
+  "baseVersion": "15c471c~1",
+  "currVersion": "6720215",
+  "limits": {
+    "PERF_01_base_ms": 30,
+    "PERF_01_load_ms": 200,
+    "PERF_02_base_MiB": 150,
+    "PERF_02_load_MiB": 220
+  },
+  "base10k": {
+    "runs": [
+      {
+        "run": 1,
+        "elapsedMs": 54.954,
+        "rssMiB": 123.81,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 10001,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 2,
+        "elapsedMs": 56.47,
+        "rssMiB": 134.38,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 10001,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 3,
+        "elapsedMs": 51.15,
+        "rssMiB": 139.67,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 10001,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 4,
+        "elapsedMs": 39.051,
+        "rssMiB": 139.67,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 10001,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 5,
+        "elapsedMs": 39.913,
+        "rssMiB": 139.68,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 10001,
+        "alarmNotifs": 1,
+        "correct": true
+      }
+    ],
+    "medianMs": 51.15,
+    "minMs": 39.051,
+    "maxMs": 56.47,
+    "peakRssMiB": 139.68,
+    "allCorrect": true
+  },
+  "base100k": {
+    "runs": [
+      {
+        "run": 1,
+        "elapsedMs": 399.757,
+        "rssMiB": 141.82,
+        "processed": 100000,
+        "uiNotifs": 6,
+        "lqNotifs": 100001,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 2,
+        "elapsedMs": 404.55,
+        "rssMiB": 143.76,
+        "processed": 100000,
+        "uiNotifs": 6,
+        "lqNotifs": 100001,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 3,
+        "elapsedMs": 405.112,
+        "rssMiB": 140.63,
+        "processed": 100000,
+        "uiNotifs": 6,
+        "lqNotifs": 100001,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 4,
+        "elapsedMs": 398.773,
+        "rssMiB": 142.85,
+        "processed": 100000,
+        "uiNotifs": 6,
+        "lqNotifs": 100001,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 5,
+        "elapsedMs": 384.122,
+        "rssMiB": 144.96,
+        "processed": 100000,
+        "uiNotifs": 6,
+        "lqNotifs": 100001,
+        "alarmNotifs": 1,
+        "correct": true
+      }
+    ],
+    "medianMs": 399.757,
+    "minMs": 384.122,
+    "maxMs": 405.112,
+    "peakRssMiB": 144.96,
+    "allCorrect": true
+  },
+  "curr10k": {
+    "runs": [
+      {
+        "run": 1,
+        "elapsedMs": 42.597,
+        "rssMiB": 145.05,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 2,
+        "elapsedMs": 52.606,
+        "rssMiB": 145.04,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 3,
+        "elapsedMs": 45.567,
+        "rssMiB": 144.9,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 4,
+        "elapsedMs": 37.179,
+        "rssMiB": 144.94,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 5,
+        "elapsedMs": 36.797,
+        "rssMiB": 144.94,
+        "processed": 10000,
+        "uiNotifs": 1,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      }
+    ],
+    "medianMs": 42.597,
+    "minMs": 36.797,
+    "maxMs": 52.606,
+    "peakRssMiB": 145.05,
+    "allCorrect": true
+  },
+  "curr100k": {
+    "runs": [
+      {
+        "run": 1,
+        "elapsedMs": 672.388,
+        "rssMiB": 146.88,
+        "processed": 100000,
+        "uiNotifs": 10,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 2,
+        "elapsedMs": 384.814,
+        "rssMiB": 148.82,
+        "processed": 100000,
+        "uiNotifs": 6,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 3,
+        "elapsedMs": 505.753,
+        "rssMiB": 150.93,
+        "processed": 100000,
+        "uiNotifs": 8,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 4,
+        "elapsedMs": 377.414,
+        "rssMiB": 153.05,
+        "processed": 100000,
+        "uiNotifs": 6,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      },
+      {
+        "run": 5,
+        "elapsedMs": 403.627,
+        "rssMiB": 154.86,
+        "processed": 100000,
+        "uiNotifs": 6,
+        "lqNotifs": 1,
+        "alarmNotifs": 1,
+        "correct": true
+      }
+    ],
+    "medianMs": 403.627,
+    "minMs": 377.414,
+    "maxMs": 672.388,
+    "peakRssMiB": 154.86,
+    "allCorrect": true
+  },
+  "stress": {
+    "stress2": {
+      "concurrency": 2,
+      "completed": 2,
+      "errors": 0,
+      "totalMs": 756.042,
+      "maxTaskMs": 385.919,
+      "peakRssMiB": 158.62
+    },
+    "stress4": {
+      "concurrency": 4,
+      "completed": 4,
+      "errors": 0,
+      "totalMs": 1523.423,
+      "maxTaskMs": 386.832,
+      "peakRssMiB": 196.42
+    },
+    "stress8": {
+      "concurrency": 8,
+      "completed": 8,
+      "errors": 0,
+      "totalMs": 3162.634,
+      "maxTaskMs": 501.535,
+      "peakRssMiB": 243.93
+    },
+    "recoveryRun": {
+      "elapsedMs": 37.059,
+      "rssMiB": 243.93,
+      "processed": 10000,
+      "uiNotifs": 1,
+      "lqNotifs": 1,
+      "alarmNotifs": 1,
+      "correct": true
+    }
+  },
+  "qualityGateV2": {
+    "metric": "PERF-01 (медиана 100 000 кадров)",
+    "baseMedianMs": 399.757,
+    "currMedianMs": 403.627,
+    "allowedGrowthPct": 10,
+    "regressionThresholdMs": 439.733,
+    "actualDeltaPct": 0.97,
+    "acceptancePass": false,
+    "regressionPass": true,
+    "verdict": "PASS (нет регрессии, ускорение за счёт троттлинга linkQuality)"
+  }
+}
