@@ -6,8 +6,8 @@ using UnityEngine.Networking;
 
 /// <summary>
 /// Central simulation engine for the nuclear reactor control room.
-/// Integrates with the VVER-1200 real-time Node.js/TypeScript simulation server on localhost:3000
-/// with automatic offline physics fallback.
+/// Integrates with the VVER-1200 simulation server on localhost:3000.
+/// Includes automatic reconnection and offline physics fallback.
 /// </summary>
 public class ReactorSimulationSystem : MonoBehaviour
 {
@@ -19,38 +19,38 @@ public class ReactorSimulationSystem : MonoBehaviour
     public string serverStatusString = "Инициализация...";
 
     [Header("Reactor Core State")]
-    [Range(0f, 3600f)] public float thermalPower = 3200f; // MW(th)
-    [Range(0f, 100f)] public float controlRodsPosition = 30f; // % inserted (0% = extracted, 100% = inserted)
-    public float reactivity = 0f; // pcm
-    public float fuelTemperature = 850f; // °C
-    public float reactorPeriod = 9999f; // sec
+    [Range(0f, 3600f)] public float thermalPower = 3200f;
+    [Range(0f, 100f)] public float controlRodsPosition = 30f;
+    public float reactivity = 0f;
+    public float fuelTemperature = 850f;
+    public float reactorPeriod = 9999f;
     public float targetPower = 3200f;
     public bool isAutomaticControl = true;
-    public bool isScramActive = false; // AZ-1 / AZ-5 emergency scram
+    public bool isScramActive = false;
 
     [Header("Primary Cooling Loop (Loop 1)")]
-    public float primaryPressure = 16.2f; // MPa (nominal 16.2)
-    public float coolantTempIn = 298.2f; // °C
-    public float coolantTempOut = 328.9f; // °C
-    public float totalCoolantFlow = 86000f; // kg/s
-    public float pzrLevel = 8.45f; // m
-    public float[] pumpSpeeds = new float[4] { 100f, 100f, 100f, 100f }; // %
-    public bool[] pumpActive = new bool[4] { true, true, true, true };
+    public float primaryPressure = 16.2f;
+    public float coolantTempIn = 298.2f;
+    public float coolantTempOut = 328.9f;
+    public float totalCoolantFlow = 86000f;
+    public float pzrLevel = 8.45f;
+    public float[] pumpSpeeds = new float[4]
+        { 100f, 100f, 100f, 100f };
 
     [Header("Secondary Loop & Turbine (Loop 2)")]
-    public float secondaryPressure = 7.0f; // MPa
-    public float steamFlow = 1773f; // kg/s
-    public float turbineRPM = 3000f; // RPM
-    public float electricPower = 1200f; // MW(e)
-    public float gridFrequency = 50.0f; // Hz
+    public float secondaryPressure = 7.0f;
+    public float steamFlow = 1773f;
+    public float turbineRPM = 3000f;
+    public float electricPower = 1200f;
+    public float gridFrequency = 50.0f;
     public bool turbineOnline = true;
     public bool gridConnected = true;
 
     [Header("Radiation & Safety")]
-    public float radiationControlRoom = 12f; // uR/h (safe background)
-    public float radiationReactorHall = 18f; // uR/h
-    public bool safetyECCS = true; // САОЗ
-    public bool containmentSealed = true; // Гермооболочка
+    public float radiationControlRoom = 12f;
+    public float radiationReactorHall = 18f;
+    public bool safetyECCS = true;
+    public bool containmentSealed = true;
 
     [Header("Event Log")]
     public List<string> eventLog = new List<string>();
@@ -72,20 +72,19 @@ public class ReactorSimulationSystem : MonoBehaviour
 
     private void Start()
     {
-        LogEvent($"[{GetTimestamp()}] Симулятор ВВЭР-1200 инициализирован.");
-        _syncCoroutine = StartCoroutine(SyncWithVverServerCoroutine());
-    }
+        LogEvent(
+            $"[{GetTimestamp()}] Симулятор ВВЭР-1200 инициализирован."
+        );
 
-    private void OnDestroy()
+        if (!_isShuttingDown)
     {
-        if (_syncCoroutine != null) StopCoroutine(_syncCoroutine);
+            _syncCoroutine =
     }
 
     private void Update()
     {
         if (!isConnectedToServer)
         {
-            // Fallback: run simplified local physics loop if server is not reachable
             RunLocalPhysicsFallback();
         }
 
@@ -113,43 +112,41 @@ public class ReactorSimulationSystem : MonoBehaviour
                 if (req.result == UnityWebRequest.Result.Success)
                 {
                     string json = req.downloadHandler.text;
-                    ParseTelemetry(json);
+
                     if (!isConnectedToServer)
                     {
                         isConnectedToServer = true;
-                        serverStatusString = "<color=green>СЕРВЕР ВВЭР-1200: ОНЛАЙН (3000)</color>";
-                        LogEvent($"[{GetTimestamp()}] Соединение с сервером ВВЭР-1200 (localhost:3000) УСТАНОВЛЕНО.");
+
+                            LogEvent(
                     }
                 }
-                else
+                }
                 {
                     if (isConnectedToServer)
                     {
                         isConnectedToServer = false;
-                        serverStatusString = "<color=yellow>СЕРВЕР: АВТОНОМНЫЙ РЕЖИМ (Связь потеряна)</color>";
-                        LogEvent($"[{GetTimestamp()}] Потеря связи с сервером ВВЭР-1200. Переход в автономный режим.");
-                    }
-                }
-            }
 
-            yield return wait;
+                serverStatusString =
+                    }
+
+            yield return new WaitForSeconds(reconnectDelay);
         }
     }
 
-    private void ParseTelemetry(string json)
+    private bool ParseTelemetry(string json)
     {
         try
         {
-            VverTelemetryData data = JsonUtility.FromJson<VverTelemetryData>(json);
-            if (data == null || data.powerMW <= 0.01f && data.pPrimMPa <= 0.01f) return;
+            if (string.IsNullOrWhiteSpace(json))
+                return false;
 
             thermalPower = data.powerMW;
             fuelTemperature = data.fuelTempC;
             reactorPeriod = data.periodSec;
             reactivity = data.reactivityTotalPcm;
 
-            // In server: rodPosActual is 0.0 (in) to 1.0 (out)
-            controlRodsPosition = Mathf.Clamp((1.0f - data.rodPosActual) * 100f, 0f, 100f);
+            // Control rods:
+            // Server: 0 = inserted, 1 = extracted.
 
             primaryPressure = data.pPrimMPa;
             coolantTempIn = data.coreInTempC;
@@ -161,30 +158,30 @@ public class ReactorSimulationSystem : MonoBehaviour
             steamFlow = data.steamFlowKgS;
             electricPower = data.electricMW;
             turbineRPM = data.turbRpm;
-            gridFrequency = data.freqHz > 0 ? data.freqHz : 50f;
+
             turbineOnline = data.turbineStopValvesOpen;
             gridConnected = data.gridBreakerClosed;
             isScramActive = data.scramActive;
 
-            if (data.rcpStates != null && data.rcpStates.Length >= 4)
+            // Four main coolant pumps
             {
-                for (int i = 0; i < 4; i++) pumpActive[i] = data.rcpStates[i];
+                for (int i = 0; i < 4; i++)
             }
 
-            serverStatusString = $"<color=green>СЕРВЕР ВВЭР-1200: 20 Гц | t={data.time:F1}с</color>";
+            serverStatusString =
         }
         catch (Exception ex)
         {
-            Debug.LogWarning($"[VVER-1200] Telemetry parse error: {ex.Message}");
+            Debug.LogWarning(
         }
     }
 
-    public void SendServerCommand(string action, object value = null, int index = -1)
+    public void SendServerCommand(
     {
-        StartCoroutine(PostCommandCoroutine(action, value, index));
+        if (_isShuttingDown)
     }
 
-    private IEnumerator PostCommandCoroutine(string action, object value, int index)
+        StartCoroutine(
     {
         string jsonBody;
         if (index >= 0)
@@ -393,8 +390,6 @@ public class VverTelemetryData
 
 /// <summary>
 /// CCTV Security & Process Camera system for the VVER-1200 containment hall.
-/// Renders real-time camera views of the reactor vessel, Cherenkov glow, and MCP pumps to a RenderTexture,
-/// displayed on the Far Right desk monitor and in the fullscreen UI.
 /// </summary>
 public class ReactorCCTVSystem : MonoBehaviour
 {
