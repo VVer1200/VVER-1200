@@ -157,14 +157,14 @@ namespace UnityWebBrowser
             //Start the browser client
             browserClient.Init();
             cancellationToken = new CancellationTokenSource();
-            
+
             //Run the pixel loop
             _ = Task.Run(() => browserClient.PixelDataLoop(cancellationToken.Token));
 
             image = GetComponent<RawImage>();
             image.texture = browserClient.BrowserTexture;
             image.uvRect = new Rect(0f, 0f, 1f, -1f);
-            
+
             browserClient.OnFullscreen += ToggleFullscreen;
 
 #if ENABLE_INPUT_SYSTEM
@@ -191,7 +191,7 @@ namespace UnityWebBrowser
                     lastAnchorMax = imageRectTransform.anchorMax;
                     lastAnchorMin = imageRectTransform.anchorMin;
                     lastImagePosition = imageRectTransform.anchoredPosition;
-                    
+
                     imageRectTransform.anchoredPosition = Vector2.zero;
                     imageRectTransform.anchorMin = Vector2.zero;
                     imageRectTransform.anchorMax = Vector2.one;
@@ -201,7 +201,7 @@ namespace UnityWebBrowser
                 {
                     foreach (GameObject obj in hideOnFullscreen)
                         obj.SetActive(true);
-                    
+
                     RectTransform imageRectTransform = image.rectTransform;
                     imageRectTransform.anchoredPosition = lastImagePosition;
                     imageRectTransform.anchorMin = lastAnchorMin;

@@ -17,14 +17,14 @@ namespace UnityWebBrowser
     internal class WebBrowserCommunicationsManager : IEngine, IClient, IDisposable
     {
         private static ProfilerMarker sendEventMarker = new ProfilerMarker("UWB.SendEvent");
-        
+
         private readonly IEngine engineProxy;
         private readonly Client ipcClient;
         private readonly Host ipcHost;
 
         private readonly SynchronizationContext unityThread;
         private readonly object threadLock;
-        
+
         private readonly IWebBrowserLogger logger;
         private readonly WebBrowserClient client;
 
@@ -34,7 +34,7 @@ namespace UnityWebBrowser
         {
             threadLock = new object();
             unityThread = SynchronizationContext.Current;
-            
+
             logger = browserClient.logger;
             client = browserClient;
 

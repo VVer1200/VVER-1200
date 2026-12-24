@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace UnityWebBrowser
 {
     /// <summary>
-    ///     Creates a <see cref="string"/> 
+    ///     Creates a <see cref="string"/>
     /// </summary>
     internal class WebBrowserArgsBuilder
     {

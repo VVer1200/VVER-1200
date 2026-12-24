@@ -122,7 +122,7 @@ namespace UnityWebBrowser
 
             if (onFail == null)
                 throw new ArgumentNullException(nameof(onFail));
-            
+
             float timeUntilCancel = Time.time + timeOutTIme;
 
             //Wait until the file exists
@@ -137,7 +137,7 @@ namespace UnityWebBrowser
 
                 Thread.Sleep(100);
             }
-            
+
             onSuccess.Invoke();
             return Task.CompletedTask;
         }
@@ -151,7 +151,7 @@ namespace UnityWebBrowser
         {
             if (texture == null)
                 throw new ArgumentNullException(nameof(texture), "Texture cannot be null!");
-            
+
             Color32[] colors = new Color32[texture.width * texture.height];
             for (int i = 0; i < colors.Length; i++)
                 colors[i] = color;

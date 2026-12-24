@@ -139,13 +139,13 @@ namespace UnityWebBrowser
         public bool IsConnected => communicationsManager is { IsConnected: true };
 
         private object isReadyLock;
-        
+
         private bool isReady;
-        
+
         /// <summary>
         ///     Is UWB ready?
         /// </summary>
-        public bool IsReady 
+        public bool IsReady
         {
             get
             {
@@ -251,7 +251,7 @@ namespace UnityWebBrowser
             }
 
             isReadyLock = new object();
-            
+
             //Setup texture
             BrowserTexture = new Texture2D((int)resolution.Width, (int)resolution.Height, TextureFormat.BGRA32, false, false);
             WebBrowserUtils.SetAllTextureColorToOne(BrowserTexture, backgroundColor);
@@ -464,7 +464,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -484,7 +484,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -507,7 +507,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -531,7 +531,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -551,7 +551,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -565,7 +565,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -579,7 +579,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -593,7 +593,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -608,7 +608,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -623,7 +623,7 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
 
@@ -634,10 +634,10 @@ namespace UnityWebBrowser
         {
             if(!IsReady)
                 return;
-            
+
             if (!IsConnected)
                 throw new WebBrowserIsNotConnectedException("The Unity client is not connected to the browser engine!");
-            
+
             BrowserTexture.Reinitialize((int)newResolution.Width, (int)newResolution.Height);
             communicationsManager.Resize(newResolution);
         }
@@ -665,7 +665,7 @@ namespace UnityWebBrowser
         private void ReleaseResources()
         {
             logger.Debug("UWB shutdown...");
-            
+
             Object.Destroy(BrowserTexture);
 
             try
@@ -690,12 +690,12 @@ namespace UnityWebBrowser
                 serverProcess = null;
                 return;
             }
-            
+
             IsReady = false;
-            
+
             if(serverProcess is {HasExited: true})
                 return;
-            
+
             WaitForServerProcess().ConfigureAwait(false);
         }
 
