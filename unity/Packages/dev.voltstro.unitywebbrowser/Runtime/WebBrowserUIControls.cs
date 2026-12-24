@@ -1,0 +1,60 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace UnityWebBrowser
+{
+    /// <summary>
+    ///     Included UI controller for UWB.
+    ///     <para>Handles the URL input field.</para>
+    /// </summary>
+    [AddComponentMenu("UWB/Web Browser UI Controls")]
+    [HelpURL("https://github.com/Voltstro-Studios/UnityWebBrowser")]
+    [RequireComponent(typeof(WebBrowserUI))]
+    public class WebBrowserUIControls : MonoBehaviour
+    {
+        /// <summary>
+        ///     The <see cref="InputField"/> for the URL
+        /// </summary>
+        [Tooltip("The input field for the URL")]
+        public InputField inputField;
+
+        private WebBrowserUI webBrowserUi;
+
+        private void Start()
+        {
+            if (inputField == null)
+                throw new NullReferenceException("Input field is null!");
+
+            webBrowserUi = GetComponent<WebBrowserUI>();
+            if (webBrowserUi == null)
+                throw new NullReferenceException("Web browser UI is null!");
+
+            webBrowserUi.browserClient.OnUrlChanged += OnUrlChanged;
+            inputField.text = webBrowserUi.browserClient.initialUrl;
+        }
+
+        private void OnUrlChanged(string url)
+        {
+            inputField.text = url;
+        }
+
+        private void OnDestroy()
+        {
+            webBrowserUi.browserClient.OnUrlChanged -= OnUrlChanged;
+        }
+
+        /// <summary>
+        ///     Submits the input field's text to be navigated to
+        /// </summary>
+        public void SubmitInput()
+        {
+            if (webBrowserUi == null) return;
+
+            if (!string.IsNullOrEmpty(inputField.text))
+                webBrowserUi.NavigateUrl(inputField.text);
+            else
+                throw new NullReferenceException("The web browser UI is null!");
+        }
+    }
+}

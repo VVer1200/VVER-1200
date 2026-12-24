@@ -9,7 +9,6 @@
     "com.unity.timeline": "1.8.10",
     "com.unity.ugui": "2.0.0",
     "com.unity.visualscripting": "1.9.9",
-    "dev.voltstro.unitywebbrowser": "https://gitlab.com/Voltstro-Studios/WebBrowser/Package.git#2.x",
     "dev.voltstro.unitywebbrowser.engine.cef": "https://gitlab.com/Voltstro-Studios/WebBrowser/Package.git#engine/cef/base",
     "dev.voltstro.unitywebbrowser.engine.cef.win.x64": "https://gitlab.com/Voltstro-Studios/WebBrowser/Package.git#engine/cef/win-x64",
     "com.unity.modules.accessibility": "1.0.0",

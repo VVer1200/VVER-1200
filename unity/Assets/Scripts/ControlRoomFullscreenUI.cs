@@ -177,7 +177,7 @@ public class ControlRoomFullscreenUI : MonoBehaviour
             "Камера реактора (CCTV)"
         };
 
-        float bestAngle = 35f;
+        float bestAngle = 40f;
         for (int i = 0; i < monPositions.Length; i++)
         {
             Vector3 dirToMon = (monPositions[i] - cam.transform.position).normalized;
@@ -251,13 +251,13 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         if (!isOpen)
         {
             GUIStyle style = new GUIStyle(GUI.skin.box);
-            style.fontSize = 15;
+            style.fontSize = 30;
             style.fontStyle = FontStyle.Bold;
             style.normal.textColor = Color.white;
             style.alignment = TextAnchor.MiddleCenter;
 
             GUI.backgroundColor = new Color(0.04f, 0.16f, 0.28f, 0.90f);
-            GUI.Box(new Rect((Screen.width - 560) / 2, Screen.height - 65, 560, 44), currentLookMonitorHint, style);
+            GUI.Box(new Rect((Screen.width - 820) / 2, Screen.height - 100, 820, 72), currentLookMonitorHint, style);
         }
     }
 
@@ -275,14 +275,20 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         Image headerImg = header.AddComponent<Image>();
         headerImg.color = new Color(0.07f, 0.11f, 0.16f);
         RectTransform hrt = header.GetComponent<RectTransform>();
-        hrt.anchorMin = new Vector2(0f, 0.92f);
+        hrt.anchorMin = new Vector2(0f, 0.93f);
         hrt.anchorMax = Vector2.one;
         hrt.offsetMin = Vector2.zero; hrt.offsetMax = Vector2.zero;
 
         GameObject titleGo = CreateUI("Title", header.transform);
         _headerTitleText = titleGo.AddComponent<TextMeshProUGUI>();
         _headerTitleText.text = "БЛОЧНЫЙ ЩИТ УПРАВЛЕНИЯ | АЭС С РЕАКТОРОМ ВВЭР-1200";
-        _headerTitleText.fontSize = 24f;
+        _headerTitleText.fontSize = 38f;
+        _headerTitleText.fontStyle = FontStyles.Bold;
+        _headerTitleText.enableAutoSizing = true;
+        _headerTitleText.fontSizeMin = 30f;
+        _headerTitleText.fontSizeMax = 38f;
+        _headerTitleText.outlineWidth = 0.18f;
+        _headerTitleText.outlineColor = new Color(0f, 0f, 0f, 0.9f);
         _headerTitleText.fontStyle = FontStyles.Bold;
         _headerTitleText.color = new Color(0.0f, 0.9f, 1.0f);
         _headerTitleText.alignment = TextAlignmentOptions.MidlineLeft;
@@ -294,7 +300,13 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         GameObject subGo = CreateUI("SubTitle", header.transform);
         _headerSubText = subGo.AddComponent<TextMeshProUGUI>();
         _headerSubText.text = "СЕРВЕР ВВЭР-1200 (localhost:3000) | РЕАЛЬНОЕ ВРЕМЯ: 20 Гц";
-        _headerSubText.fontSize = 17f;
+        _headerSubText.fontSize = 27f;
+        _headerSubText.fontStyle = FontStyles.Bold;
+        _headerSubText.enableAutoSizing = true;
+        _headerSubText.fontSizeMin = 21f;
+        _headerSubText.fontSizeMax = 27f;
+        _headerSubText.outlineWidth = 0.16f;
+        _headerSubText.outlineColor = new Color(0f, 0f, 0f, 0.9f);
         _headerSubText.color = new Color(0.7f, 0.82f, 0.92f);
         _headerSubText.alignment = TextAlignmentOptions.MidlineLeft;
         RectTransform subrt = subGo.GetComponent<RectTransform>();
@@ -302,7 +314,7 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         subrt.anchorMax = new Vector2(0.75f, 0.5f);
         subrt.offsetMin = Vector2.zero; subrt.offsetMax = Vector2.zero;
 
-        GameObject closeBtnGo = CreateButton("BtnClose", header.transform, "✕ ЗАКРЫТЬ [E / ESC]",
+        GameObject closeBtnGo = CreateButton("BtnClose", header.transform, "ЗАКРЫТЬ [E / ESC]",
             new Vector2(0.85f, 0.15f), new Vector2(0.98f, 0.85f), new Color(0.65f, 0.15f, 0.15f));
         closeBtnGo.GetComponent<Button>().onClick.AddListener(() => SetOpen(false));
 
@@ -311,7 +323,7 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         Image navImg = navBar.AddComponent<Image>();
         navImg.color = new Color(0.05f, 0.08f, 0.12f);
         RectTransform nrt = navBar.GetComponent<RectTransform>();
-        nrt.anchorMin = new Vector2(0f, 0.86f);
+        nrt.anchorMin = new Vector2(0f, 0.855f);
         nrt.anchorMax = new Vector2(1f, 0.92f);
         nrt.offsetMin = Vector2.zero; nrt.offsetMax = Vector2.zero;
 
@@ -337,8 +349,8 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         // Content Area
         GameObject contentArea = CreateUI("ContentArea", _panelRoot.transform);
         RectTransform cart = contentArea.GetComponent<RectTransform>();
-        cart.anchorMin = new Vector2(0.02f, 0.02f);
-        cart.anchorMax = new Vector2(0.98f, 0.85f);
+        cart.anchorMin = new Vector2(0.035f, 0.035f);
+        cart.anchorMax = new Vector2(0.965f, 0.845f);
         cart.offsetMin = Vector2.zero; cart.offsetMax = Vector2.zero;
 
         BuildTab1(contentArea.transform);
@@ -407,11 +419,11 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         _tab1RodsSlider.value = 30f;
         _tab1RodsSlider.onValueChanged.AddListener((val) => sim?.SetControlRods(val));
 
-        GameObject b1 = CreateButton("BtnUp", card2.transform, "▲ ВВЕСТИ (+5%)", new Vector2(0.04f, 0.15f), new Vector2(0.32f, 0.38f), new Color(0.15f, 0.45f, 0.25f));
+        GameObject b1 = CreateButton("BtnUp", card2.transform, "ВВЕСТИ (+5%)", new Vector2(0.04f, 0.15f), new Vector2(0.32f, 0.38f), new Color(0.15f, 0.45f, 0.25f));
         _tab1BtnUp = b1.GetComponent<Button>();
         _tab1BtnUp.onClick.AddListener(() => sim?.AdjustRods(5f));
 
-        GameObject b2 = CreateButton("BtnDown", card2.transform, "▼ ИЗВЛЕЧЬ (-5%)", new Vector2(0.36f, 0.15f), new Vector2(0.65f, 0.38f), new Color(0.5f, 0.38f, 0.1f));
+        GameObject b2 = CreateButton("BtnDown", card2.transform, "ИЗВЛЕЧЬ (-5%)", new Vector2(0.36f, 0.15f), new Vector2(0.65f, 0.38f), new Color(0.5f, 0.38f, 0.1f));
         _tab1BtnDown = b2.GetComponent<Button>();
         _tab1BtnDown.onClick.AddListener(() => sim?.AdjustRods(-5f));
 
@@ -547,7 +559,13 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         // CCTV OSD text overlay
         GameObject osdGo = CreateUI("CCTV_OSD", cctvRaw.transform);
         _tab5CctvOverlayText = osdGo.AddComponent<TextMeshProUGUI>();
-        _tab5CctvOverlayText.fontSize = 20f;
+        _tab5CctvOverlayText.fontSize = 32f;
+        _tab5CctvOverlayText.fontStyle = FontStyles.Bold;
+        _tab5CctvOverlayText.enableAutoSizing = true;
+        _tab5CctvOverlayText.fontSizeMin = 24f;
+        _tab5CctvOverlayText.fontSizeMax = 32f;
+        _tab5CctvOverlayText.outlineWidth = 0.18f;
+        _tab5CctvOverlayText.outlineColor = new Color(0f, 0f, 0f, 0.95f);
         _tab5CctvOverlayText.fontStyle = FontStyles.Bold;
         _tab5CctvOverlayText.color = new Color(0f, 1f, 0.4f);
         _tab5CctvOverlayText.alignment = TextAlignmentOptions.TopLeft;
@@ -576,22 +594,22 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         ftr.anchorMax = new Vector2(0.95f, 0.70f);
         ftr.offsetMin = Vector2.zero; ftr.offsetMax = Vector2.zero;
 
-        GameObject f1 = CreateButton("Fault_RCP", card2.transform, "⚠️ ОТКЛЮЧЕНИЕ ГЦН-2 (RCP2_TRIP)",
+        GameObject f1 = CreateButton("Fault_RCP", card2.transform, "ОТКЛЮЧЕНИЕ ГЦН-2 (RCP2_TRIP)",
             new Vector2(0.05f, 0.42f), new Vector2(0.95f, 0.55f), new Color(0.6f, 0.35f, 0.1f));
         _tab5BtnFaultRcp = f1.GetComponent<Button>();
         _tab5BtnFaultRcp.onClick.AddListener(() => sim?.SendServerCommand("INJECT_FAULT", "RCP2_TRIP"));
 
-        GameObject f2 = CreateButton("Fault_Grid", card2.transform, "⚡ ОТКЛЮЧЕНИЕ ОТ СЕТИ (GRID_LOSS)",
+        GameObject f2 = CreateButton("Fault_Grid", card2.transform, "ОТКЛЮЧЕНИЕ ОТ СЕТИ (GRID_LOSS)",
             new Vector2(0.05f, 0.27f), new Vector2(0.95f, 0.40f), new Color(0.6f, 0.25f, 0.1f));
         _tab5BtnFaultGrid = f2.GetComponent<Button>();
         _tab5BtnFaultGrid.onClick.AddListener(() => sim?.SendServerCommand("INJECT_FAULT", "GRID_LOSS"));
 
-        GameObject f3 = CreateButton("Fault_Press", card2.transform, "📈 РОСТ ДАВЛЕНИЯ В 1 КОНТУРЕ",
+        GameObject f3 = CreateButton("Fault_Press", card2.transform, "РОСТ ДАВЛЕНИЯ В 1 КОНТУРЕ",
             new Vector2(0.05f, 0.12f), new Vector2(0.95f, 0.25f), new Color(0.65f, 0.15f, 0.15f));
         _tab5BtnFaultPress = f3.GetComponent<Button>();
         _tab5BtnFaultPress.onClick.AddListener(() => sim?.SendServerCommand("INJECT_FAULT", "PRESSURE_SURGE"));
 
-        GameObject f4 = CreateButton("Reset_All", card2.transform, "🔄 СБРОСИТЬ ВСЕ В НОМИНАЛ (100%)",
+        GameObject f4 = CreateButton("Reset_All", card2.transform, "СБРОСИТЬ ВСЕ В НОМИНАЛ (100%)",
             new Vector2(0.05f, 0.01f), new Vector2(0.95f, 0.10f), new Color(0.12f, 0.55f, 0.35f));
         _tab5BtnResetAll = f4.GetComponent<Button>();
         _tab5BtnResetAll.onClick.AddListener(() => sim?.ResetPlant());
@@ -617,7 +635,7 @@ public class ControlRoomFullscreenUI : MonoBehaviour
                 {
                     string col = sim.isScramActive ? "#FF3333" : "#33FF88";
                     _tab1PowerText.text = $"<color={col}>ТЕПЛОВАЯ МОЩНОСТЬ: {sim.thermalPower:F0} МВт ({(sim.thermalPower / 3200f) * 100f:F1} %)</color>\n" +
-                                          $"<size=75%>Температура топлива: {sim.fuelTemperature:F1} °C | Реактивность: {sim.reactivity:+0.0;-0.0;0.0} pcm | Период: T = {(sim.reactorPeriod > 1000 ? "> 9999" : sim.reactorPeriod.ToString("F0"))} с</size>";
+                                          $"<size=90%>Температура топлива: {sim.fuelTemperature:F1} °C | Реактивность: {sim.reactivity:+0.0;-0.0;0.0} pcm | Период: T = {(sim.reactorPeriod > 1000 ? "> 9999" : sim.reactorPeriod.ToString("F0"))} с</size>";
                 }
                 if (_tab1RodsText)
                 {
@@ -641,7 +659,7 @@ public class ControlRoomFullscreenUI : MonoBehaviour
                 {
                     string pCol = (sim.primaryPressure > 16.6f || sim.primaryPressure < 15.5f) ? "#FFAA00" : "#33CCFF";
                     _tab2PressureText.text = $"<color={pCol}>ДАВЛЕНИЕ 1 КОНТУРА: {sim.primaryPressure:F2} МПа</color>\n" +
-                                             $"<size=75%>Расход теплоносителя: {sim.totalCoolantFlow:F0} кг/с | Уровень в КД: {sim.pzrLevel:F2} м\n" +
+                                             $"<size=90%>Расход теплоносителя: {sim.totalCoolantFlow:F0} кг/с | Уровень в КД: {sim.pzrLevel:F2} м\n" +
                                              $"Вход в реактор: {sim.coolantTempIn:F1} °C | Выход: {sim.coolantTempOut:F1} °C (ΔT = {sim.coolantTempOut - sim.coolantTempIn:F1} °C)</size>";
                 }
                 for (int i = 0; i < 4; i++)
@@ -678,7 +696,7 @@ public class ControlRoomFullscreenUI : MonoBehaviour
                 {
                     string tCol = sim.turbineOnline ? "#FFDD33" : "#FF5533";
                     _tab4TurbineText.text = $"<color={tCol}>ЭЛЕКТРИЧЕСКАЯ МОЩНОСТЬ: {sim.electricPower:F0} МВт (эл.)</color>\n" +
-                                            $"<size=75%>Обороты валопровода турбины: {sim.turbineRPM:F0} ОБ/МИН | Частота сети: {sim.gridFrequency:F2} Гц\n" +
+                                            $"<size=90%>Обороты валопровода турбины: {sim.turbineRPM:F0} ОБ/МИН | Частота сети: {sim.gridFrequency:F2} Гц\n" +
                                             $"Давление пара 2 контура: {sim.secondaryPressure:F2} МПа | Расход пара на турбину: {sim.steamFlow:F0} кг/с\n" +
                                             $"Стопорные клапаны: {(sim.turbineOnline ? "<color=green>ОТКРЫТЫ</color>" : "<color=red>ПОСАЖЕНЫ (ТРИП)</color>")} | " +
                                             $"Генератор: {(sim.gridConnected ? "<color=green>В СЕТИ</color>" : "<color=yellow>ОТКЛЮЧЕН</color>")}</size>";
@@ -762,8 +780,8 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         RectTransform rt = card.GetComponent<RectTransform>();
         rt.anchorMin = anchorMin;
         rt.anchorMax = anchorMax;
-        rt.offsetMin = new Vector2(8, 8);
-        rt.offsetMax = new Vector2(-8, -8);
+        rt.offsetMin = new Vector2(16, 16);
+        rt.offsetMax = new Vector2(-16, -16);
         return card;
     }
 
@@ -782,9 +800,16 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         var f = GetCyrillicFont();
         if (f != null) tmp.font = f;
         tmp.text = text;
-        tmp.fontSize = fontSize;
+        tmp.fontSize = fontSize * 1.45f;
+        tmp.fontStyle = FontStyles.Bold;
         tmp.color = Color.white;
         tmp.alignment = TextAlignmentOptions.MidlineLeft;
+        tmp.enableAutoSizing = true;
+        tmp.fontSizeMin = fontSize * 1.10f;
+        tmp.fontSizeMax = fontSize * 1.45f;
+        tmp.outlineWidth = 0.20f;
+        tmp.outlineColor = new Color(0f, 0f, 0f, 0.95f);
+        tmp.margin = new Vector4(14f, 10f, 14f, 10f);
         return tmp;
     }
 
@@ -812,10 +837,16 @@ public class ControlRoomFullscreenUI : MonoBehaviour
         var f = GetCyrillicFont();
         if (f != null) tmp.font = f;
         tmp.text = label;
-        tmp.fontSize = 20f;
+        tmp.fontSize = 30f;
         tmp.fontStyle = FontStyles.Bold;
         tmp.color = Color.white;
         tmp.alignment = TextAlignmentOptions.Center;
+        tmp.enableAutoSizing = true;
+        tmp.fontSizeMin = 21f;
+        tmp.fontSizeMax = 30f;
+        tmp.outlineWidth = 0.22f;
+        tmp.outlineColor = new Color(0f, 0f, 0f, 0.95f);
+        tmp.margin = new Vector4(14f, 10f, 14f, 10f);
 
         SetStretch(txtObj.GetComponent<RectTransform>());
         return btnObj;
