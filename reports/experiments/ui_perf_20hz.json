@@ -1,0 +1,177 @@
+{
+  "generatedAt": "2026-12-15T07:50:28.018Z",
+  "environment": {
+    "os": "Windows_NT 10.0.26300 (x64)",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i9-13900H",
+    "logicalCores": 20,
+    "nodeVersion": "v24.20.0",
+    "browser": "Chrome/158.0.8127.108",
+    "viewport": "1440x900",
+    "bundle": "power-unit-operator-simulator/build (production)",
+    "pageTested": "LiveMonitorPage (PlantMimic + 6 TelemetryCard + AnnunciatorPanel)",
+    "telemetryRateTargetHz": 20,
+    "clientThrottleMs": 70
+  },
+  "nfrThreshold": {
+    "maxCpuPct": 25,
+    "minFps": 30
+  },
+  "summary": {
+    "nominalMedianMainThreadCpuPct": 7.1,
+    "nominalMaxMainThreadCpuPct": 7.31,
+    "nominalMedianFps": 60.04,
+    "nominalMinFps": 60.04,
+    "nominalMedianWsHz": 17.78,
+    "faultRcp2MainThreadCpuPct": 7.85,
+    "faultRcp2Fps": 60.02,
+    "faultRcp2AlarmPills": 1,
+    "cpuThresholdPass": true,
+    "fpsPass": true
+  },
+  "runs": [
+    {
+      "label": "nominal_run_1",
+      "durationSec": 10.013,
+      "wsTelemetryFrames": 179,
+      "wsActualHz": 17.88,
+      "modelConnected": true,
+      "alarmPillsVisible": 0,
+      "powerReadout": "99.94%",
+      "cpu": {
+        "mainThreadTaskMs": 732.23,
+        "mainThreadCpuPct": 7.31,
+        "scriptMs": 83.61,
+        "scriptCpuPct": 0.84,
+        "layoutAndStyleMs": 165.42,
+        "layoutAndStyleCpuPct": 1.65
+      },
+      "render": {
+        "frames": 601,
+        "avgFps": 60.04,
+        "medianFrameMs": 16.7,
+        "p95FrameMs": 16.9,
+        "maxFrameMs": 17.3,
+        "jankFramesOver33ms": 0,
+        "longTaskCount": 0,
+        "longTaskTotalMs": 0,
+        "layoutCountDelta": 601,
+        "recalcStyleCountDelta": 601
+      },
+      "memory": {
+        "jsHeapBeforeMB": 3.13,
+        "jsHeapAfterMB": 3.42,
+        "jsHeapDeltaKB": 293.38,
+        "domNodesBefore": 864,
+        "domNodesAfter": 864
+      }
+    },
+    {
+      "label": "nominal_run_2",
+      "durationSec": 10.01,
+      "wsTelemetryFrames": 175,
+      "wsActualHz": 17.48,
+      "modelConnected": true,
+      "alarmPillsVisible": 0,
+      "powerReadout": "99.94%",
+      "cpu": {
+        "mainThreadTaskMs": 710.57,
+        "mainThreadCpuPct": 7.1,
+        "scriptMs": 78.59,
+        "scriptCpuPct": 0.79,
+        "layoutAndStyleMs": 142.3,
+        "layoutAndStyleCpuPct": 1.42
+      },
+      "render": {
+        "frames": 601,
+        "avgFps": 60.05,
+        "medianFrameMs": 16.7,
+        "p95FrameMs": 16.9,
+        "maxFrameMs": 20.5,
+        "jankFramesOver33ms": 0,
+        "longTaskCount": 0,
+        "longTaskTotalMs": 0,
+        "layoutCountDelta": 601,
+        "recalcStyleCountDelta": 601
+      },
+      "memory": {
+        "jsHeapBeforeMB": 3.42,
+        "jsHeapAfterMB": 3.47,
+        "jsHeapDeltaKB": 53.11,
+        "domNodesBefore": 864,
+        "domNodesAfter": 864
+      }
+    },
+    {
+      "label": "nominal_run_3",
+      "durationSec": 10.012,
+      "wsTelemetryFrames": 178,
+      "wsActualHz": 17.78,
+      "modelConnected": true,
+      "alarmPillsVisible": 0,
+      "powerReadout": "99.94%",
+      "cpu": {
+        "mainThreadTaskMs": 619.28,
+        "mainThreadCpuPct": 6.19,
+        "scriptMs": 74.84,
+        "scriptCpuPct": 0.75,
+        "layoutAndStyleMs": 123.2,
+        "layoutAndStyleCpuPct": 1.23
+      },
+      "render": {
+        "frames": 601,
+        "avgFps": 60.04,
+        "medianFrameMs": 16.7,
+        "p95FrameMs": 16.9,
+        "maxFrameMs": 17.9,
+        "jankFramesOver33ms": 0,
+        "longTaskCount": 0,
+        "longTaskTotalMs": 0,
+        "layoutCountDelta": 601,
+        "recalcStyleCountDelta": 601
+      },
+      "memory": {
+        "jsHeapBeforeMB": 3.48,
+        "jsHeapAfterMB": 2.99,
+        "jsHeapDeltaKB": -500.12,
+        "domNodesBefore": 864,
+        "domNodesAfter": 479
+      }
+    },
+    {
+      "label": "fault_rcp2_trip_run",
+      "durationSec": 10.016,
+      "wsTelemetryFrames": 179,
+      "wsActualHz": 17.87,
+      "modelConnected": true,
+      "alarmPillsVisible": 1,
+      "powerReadout": "99.68%",
+      "cpu": {
+        "mainThreadTaskMs": 786.22,
+        "mainThreadCpuPct": 7.85,
+        "scriptMs": 84.23,
+        "scriptCpuPct": 0.84,
+        "layoutAndStyleMs": 236.53,
+        "layoutAndStyleCpuPct": 2.36
+      },
+      "render": {
+        "frames": 601,
+        "avgFps": 60.02,
+        "medianFrameMs": 16.7,
+        "p95FrameMs": 16.8,
+        "maxFrameMs": 17.2,
+        "jankFramesOver33ms": 0,
+        "longTaskCount": 0,
+        "longTaskTotalMs": 0,
+        "layoutCountDelta": 601,
+        "recalcStyleCountDelta": 601
+      },
+      "memory": {
+        "jsHeapBeforeMB": 3.1,
+        "jsHeapAfterMB": 2.96,
+        "jsHeapDeltaKB": -143.76,
+        "domNodesBefore": 496,
+        "domNodesAfter": 491
+      }
+    }
+  ]
+}

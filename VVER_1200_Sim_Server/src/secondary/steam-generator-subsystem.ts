@@ -82,7 +82,7 @@ export class SteamGeneratorSubsystem {
     const netSteamFlow = D_steam_kg_s - D_turb - D_bruK - D_bruA;
     const dP_sec_dt = netSteamFlow / C_hdr_kg_Pa;
 
-    let next_P_sec = Math.max(0.05e6, Math.min(9.0e6, P_sec + dt * dP_sec_dt));
+    const next_P_sec = Math.max(0.05e6, Math.min(9.0e6, P_sec + dt * dP_sec_dt));
 
     return {
       next_T_sg_prim,

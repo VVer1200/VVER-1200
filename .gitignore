@@ -49,3 +49,8 @@ coverage/
 # OS
 .DS_Store
 Thumbs.db
+# Временные артефакты экспериментов
+trace_out/
+journal_sandbox/
+io_sandbox/
+pz03_trace_client.mjs

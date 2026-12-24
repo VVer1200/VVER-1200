@@ -1,7 +1,7 @@
 # Спецификация сетевых протоколов и API симулятора ВВЭР-1200
 
 > **Документ**: Сетевой протокол и справочник команд  
-> **Версия протокола**: v1.1  
+> **Версия протокола**: v1.2 (актуализировано с учётом CR-001 / DEF-SRV-1)  
 > **Транспорт**: WebSocket (Real-Time 20 Гц) + HTTP REST  
 
 ---
@@ -150,3 +150,16 @@
   ```json
   { "action": "RESET" }
   ```
+
+---
+
+## 4. Обработка ошибок и проверка серверной стороны контракта (CR-001 / DEF-SRV-1)
+
+| Сценарий / ошибочный вход | Поведение сервера (`VVER_1200_Sim_Server`) | Чем проверяется |
+|---|---|---|
+| Битый JSON в `POST /api/command` (например `{"action":`) | Возвращается `HTTP 400` с телом `{"success":false,"error":"Invalid JSON"}`; стек исключения не раскрывается, симуляция продолжается. | HTTP-проба O1 (`src/server.ts`) |
+| Неконечное или нечисловое `value` (`"abc"`, `undefined`, `NaN`, `Infinity`, `-Infinity`) в числовых командах | Отклоняется функциями `clampFinite` / `finiteOrFallback` (`src/control/command-sanitizer.ts`); сохраняется предыдущее допустимое значение поля в `currentInputs`. | `npm run test:commands` (3/3 PASS) + HTTP-проба O2 |
+| Выход индекса ГЦН за пределы `0..3` в `TOGGLE_RCP` (например `index: 99`) | Команда безопасно игнорируется; массив `rcpActive` сохраняет длину 4 и исходные флаги. | HTTP-проба O3 (`src/server.ts`) |
+| Неизвестное поле `action` | Записывается предупреждение в лог сервера; состояние модели не изменяется. | `applyCommand` (`default` ветка) |
+
+Серверная сторона контракта проверяется на каждом PR в CI (`.github/workflows/ci.yml`): `npm run typecheck`, `npm run lint`, `npm run simulation:test`, `npm run test:protection`, `npm run test:commands`, `npm run build`.

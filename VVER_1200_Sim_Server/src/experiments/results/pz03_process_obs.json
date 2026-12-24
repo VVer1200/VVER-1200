@@ -1,0 +1,69 @@
+{
+  "timestamp": "2026-11-30T18:50:24.945Z",
+  "nodeVersion": "v20.20.0",
+  "pid": 13908,
+  "framesReceived": 66,
+  "states": [
+    {
+      "state": "После запуска (без клиентов)",
+      "Id": 13908,
+      "Threads": 12,
+      "WorkingSetMB": 30.96,
+      "PrivateMB": 17.87,
+      "Handles": 188,
+      "CPU_s": 0.141,
+      "TCP": [
+        {
+          "LocalAddress": "::",
+          "LocalPort": 3000,
+          "RemoteAddress": "::",
+          "RemotePort": 0,
+          "State": 2
+        }
+      ]
+    },
+    {
+      "state": "Во время сценария (20 Гц + TOGGLE_RCP)",
+      "Id": 13908,
+      "Threads": 12,
+      "WorkingSetMB": 33.05,
+      "PrivateMB": 18.62,
+      "Handles": 189,
+      "CPU_s": 0.203,
+      "TCP": [
+        {
+          "LocalAddress": "::",
+          "LocalPort": 3000,
+          "RemoteAddress": "::",
+          "RemotePort": 0,
+          "State": 2
+        },
+        {
+          "LocalAddress": "127.0.0.1",
+          "LocalPort": 3000,
+          "RemoteAddress": "127.0.0.1",
+          "RemotePort": 56920,
+          "State": 5
+        }
+      ]
+    },
+    {
+      "state": "После завершения (клиент отключён)",
+      "Id": 13908,
+      "Threads": 12,
+      "WorkingSetMB": 30.73,
+      "PrivateMB": 15.55,
+      "Handles": 188,
+      "CPU_s": 0.203,
+      "TCP": [
+        {
+          "LocalAddress": "::",
+          "LocalPort": 3000,
+          "RemoteAddress": "::",
+          "RemotePort": 0,
+          "State": 2
+        }
+      ]
+    }
+  ]
+}

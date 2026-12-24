@@ -5,9 +5,14 @@
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
     "start": "tsx src/server.ts",
     "server": "tsx src/server.ts",
     "simulation:test": "tsx src/validation/run-tests.ts",
+    "test:protection": "tsx --test src/validation/protection-subsystem.test.ts",
+    "test:commands": "tsx --test src/validation/command-faults.test.ts",
+    "test:protection:coverage": "node --experimental-test-coverage --import tsx --test src/validation/protection-subsystem.test.ts",
     "simulation:demo": "tsx src/cli/demo.ts",
     "simulation:export": "tsx src/cli/export-csv.ts",
     "TEST:SERVER": "tsx src/TEST_SERVER.ts"
@@ -22,9 +27,12 @@
   "author": "Antigravity Simulation Team",
   "license": "MIT",
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.13.9",
+    "eslint": "^10.16.0",
     "tsx": "^4.19.3",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
     "@types/ws": "^8.18.1",

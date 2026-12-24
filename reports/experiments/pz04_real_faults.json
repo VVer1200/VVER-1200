@@ -1,0 +1,16 @@
+{
+  "o1": {
+    "ok": false,
+    "error": "SyntaxError: Unexpected end of JSON input",
+    "pass": true
+  },
+  "o2": {
+    "ok": false,
+    "error": "TypeError: Cannot read properties of undefined (reading 'toFixed')",
+    "pass": false
+  },
+  "o3": {
+    "sent": false,
+    "pass": true
+  }
+}

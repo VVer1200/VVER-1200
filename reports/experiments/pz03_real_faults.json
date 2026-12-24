@@ -1,0 +1,22 @@
+{
+  "r1": {
+    "ok": true,
+    "bytes": 100,
+    "fdClosed": true
+  },
+  "r2": {
+    "ok": false,
+    "error": "ENOENT",
+    "fdClosed": true
+  },
+  "r3": {
+    "ok": false,
+    "error": "EIO: simulated disk write failure mid-file",
+    "fdClosed": true
+  },
+  "r4": {
+    "ok": false,
+    "error": "ERR_INVALID_PAYLOAD",
+    "fdClosed": true
+  }
+}
