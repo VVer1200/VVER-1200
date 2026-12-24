@@ -232,11 +232,10 @@
       "url": "https://packages.unity.com"
     },
     "dev.voltstro.unitywebbrowser": {
-      "version": "https://gitlab.com/Voltstro-Studios/WebBrowser/Package.git#2.x",
+      "version": "file:dev.voltstro.unitywebbrowser",
       "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "7ab688c164d0770ea4cdfc2bb0487c3ecd4a9978"
+      "source": "embedded",
+      "dependencies": {}
     },
     "dev.voltstro.unitywebbrowser.engine.cef": {
       "version": "https://gitlab.com/Voltstro-Studios/WebBrowser/Package.git#engine/cef/base",
