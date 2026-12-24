@@ -13,15 +13,32 @@ public class AnalogDialUI
     public float maxValue = 100f;
     public float minAngle = 135f;
     public float maxAngle = -135f;
-    private float _curVal = 0f;
+    private float _curVal;
+    private RectTransform _lastNeedle;
+    private float _needlePosition;
 
     public void UpdateValue(float targetVal, string format = "F0", string unit = "")
     {
-        _curVal = Mathf.Lerp(_curVal, targetVal, Time.deltaTime * 8f);
-        float norm = Mathf.Clamp01((_curVal - minValue) / (maxValue - minValue));
-        if (needleRect != null)
+        if (!VisualMotion.IsFinite(targetVal)) return;
+
+        float blend = VisualMotion.Blend(VisualMotion.FrameStep(Time.deltaTime), 8f);
+        _curVal = Mathf.Lerp(_curVal, targetVal, blend);
+
+        float targetPosition = VisualMotion.Normalize(targetVal, minValue, maxValue);
+        if (needleRect != null && VisualMotion.IsFinite(targetPosition))
         {
-            needleRect.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(minAngle, maxAngle, norm));
+            if (_lastNeedle != needleRect)
+            {
+                float midpoint = (minAngle + maxAngle) * 0.5f;
+                float angle = midpoint + Mathf.DeltaAngle(midpoint, needleRect.localEulerAngles.z);
+                _needlePosition = Mathf.InverseLerp(minAngle, maxAngle, angle);
+                _lastNeedle = needleRect;
+            }
+
+            _needlePosition = Mathf.Lerp(_needlePosition, targetPosition, blend);
+            Vector3 rotation = needleRect.localEulerAngles;
+            rotation.z = Mathf.Lerp(minAngle, maxAngle, _needlePosition);
+            needleRect.localEulerAngles = rotation;
         }
         if (valueText != null)
         {
@@ -109,6 +126,7 @@ public class CentralWallMnemonicDisplay : MonoBehaviour
 
     private float _blinkTimer = 0f;
     private float _flowTimer = 0f;
+    private readonly float[] _pumpVisualSpeeds = new float[VisualMotion.PumpCount];
 
     private void Start()
     {
@@ -144,17 +162,14 @@ public class CentralWallMnemonicDisplay : MonoBehaviour
             pzrLevelBar.UpdateValue(sim.pzrLevel, 0f, 12f, "F2", "м");
             rodsBar.UpdateValue(sim.controlRodsPosition, 0f, 100f, "F1", "%");
 
-            // Spin MCP pump rotors
-            for (int p = 0; p < 4; p++)
+            float visualStep = VisualMotion.FrameStep(Time.deltaTime);
+            for (int p = 0; pumpRotors != null && p < pumpRotors.Length && p < _pumpVisualSpeeds.Length; p++)
             {
-                if (pumpRotors != null && p < pumpRotors.Length && pumpRotors[p] != null)
-                {
-                    if (sim.pumpActive[p])
-                    {
-                        float spd = (sim.pumpSpeeds != null && p < sim.pumpSpeeds.Length) ? sim.pumpSpeeds[p] : 100f;
-                        pumpRotors[p].Rotate(0f, 0f, -360f * (spd / 100f) * Time.deltaTime);
-                    }
-                }
+                if (pumpRotors[p] == null) continue;
+
+                float target = VisualMotion.PumpTarget(sim.pumpActive, sim.pumpSpeeds, p);
+                float angle = VisualMotion.RotationStep(ref _pumpVisualSpeeds[p], target, visualStep, -360f);
+                pumpRotors[p].Rotate(Vector3.forward, angle, Space.Self);
             }
 
             // Animate flow dots on coolant loops

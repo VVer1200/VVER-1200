@@ -41,6 +41,10 @@ public class InteractiveMonitorUI : MonoBehaviour
     public SegmentedBarUI barGraph = new SegmentedBarUI();
     public RectTransform[] pumpRotorIcons;
 
+    private readonly float[] _pumpVisualSpeeds = new float[VisualMotion.PumpCount];
+    private Transform _turbineRotor;
+    private float _turbineVisualSpeed;
+
     private ReactorSimulationSystem sim => ReactorSimulationSystem.Instance;
 
     private void Start()
@@ -55,6 +59,11 @@ public class InteractiveMonitorUI : MonoBehaviour
         {
             sim.OnStateChanged += RefreshUI;
         }
+        if (monitorType == MonitorType.TurbineGenerator && c != null && c.renderMode == RenderMode.WorldSpace)
+        {
+            CreateTurbinePreview((RectTransform)c.transform);
+        }
+
         SetupEventHandlers();
         RefreshUI();
     }
@@ -83,16 +92,14 @@ public class InteractiveMonitorUI : MonoBehaviour
                 dial1.UpdateValue(sim.primaryPressure, "F2", "МПа");
                 dial2.UpdateValue(sim.totalCoolantFlow, "F0", "кг/с");
                 barGraph.UpdateValue(sim.pzrLevel, 0f, 12f, "F2", "м");
-                if (pumpRotorIcons != null)
+                float seconds = VisualMotion.FrameStep(Time.deltaTime);
+                for (int p = 0; pumpRotorIcons != null && p < pumpRotorIcons.Length && p < _pumpVisualSpeeds.Length; p++)
                 {
-                    for (int p = 0; p < pumpRotorIcons.Length && p < 4; p++)
-                    {
-                        if (pumpRotorIcons[p] != null && sim.pumpActive[p])
-                        {
-                            float spd = (sim.pumpSpeeds != null && p < sim.pumpSpeeds.Length) ? sim.pumpSpeeds[p] : 100f;
-                            pumpRotorIcons[p].Rotate(0f, 0f, -360f * (spd / 100f) * Time.deltaTime);
-                        }
-                    }
+                    if (pumpRotorIcons[p] == null) continue;
+
+                    float target = VisualMotion.PumpTarget(sim.pumpActive, sim.pumpSpeeds, p);
+                    float angle = VisualMotion.RotationStep(ref _pumpVisualSpeeds[p], target, seconds, -360f);
+                    pumpRotorIcons[p].Rotate(Vector3.forward, angle, Space.Self);
                 }
                 break;
 
@@ -116,6 +123,47 @@ public class InteractiveMonitorUI : MonoBehaviour
                 }
                 break;
         }
+    }
+
+    private void LateUpdate()
+    {
+        if (_turbineRotor == null || sim == null) return;
+
+        float target = VisualMotion.Normalize(sim.turbineRPM, dial1.minValue, dial1.maxValue);
+        float seconds = VisualMotion.FrameStep(Time.deltaTime);
+        float angle = VisualMotion.RotationStep(ref _turbineVisualSpeed, target, seconds, 240f);
+        _turbineRotor.Rotate(Vector3.forward, angle, Space.Self);
+    }
+
+    private void CreateTurbinePreview(RectTransform screen)
+    {
+        // A stylized 3D rotor beside the world-space turbine monitor.
+        _turbineRotor = new GameObject("Turbine Rotor Preview").transform;
+        _turbineRotor.SetParent(screen, false);
+        float size = screen.rect.height * 0.19f;
+        _turbineRotor.localPosition = new Vector3(screen.rect.xMax + size * 0.65f, 0f, -8f);
+        _turbineRotor.localScale = Vector3.one * size;
+
+        CreateRotorPart(PrimitiveType.Cylinder, "Hub", Vector3.zero, new Vector3(0.28f, 0.11f, 0.28f),
+            Quaternion.Euler(90f, 0f, 0f));
+        for (int i = 0; i < 3; i++)
+        {
+            Quaternion rotation = Quaternion.Euler(0f, 0f, i * 120f);
+            CreateRotorPart(PrimitiveType.Cube, "Blade", rotation * new Vector3(0f, 0.31f, 0f),
+                new Vector3(0.14f, 0.45f, 0.065f), rotation);
+        }
+    }
+
+    private void CreateRotorPart(PrimitiveType type, string partName, Vector3 position, Vector3 scale, Quaternion rotation)
+    {
+        GameObject part = GameObject.CreatePrimitive(type);
+        part.name = partName;
+        part.transform.SetParent(_turbineRotor, false);
+        part.transform.SetLocalPositionAndRotation(position, rotation);
+        part.transform.localScale = scale;
+        Collider collider = part.GetComponent<Collider>();
+        collider.enabled = false;
+        Destroy(collider);
     }
 
     private void SetupEventHandlers()

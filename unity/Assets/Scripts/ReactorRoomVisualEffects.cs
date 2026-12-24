@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// Controls real-time physical and visual animations inside the reactor containment hall (reaktor2_0).
+/// Controls visual animations inside the reactor containment hall (reaktor2_0).
 /// Responds to operator actions: Cherenkov radiation luminescence, pump motor rotation,
 /// control rod drive displacement, and emergency containment strobe alarms.
 /// </summary>
@@ -30,6 +30,7 @@ public class ReactorRoomVisualEffects : MonoBehaviour
     public Vector3 rodsInsertedPos = new Vector3(-20.77f, 1.8f, -2.99f);
 
     private float _beaconTimer = 0f;
+    private readonly float[] _pumpVisualSpeeds = new float[VisualMotion.PumpCount];
 
     private void Start()
     {
@@ -128,16 +129,10 @@ public class ReactorRoomVisualEffects : MonoBehaviour
             cherenkovLight.color = sim.isScramActive ? new Color(0.1f, 0.2f, 0.6f) : cherenkovColor;
         }
 
-        // 2. Main Coolant Pumps Rotation & Status Lights
+        // 2. Main Coolant Pumps Status Lights
         for (int i = 0; i < 4; i++)
         {
             bool active = (sim.pumpActive != null && i < sim.pumpActive.Length) ? sim.pumpActive[i] : true;
-
-            if (pumpRotors[i] != null && active)
-            {
-                // Rotate motor shaft around Y axis
-                pumpRotors[i].Rotate(Vector3.up, basePumpRpm * dt, Space.Self);
-            }
 
             if (pumpStatusLights[i] != null)
             {
@@ -167,12 +162,30 @@ public class ReactorRoomVisualEffects : MonoBehaviour
                 }
             }
         }
+    }
 
-        // 4. Control Rods Cluster Position
+    private void LateUpdate()
+    {
+        var state = sim;
+        if (state == null) return;
+
+        float seconds = VisualMotion.FrameStep(Time.deltaTime);
+        for (int i = 0; pumpRotors != null && i < pumpRotors.Length && i < _pumpVisualSpeeds.Length; i++)
+        {
+            if (pumpRotors[i] == null) continue;
+
+            float target = VisualMotion.PumpTarget(state.pumpActive, state.pumpSpeeds, i);
+            float angle = VisualMotion.RotationStep(ref _pumpVisualSpeeds[i], target, seconds, basePumpRpm);
+            pumpRotors[i].Rotate(Vector3.up, angle, Space.Self);
+        }
+
         if (controlRodCluster != null)
         {
-            float t = Mathf.Clamp01(sim.controlRodsPosition / 100f);
-            controlRodCluster.position = Vector3.Lerp(rodsExtractedPos, rodsInsertedPos, t);
+            float target = VisualMotion.Normalize(state.controlRodsPosition, 0f, 100f);
+            if (!VisualMotion.IsFinite(target)) return;
+
+            Vector3 position = Vector3.Lerp(rodsExtractedPos, rodsInsertedPos, target);
+            controlRodCluster.position = Vector3.Lerp(controlRodCluster.position, position, VisualMotion.Blend(seconds, 8f));
         }
     }
 }
