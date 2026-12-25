@@ -51,15 +51,20 @@ const initialTelemetry = {
     isRealData: false,
 };
 export default function App() {
+    const runtimeConfig = (typeof window !== 'undefined' && window.__VVER_UI_CONFIG__) || {};
     // Текущий раздел определяет, какая страница отображается без перезагрузки.
     const [page, setPage] = useState('dashboard');
     // Тема сохраняется в браузере, чтобы выбор не сбрасывался при обновлении.
     const [theme, setTheme] = useState(() => {
         try {
-            return localStorage.getItem('vver-theme') === 'light' ? 'light' : 'dark';
+            const saved = localStorage.getItem('vver-theme');
+            if (saved === 'light' || saved === 'dark') {
+                return saved;
+            }
+            return runtimeConfig.defaultTheme === 'light' ? 'light' : 'dark';
         }
         catch {
-            return 'dark';
+            return runtimeConfig.defaultTheme === 'light' ? 'light' : 'dark';
         }
     });
     useEffect(() => {
@@ -81,7 +86,8 @@ export default function App() {
     }, [session]);
     // Подключение к серверу симулятора ВВЭР-1200 и подписка на события
     useEffect(() => {
-        simulatorService.connect();
+        const wsUrl = (typeof window !== 'undefined' && window.__VVER_UI_CONFIG__ && window.__VVER_UI_CONFIG__.wsUrl) || undefined;
+        simulatorService.connect(wsUrl);
         const unsubTelemetry = simulatorService.onTelemetry((realTel) => {
             setTelemetry(realTel);
         });

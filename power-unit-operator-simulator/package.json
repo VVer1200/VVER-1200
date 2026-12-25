@@ -1,6 +1,6 @@
 {
   "name": "power-unit-operator-simulator",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "dependencies": {
     "@testing-library/dom": "^10.4.1",
@@ -16,7 +16,9 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "test:runtime": "node --test scripts/test-runtime-config.mjs",
     "lint": "eslint src --ext .js,.jsx",
+    "package": "node scripts/package-ui.mjs",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {

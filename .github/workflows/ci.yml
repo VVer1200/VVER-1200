@@ -84,3 +84,52 @@ jobs:
       - name: Build Production Bundle
         working-directory: power-unit-operator-simulator
         run: npm run build
+
+  # Проверка 3: Формирование версионированного пакета поставки веб-интерфейса (автор стадии: Яриш А. Д.)
+  frontend-package:
+    name: Frontend Delivery Package & Checksum
+    needs: [ frontend-ui ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies (reproducible)
+        working-directory: power-unit-operator-simulator
+        run: npm ci
+
+      - name: Run Runtime Config Unit Tests
+        working-directory: power-unit-operator-simulator
+        run: npm run test:runtime
+
+      - name: Build Production Bundle
+        working-directory: power-unit-operator-simulator
+        run: npm run build
+
+      - name: Build Versioned Delivery Package & SHA-256
+        working-directory: power-unit-operator-simulator
+        run: npm run package
+
+      - name: Verify Package Checksum & Built-in Diagnostics
+        working-directory: power-unit-operator-simulator
+        run: |
+          cd dist-pkg
+          sha256sum -c vver-ui-*.tar.gz.sha256
+          mkdir -p /tmp/vver-ui-smoke
+          tar -xzf vver-ui-*.tar.gz -C /tmp/vver-ui-smoke --strip-components=1
+          cp /tmp/vver-ui-smoke/config/ui.conf.default /tmp/vver-ui-smoke/config/ui.conf
+          node /tmp/vver-ui-smoke/runtime/serve-ui.mjs --version
+          node /tmp/vver-ui-smoke/runtime/serve-ui.mjs --diag --config /tmp/vver-ui-smoke/config/ui.conf
+
+      - name: Upload Frontend Delivery Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-delivery-package
+          path: |
+            power-unit-operator-simulator/dist-pkg/vver-ui-*.tar.gz
+            power-unit-operator-simulator/dist-pkg/vver-ui-*.tar.gz.sha256
