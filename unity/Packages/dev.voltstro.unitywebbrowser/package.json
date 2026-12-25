@@ -1,0 +1,15 @@
+{
+  "name": "dev.voltstro.unitywebbrowser",
+  "displayName": "Unity Web Browser",
+  "version": "2.0.0-preview.3",
+  "unity": "2021.2",
+  "description": "Functional web browser in Unity without any issues or hassle.",
+  "author": "Voltstro",
+  "samples": [
+    {
+      "displayName": "Basic",
+      "description": "Basic browser window prefab",
+      "path": "Samples~/Basic"
+    }
+  ]
+}
