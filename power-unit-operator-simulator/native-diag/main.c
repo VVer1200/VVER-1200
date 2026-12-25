@@ -30,7 +30,7 @@ static int run_stream_check(void) {
 }
 
 static int run_asm_check(void) {
-    /* Вызов 1: штатный (5 отсчётов: 1 warn + 1 crit => raw=110, bonus=+10 => 120) */
+    /* Вызов 1: штатный (5 отсчётов: 2 warn [1030, 1065] + 1 crit [1085] => raw=120, bonus=+10 => 130) */
     const int64_t batch1[5] = {980, 1015, 1030, 1065, 1085};
     int64_t res1 = evaluate_vver_batch(batch1, 5, 1020, 1070);
 
@@ -53,7 +53,7 @@ static int run_asm_check(void) {
            (long long)res_empty,
            (long long)res_null);
 
-    if (res1 == 120 && res2 == 322 && res_exact == 114 && res_empty == -1 && res_null == -1) {
+    if (res1 == 130 && res2 == 322 && res_exact == 114 && res_empty == -1 && res_null == -1) {
         printf("STATUS=PASS\n");
         return 0;
     }

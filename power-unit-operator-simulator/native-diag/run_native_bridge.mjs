@@ -26,8 +26,8 @@ const parsed = JSON.parse(stdout);
 console.log('Node->Native Bridge input (0.1% Nnom):', scaledInput.trim());
 console.log('Native x86-64 asm response:', JSON.stringify(parsed));
 
-if (parsed.count !== 5 || parsed.severityScore !== 120) {
-  console.error('BRIDGE CHECK FAILED: expected count=5, severityScore=120');
+if (parsed.count !== 5 || parsed.severityScore !== 130) {
+  console.error('BRIDGE CHECK FAILED: expected count=5, severityScore=130');
   process.exit(1);
 }
 console.log('BRIDGE CHECK: PASS');

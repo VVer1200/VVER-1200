@@ -2,9 +2,9 @@
 #include <assert.h>
 #include <stddef.h>
 
-/* Кольцевой буфер последних 4 отсчётов телеметрии (намеренный дефект индексации для Р1: % 5 вместо % 4) */
+/* Кольцевой буфер последних 4 отсчётов телеметрии (исправлено: строго % VVER_RING_CAP) */
 static void record_ring_sample(DiagContext *ctx, int seq_idx, int64_t power_x10) {
-    int slot = seq_idx % (VVER_RING_CAP + 1); /* ДЕФЕКТ: при seq_idx == 4 пишет в ring[4] -> crit_limit */
+    int slot = seq_idx % VVER_RING_CAP;
     ctx->ring[slot] = power_x10;
 }
 
