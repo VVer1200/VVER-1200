@@ -1,0 +1,162 @@
+======================================================================
+ПРОТОКОЛ ПРОВЕРОК ЧИСТОГО СТЕНДА — МДК.03.02 ПЗ № 5 (Яриш А. Д.)
+Дата: 2026-12-25T06:54:05.324Z
+ОС: Windows 11 x64 | Node.js: v24.20.0
+Стенд: C:\Users\arisa\vver-ui-clean-stand
+======================================================================
+
+=== [Р5-ДО] СОСТОЯНИЕ ОБЩИХ РЕСУРСОВ ДО УСТАНОВКИ vver-ui ===
+Установленные общие среды: Python 3.7.9, Node.js v24.20.0
+Сторонний продукт (Python http.server на 127.0.0.1:3001) ДО установки: HTTP 200 | body="<h1>Third-Party Utility (Port 3001)</h1>"
+
+=== [Р3] ЛИЧНАЯ УСТАНОВКА ПАКЕТА vver-ui-1.0.0.tar.gz НА ЧИСТОМ СТЕНДЕ ===
+Ожидаемый SHA-256 (файл .sha256): eb0676ca2d47571d9049bf78d1439dff4ef228f26e44ac8720b2cbe583dbd46f
+Фактический SHA-256 архива:       eb0676ca2d47571d9049bf78d1439dff4ef228f26e44ac8720b2cbe583dbd46f
+Сверка SHA-256:                   MATCH
+Состав каталога app/: build, config, INSTALL.md, package-meta.json, runtime (src и node_modules отсутствуют)
+--version (exit=0): power-unit-operator-simulator 1.0.0 (commit=0a33bd2, built=2026-12-25T06:51:51.182Z)
+--diag штатно (exit=0):
+=== ВСТРОЕННАЯ ДИАГНОСТИКА ВЕБ-ПУЛЬТА ВВЭР-1200 ===
+status=OK
+version=1.0.0 commit=0a33bd2 built=2026-12-25T06:51:51.182Z
+runtime=node v24.20.0 (win32/x64) user=arisa
+config_path=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf exists=true sha256=53c81342585d8311705b2999b1144176fd255cb9f84e818775563ac29aeb1d6e
+bundle_integrity=OK
+param port=3001 source=file
+param host=127.0.0.1 source=file
+param ws_url=ws://localhost:3000 source=file
+param default_theme=dark source=file
+param stale_timeout_ms=2000 source=file
+param log_level=info source=file
+warnings=0
+
+=== [Р5-ПОСЛЕ] ПРОВЕРКА СОВМЕСТИМОСТИ И КОНФЛИКТА ПОРТА 3001 ===
+Запуск vver-ui на занятом порту 3001 (exit=3):
+[SERVER][ERROR] Порт 3001 на адресе 127.0.0.1 уже занят другим приложением (EADDRINUSE). Измените параметр 'port' в C:\Users\arisa\vver-ui-clean-stand\config\ui.conf или задайте VVER_UI_PORT.
+Сторонний продукт (127.0.0.1:3001) ПОСЛЕ установки: HTTP 200
+vver-ui (127.0.0.1:3002/):                          HTTP 200
+vver-ui (127.0.0.1:3002/api/ui-health):             HTTP 200 | status=OK version=1.0.0 port=3002
+Общие среды ПОСЛЕ установки: Python 3.7.9, Node.js v24.20.0 (не изменены)
+
+=== [Р6] КОНТРОЛЬ ФУНКЦИОНИРОВАНИЯ ПРИ ПОВРЕЖДЕНИИ ui.conf ===
+--diag при сбое (exit=2):
+=== ВСТРОЕННАЯ ДИАГНОСТИКА ВЕБ-ПУЛЬТА ВВЭР-1200 ===
+status=DEGRADED
+version=1.0.0 commit=0a33bd2 built=2026-12-25T06:51:51.182Z
+runtime=node v24.20.0 (win32/x64) user=arisa
+config_path=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf exists=true sha256=aaaceae092ebdf49aa087b7e75d2cc71937f19136e4cd2bbc630bfafeb97a8f3
+bundle_integrity=OK
+param port=3001 source=default
+param host=127.0.0.1 source=file
+param ws_url=ws://localhost:3000 source=default
+param default_theme=dark source=file
+param stale_timeout_ms=2000 source=file
+param log_level=info source=file
+warnings=2
+  [CONFIG_INVALID_VALUE] line=5 Строка 5: параметр 'port' — некорректный порт 'abc' (ожидается целое число 1024..65535); применено значение по умолчанию (3001)
+  [CONFIG_INVALID_VALUE] line=7 Строка 7: параметр 'ws_url' — недопустимый протокол 'http:' (ожидается ws:// или wss://); применено значение по умолчанию (ws://localhost:3000)
+
+=== [Р7] ИЗМЕНЕНИЕ КОНФИГУРАЦИИ И ОБНОВЛЕНИЕ 1.0.0 -> 1.0.1 ===
+--diag после изменения default_theme=light и port=3002 (exit=0):
+=== ВСТРОЕННАЯ ДИАГНОСТИКА ВЕБ-ПУЛЬТА ВВЭР-1200 ===
+status=OK
+version=1.0.0 commit=0a33bd2 built=2026-12-25T06:51:51.182Z
+runtime=node v24.20.0 (win32/x64) user=arisa
+config_path=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf exists=true sha256=7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+bundle_integrity=OK
+param port=3002 source=file
+param host=127.0.0.1 source=file
+param ws_url=ws://localhost:3000 source=file
+param default_theme=light source=file
+param stale_timeout_ms=2000 source=file
+param log_level=info source=file
+warnings=0
+--diag с переменной VVER_UI_PORT=3005 (приоритет env, exit=0):
+=== ВСТРОЕННАЯ ДИАГНОСТИКА ВЕБ-ПУЛЬТА ВВЭР-1200 ===
+status=OK
+version=1.0.0 commit=0a33bd2 built=2026-12-25T06:51:51.182Z
+runtime=node v24.20.0 (win32/x64) user=arisa
+config_path=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf exists=true sha256=7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+bundle_integrity=OK
+param port=3005 source=env
+param host=127.0.0.1 source=file
+param ws_url=ws://localhost:3000 source=file
+param default_theme=light source=file
+param stale_timeout_ms=2000 source=file
+param log_level=info source=file
+warnings=0
+SHA-256 config/ui.conf ДО обновления:    7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+Сверка SHA-256 vver-ui-1.0.1.tar.gz:     MATCH (fdec0beeea0c6ccbb8bc72155906b5d5261b356dd54681ad43b1f6a67c301541)
+--version ПОСЛЕ обновления (exit=0): power-unit-operator-simulator 1.0.1 (commit=0a33bd2, built=2026-12-25T06:51:52.089Z)
+SHA-256 config/ui.conf ПОСЛЕ обновления: 7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+Сохранность ui.conf при обновлении:      MATCH
+/api/ui-health v1.0.1: version=1.0.1 port=3002 theme=light sha256=7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+/runtime-config.js v1.0.1:
+/* Runtime configuration generated by serve-ui.mjs */
+window.__VVER_UI_CONFIG__ = Object.freeze({"version":"1.0.1","commit":"0a33bd2","wsUrl":"ws://localhost:3000","defaultTheme":"light","staleTimeoutMs":2000,"sources":{"port":"file","host":"file","ws_url":"file","default_theme":"file","stale_timeout_ms":"file","log_level":"file"}});
+
+=== [Р8] РЕЗЕРВНОЕ КОПИРОВАНИЕ И ВОССТАНОВЛЕНИЕ ui.conf ===
+Шаг 1 — Создание резервной копии (exit=0):
+[BACKUP][OK] Резервная копия создана: C:\Users\arisa\vver-ui-clean-stand\backup\ui.conf.bak
+[BACKUP][OK] SHA-256: 7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+[BACKUP][OK] Манифест: C:\Users\arisa\vver-ui-clean-stand\backup\backup-manifest.json
+Шаг 1b — Диагностика исходного состояния (source=file):
+=== ВСТРОЕННАЯ ДИАГНОСТИКА ВЕБ-ПУЛЬТА ВВЭР-1200 ===
+status=OK
+version=1.0.1 commit=0a33bd2 built=2026-12-25T06:51:52.089Z
+runtime=node v24.20.0 (win32/x64) user=arisa
+config_path=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf exists=true sha256=7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+bundle_integrity=OK
+param port=3002 source=file
+param host=127.0.0.1 source=file
+param ws_url=ws://localhost:3000 source=file
+param default_theme=light source=file
+param stale_timeout_ms=2000 source=file
+param log_level=info source=file
+warnings=0
+Шаг 2 — Удаление ui.conf и диагностика (exit=0):
+=== ВСТРОЕННАЯ ДИАГНОСТИКА ВЕБ-ПУЛЬТА ВВЭР-1200 ===
+status=OK
+version=1.0.1 commit=0a33bd2 built=2026-12-25T06:51:52.089Z
+runtime=node v24.20.0 (win32/x64) user=arisa
+config_path=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf exists=false sha256=none
+bundle_integrity=OK
+param port=3001 source=default
+param host=127.0.0.1 source=default
+param ws_url=ws://localhost:3000 source=default
+param default_theme=dark source=default
+param stale_timeout_ms=2000 source=default
+param log_level=info source=default
+warnings=1
+  [CONFIG_NOT_FOUND] Файл конфигурации 'C:\Users\arisa\vver-ui-clean-stand\config\ui.conf' не найден; используются значения по умолчанию (source=default)
+Шаг 3 — Восстановление из резервной копии (exit=0):
+[RESTORE][OK] Конфигурация восстановлена в: C:\Users\arisa\vver-ui-clean-stand\config\ui.conf
+[RESTORE][OK] SHA-256 исходной копии:  7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+[RESTORE][OK] SHA-256 после восст.:    7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+[RESTORE][OK] Совпадение SHA-256:      MATCH
+Шаг 4 — Диагностика после восстановления (exit=0):
+=== ВСТРОЕННАЯ ДИАГНОСТИКА ВЕБ-ПУЛЬТА ВВЭР-1200 ===
+status=OK
+version=1.0.1 commit=0a33bd2 built=2026-12-25T06:51:52.089Z
+runtime=node v24.20.0 (win32/x64) user=arisa
+config_path=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf exists=true sha256=7497098a9cb9dbfc649e88aa725df5714e8c099e42dcd9f21971da751fcf69a9
+bundle_integrity=OK
+param port=3002 source=file
+param host=127.0.0.1 source=file
+param ws_url=ws://localhost:3000 source=file
+param default_theme=light source=file
+param stale_timeout_ms=2000 source=file
+param log_level=info source=file
+warnings=0
+
+=== [ЖУРНАЛ] ЗАПИСИ ui-runtime.log ===
+[2026-12-25T06:54:06.787Z] [INFO] diag status=OK version=1.0.0 config=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf warnings=0
+[2026-12-25T06:54:07.187Z] [ERROR] Порт 3001 на адресе 127.0.0.1 уже занят другим приложением (EADDRINUSE). Измените параметр 'port' в C:\Users\arisa\vver-ui-clean-stand\config\ui.conf или задайте VVER_UI_PORT.
+[2026-12-25T06:54:07.472Z] [INFO] Веб-пульт ВВЭР-1200 v1.0.0 запущен: http://127.0.0.1:3002 (ws_url=ws://localhost:3000, theme=dark, config=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf)
+[2026-12-25T06:54:08.060Z] [WARN] diag status=DEGRADED version=1.0.0 config=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf warnings=2
+[2026-12-25T06:54:08.321Z] [INFO] diag status=OK version=1.0.0 config=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf warnings=0
+[2026-12-25T06:54:08.611Z] [INFO] diag status=OK version=1.0.0 config=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf warnings=0
+[2026-12-25T06:54:09.389Z] [INFO] Веб-пульт ВВЭР-1200 v1.0.1 запущен: http://127.0.0.1:3002 (ws_url=ws://localhost:3000, theme=light, config=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf)
+[2026-12-25T06:54:10.405Z] [INFO] diag status=OK version=1.0.1 config=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf warnings=0
+[2026-12-25T06:54:10.691Z] [INFO] diag status=OK version=1.0.1 config=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf warnings=1
+[2026-12-25T06:54:11.264Z] [INFO] diag status=OK version=1.0.1 config=C:\Users\arisa\vver-ui-clean-stand\config\ui.conf warnings=0
