@@ -1,5 +1,6 @@
-// Назначение файла: Компактный индикатор состояния с визуальным выделением.
+// Назначение файла: Компактный семантический индикатор технологического состояния.
 import React from 'react';
-import './StatusBadge.css';
-export default function StatusBadge({ type = 'normal', children }) { return <span className={`status-badge ${type}`}>{children}</span>; }
 
+export default function StatusBadge({ type = 'normal', children }) {
+  return <span className={`status-badge ${type}`}>{children}</span>;
+}

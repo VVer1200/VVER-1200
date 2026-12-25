@@ -1,24 +1,121 @@
-// Назначение файла: Интерактивная технологическая схема энергоблока и его узлов.
+// Назначение файла: Интерактивная промышленная мнемосхема энергоблока ВВЭР-1200.
 import React, { useState } from 'react';
-import './PlantMimic.css';
 import UiIcon from './UiIcon';
-const stages = [
-    { id: 'reactor', name: 'Реактор', code: '01 / АКТИВНАЯ ЗОНА', icon: 'activity', desc: 'Тепловая мощность реактора' },
-    { id: 'steam', name: 'Парогенератор', code: '02 / ТЕПЛООБМЕН', icon: 'gauge', desc: 'Уровень воды в парогенераторе' },
-    { id: 'turbine', name: 'Турбина', code: '03 / МЕХАНИКА', icon: 'pump', desc: 'Частота вращения турбины' },
-    { id: 'generator', name: 'Генератор', code: '04 / ЭЛЕКТРОСЕТЬ', icon: 'bolt', desc: 'Электрическая мощность генератора' }
-];
-export default function PlantMimic({ telemetry = {} }) {
-    const [selected, setSelected] = useState('reactor'), [flow, setFlow] = useState(true);
-    const pumps = telemetry.rcpStates || [true, true, true, true];
-    const values = { reactor: `${telemetry.power ?? '—'} %`, steam: `${telemetry.sgLevel ?? '—'} м`, turbine: `${telemetry.rpm ?? '—'} об/мин`, generator: `${telemetry.electric ?? '—'} МВт` };
-    const offline = { reactor: !!telemetry.scramActive, steam: false, turbine: telemetry.turbineStopValvesOpen === false, generator: telemetry.gridBreakerClosed === false };
-    const active = stages.find(n => n.id === selected) || stages[0];
-    return <div className={`plant-visual plant-v3 ${flow ? 'flow-on' : 'flow-off'}`}>
- <div className="plant-visual-toolbar"><span><i className="visual-live-dot"/> DIGITAL TWIN <b>/</b> ТЕХНОЛОГИЧЕСКИЙ КОНТУР</span><button type="button" onClick={() => setFlow(v => !v)}><UiIcon name={flow ? 'pause' : 'play'} size={16}/>{flow ? 'Остановить анимацию' : 'Запустить анимацию'}</button></div>
- <div className="plant-v3-flow"><div className="plant-v3-track" aria-hidden="true"/>{stages.map((n, i) => <React.Fragment key={n.id}><button type="button" className={`plant-v3-node ${selected === n.id ? 'selected' : ''} ${offline[n.id] ? 'offline' : ''}`} onClick={() => setSelected(n.id)} aria-pressed={selected === n.id}>
- <span className="plant-v3-code">{n.code}</span><span className="plant-v3-orb"><UiIcon name={n.icon} size={40}/><span className="plant-v3-orbit"/></span><strong>{n.name}</strong><span className="plant-v3-value">{values[n.id]}</span><span className="plant-v3-status"><i />{offline[n.id] ? 'Отключён' : 'Номинальный режим'}</span></button>{i < stages.length - 1 && <div className="plant-v3-link" aria-hidden="true"><span>{['I КОНТУР', 'ПАР', 'ВАЛ'][i]}</span><div className="plant-v3-line"><i /></div></div>}</React.Fragment>)}</div>
- <div className="plant-v3-bottom"><div className="plant-v3-inspect"><span className="ux-eyebrow">ВЫБРАННЫЙ УЗЕЛ / {active.code}</span><h3>{active.name}</h3><p>{active.desc}</p><strong>{values[active.id]}</strong></div><div className="plant-v3-pumps"><span className="ux-eyebrow">ГЛАВНЫЕ ЦИРКУЛЯЦИОННЫЕ НАСОСЫ</span><div>{pumps.map((running, i) => <div className={`plant-v3-pump ${running ? 'running' : 'stopped'}`} key={i}><UiIcon name="pump" size={19}/><strong>ГЦН-{i + 1}</strong><small>{running ? 'В работе' : 'Отключён'}</small></div>)}</div></div></div>
- </div>;
-}
 
+const stages = [
+  {
+    id: 'reactor',
+    name: 'Реактор',
+    code: 'I КОНТУР · АЗ',
+    icon: 'activity',
+    desc: 'Тепловая мощность активной зоны реактора ВВЭР-1200'
+  },
+  {
+    id: 'steam',
+    name: 'Парогенератор',
+    code: 'ТЕПЛООБМЕН · ПГ',
+    icon: 'gauge',
+    desc: 'Уровень воды во втором контуре парогенератора'
+  },
+  {
+    id: 'turbine',
+    name: 'Турбина',
+    code: 'ПАРОТУРБИНА',
+    icon: 'pump',
+    desc: 'Частота вращения вала паровой турбины'
+  },
+  {
+    id: 'generator',
+    name: 'Генератор',
+    code: 'ВЫДАЧА В СЕТЬ',
+    icon: 'bolt',
+    desc: 'Активная электрическая мощность генератора'
+  }
+];
+
+const pipeLabels = ['I к.', 'Пар', 'Вал'];
+
+export default function PlantMimic({ telemetry = {} }) {
+  const [selected, setSelected] = useState('reactor');
+  const pumps = Array.isArray(telemetry.rcpStates) && telemetry.rcpStates.length === 4
+    ? telemetry.rcpStates
+    : [true, true, true, true];
+
+  const readings = {
+    reactor: [telemetry.power ?? '—', '%'],
+    steam: [telemetry.sgLevel ?? '—', 'м'],
+    turbine: [telemetry.rpm ?? '—', 'об/мин'],
+    generator: [telemetry.electric ?? '—', 'МВт']
+  };
+
+  const offline = {
+    reactor: Boolean(telemetry.scramActive),
+    steam: false,
+    turbine: telemetry.turbineStopValvesOpen === false,
+    generator: telemetry.gridBreakerClosed === false
+  };
+
+  const active = stages.find((n) => n.id === selected) || stages[0];
+
+  return (
+    <div className="plant-mimic">
+      <div className="plant-schematic-track" role="group" aria-label="Технологическая цепочка энергоблока">
+        {stages.map((node, index) => (
+          <React.Fragment key={node.id}>
+            <button
+              type="button"
+              className={`mimic-node ${selected === node.id ? 'selected' : ''} ${offline[node.id] ? 'offline' : ''}`}
+              onClick={() => setSelected(node.id)}
+              aria-pressed={selected === node.id}
+            >
+              <div className="mimic-node-top">
+                <span className="mimic-node-code">{node.code}</span>
+                <UiIcon name={node.icon} size={16} />
+              </div>
+              <span className="mimic-node-name">{node.name}</span>
+              <span className="mimic-node-val">
+                <span>{readings[node.id][0]}</span>
+                <small>{readings[node.id][1]}</small>
+              </span>
+              <span className="mimic-node-state">
+                <span className={`status-dot ${offline[node.id] ? 'danger' : 'ok'}`} />
+                {offline[node.id] ? 'Отключён' : 'В работе'}
+              </span>
+            </button>
+            {index < stages.length - 1 && (
+              <div className="mimic-pipe" aria-hidden="true">
+                <span className="mimic-pipe-label">{pipeLabels[index]}</span>
+                <div className="mimic-pipe-line" />
+              </div>
+            )}
+          </React.Fragment>
+        ))}
+      </div>
+
+      <div className="plant-mimic-footer">
+        <div className="mimic-inspector">
+          <div className="mimic-inspector-info">
+            <small>Выбранный узел · {active.code}</small>
+            <strong>{active.name}</strong>
+            <p>{active.desc}</p>
+          </div>
+          <div className="mimic-inspector-val">
+            {readings[active.id][0]} {readings[active.id][1]}
+          </div>
+        </div>
+
+        <div className="rcp-matrix" aria-label="Состояние главных циркуляционных насосов">
+          {pumps.map((running, idx) => (
+            <div className={`rcp-cell ${running ? 'running' : 'stopped'}`} key={idx}>
+              <div className="rcp-cell-head">
+                <span>ГЦН-{idx + 1}</span>
+                <span className={`status-dot ${running ? 'ok' : 'danger'}`} />
+              </div>
+              <small>{running ? 'В работе' : 'Отключён'}</small>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
