@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import Panel from '../components/Panel';
 import StatusBadge from '../components/StatusBadge';
-import ScenarioCircuitDiagram from '../components/ScenarioCircuitDiagram';
+import SessionTimelinePreview from '../components/SessionTimelinePreview';
 import UiIcon from '../components/UiIcon';
 
 const MODES = [
@@ -175,7 +175,11 @@ export default function CreateTrainingPage({ scenarios = [], onStart }) {
                 {scenario?.description}
               </p>
             </div>
-            <ScenarioCircuitDiagram scenarioId={scenario?.id} compact />
+            <SessionTimelinePreview
+              mode={mode}
+              difficulty={difficulty}
+              scenarioId={scenario?.id}
+            />
           </div>
           <div className="dossier-list">
             <div className="dossier-row">

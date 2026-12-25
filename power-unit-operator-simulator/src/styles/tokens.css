@@ -1,134 +1,134 @@
 /* ==========================================================================
-   ДИЗАЙН-ТОКЕНЫ: MODERN INDUSTRIAL ENTERPRISE (ТРЕНАЖЁР ВВЭР-1200)
-   Шаг сетки: 4px. Самостоятельно спроектированные тёмная и светлая темы.
+   ДИЗАЙН-ТОКЕНЫ: OBSIDIAN CONTROL SURFACE (ТРЕНАЖЁР ВВЭР-1200)
+   Глубокий графитовый тёмный стиль + чистая самостоятельная светлая тема.
    ========================================================================== */
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Поверхности и фоны */
-  --bg-app: #101318;
-  --bg-surface-1: #171c23;
-  --bg-surface-2: #1d242d;
-  --bg-surface-3: #242d38;
-  --bg-hover: #212934;
-  --bg-active: #273242;
-  --bg-input: #13181f;
+  /* Глубокие графитовые поверхности (разделение тоном, а не тяжёлыми рамками) */
+  --bg-app: #090b0f;
+  --bg-surface-1: #10131a;
+  --bg-surface-2: #151a23;
+  --bg-surface-3: #1c222e;
+  --bg-hover: #1a202c;
+  --bg-active: #1e2736;
+  --bg-input: #0d1016;
 
-  /* Границы */
-  --border-subtle: #232b36;
-  --border-default: #303946;
-  --border-strong: #414e60;
+  /* Волосяные тактильные границы + верхний блик */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.045);
 
-  /* Текст */
-  --text-primary: #e8ecf2;
-  --text-secondary: #9aa5b5;
-  --text-muted: #6c788a;
+  /* Текст высокой читаемости */
+  --text-primary: #edf1f7;
+  --text-secondary: #98a4b7;
+  --text-muted: #636f82;
   --text-inverse: #ffffff;
 
-  /* Акцент (сдержанный промышленный синий) */
-  --accent: #4c8dff;
-  --accent-hover: #649dff;
-  --accent-active: #3979eb;
-  --accent-subtle: rgba(76, 141, 255, 0.12);
-  --accent-border: rgba(76, 141, 255, 0.36);
+  /* Промышленные акценты (холодная сталь + янтарь реактора) */
+  --accent: #58a6ff;
+  --accent-hover: #74b5ff;
+  --accent-active: #3b8ef0;
+  --accent-subtle: rgba(88, 166, 255, 0.11);
+  --accent-border: rgba(88, 166, 255, 0.34);
 
-  /* Семантические цвета технологических состояний */
-  --status-ok: #34b368;
-  --status-ok-bg: rgba(52, 179, 104, 0.12);
-  --status-ok-border: rgba(52, 179, 104, 0.34);
+  --reactor-amber: #e89b3c;
+  --reactor-amber-soft: rgba(232, 155, 60, 0.14);
 
-  --status-warn: #e0a332;
-  --status-warn-bg: rgba(224, 163, 50, 0.13);
-  --status-warn-border: rgba(224, 163, 50, 0.38);
+  /* Семантика технологических состояний */
+  --status-ok: #34c77b;
+  --status-ok-bg: rgba(52, 199, 123, 0.11);
+  --status-ok-border: rgba(52, 199, 123, 0.32);
 
-  --status-danger: #eb5757;
-  --status-danger-bg: rgba(235, 87, 87, 0.14);
-  --status-danger-border: rgba(235, 87, 87, 0.42);
+  --status-warn: #e8a838;
+  --status-warn-bg: rgba(232, 168, 56, 0.12);
+  --status-warn-border: rgba(232, 168, 56, 0.36);
 
-  --status-neutral: #7b8798;
-  --status-neutral-bg: rgba(123, 135, 152, 0.14);
-  --status-neutral-border: rgba(123, 135, 152, 0.32);
+  --status-danger: #f05252;
+  --status-danger-bg: rgba(240, 82, 82, 0.13);
+  --status-danger-border: rgba(240, 82, 82, 0.4);
 
-  /* Графики и мнемосхема */
-  --chart-grid: #242d38;
-  --chart-axis: #7a8699;
-  --chart-line-primary: #4c8dff;
-  --chart-line-secondary: #34b368;
-  --chart-line-tertiary: #e0a332;
-  --chart-band: rgba(52, 179, 104, 0.08);
+  --status-neutral: #7b889c;
+  --status-neutral-bg: rgba(123, 136, 156, 0.12);
+  --status-neutral-border: rgba(123, 136, 156, 0.28);
 
-  /* Сдержанные тени (без свечения) */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.32);
-  --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.56);
-  --backdrop: rgba(8, 10, 14, 0.72);
+  /* Графики и инженерные чертежи */
+  --chart-grid: rgba(255, 255, 255, 0.055);
+  --chart-axis: #6f7c91;
+  --chart-line-primary: #58a6ff;
+  --chart-line-secondary: #34c77b;
+  --chart-line-tertiary: #e89b3c;
+  --chart-band: rgba(52, 199, 123, 0.075);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.68);
+  --backdrop: rgba(5, 7, 10, 0.78);
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Самостоятельно спроектированная светлая промышленная палитра */
-  --bg-app: #f4f6f9;
+  --bg-app: #f3f5f8;
   --bg-surface-1: #ffffff;
-  --bg-surface-2: #f0f3f7;
-  --bg-surface-3: #e6ebf2;
-  --bg-hover: #edf1f6;
-  --bg-active: #e3eaf4;
+  --bg-surface-2: #edf1f6;
+  --bg-surface-3: #e3e8f0;
+  --bg-hover: #e9eef5;
+  --bg-active: #dfe8f5;
   --bg-input: #ffffff;
 
-  /* Границы */
-  --border-subtle: #e3e8ef;
-  --border-default: #d3dbe5;
-  --border-strong: #b6c2d1;
+  --border-subtle: rgba(15, 23, 42, 0.07);
+  --border-default: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
 
-  /* Текст */
-  --text-primary: #17212e;
-  --text-secondary: #536173;
-  --text-muted: #768496;
+  --text-primary: #141c28;
+  --text-secondary: #4e5c70;
+  --text-muted: #768499;
   --text-inverse: #ffffff;
 
-  /* Акцент */
-  --accent: #2865d4;
-  --accent-hover: #1f55ba;
-  --accent-active: #1a479e;
-  --accent-subtle: rgba(40, 101, 212, 0.09);
-  --accent-border: rgba(40, 101, 212, 0.32);
+  --accent: #2463eb;
+  --accent-hover: #1d53c7;
+  --accent-active: #1744a6;
+  --accent-subtle: rgba(36, 99, 235, 0.09);
+  --accent-border: rgba(36, 99, 235, 0.3);
 
-  /* Семантика состояний (высокий контраст на светлом фоне) */
-  --status-ok: #1b7f45;
-  --status-ok-bg: rgba(27, 127, 69, 0.1);
-  --status-ok-border: rgba(27, 127, 69, 0.3);
+  --reactor-amber: #c97712;
+  --reactor-amber-soft: rgba(201, 119, 18, 0.11);
 
-  --status-warn: #a86407;
-  --status-warn-bg: rgba(168, 100, 7, 0.1);
-  --status-warn-border: rgba(168, 100, 7, 0.32);
+  --status-ok: #178048;
+  --status-ok-bg: rgba(23, 128, 72, 0.09);
+  --status-ok-border: rgba(23, 128, 72, 0.28);
+
+  --status-warn: #a66208;
+  --status-warn-bg: rgba(166, 98, 8, 0.09);
+  --status-warn-border: rgba(166, 98, 8, 0.3);
 
   --status-danger: #c7282e;
-  --status-danger-bg: rgba(199, 40, 46, 0.1);
-  --status-danger-border: rgba(199, 40, 46, 0.34);
+  --status-danger-bg: rgba(199, 40, 46, 0.09);
+  --status-danger-border: rgba(199, 40, 46, 0.32);
 
-  --status-neutral: #647182;
-  --status-neutral-bg: rgba(100, 113, 130, 0.1);
-  --status-neutral-border: rgba(100, 113, 130, 0.28);
+  --status-neutral: #606e82;
+  --status-neutral-bg: rgba(96, 110, 130, 0.09);
+  --status-neutral-border: rgba(96, 110, 130, 0.25);
 
-  /* Графики и мнемосхема */
-  --chart-grid: #e4e9f0;
-  --chart-axis: #667386;
-  --chart-line-primary: #2865d4;
-  --chart-line-secondary: #1b7f45;
-  --chart-line-tertiary: #b4690e;
-  --chart-band: rgba(27, 127, 69, 0.07);
+  --chart-grid: rgba(15, 23, 42, 0.07);
+  --chart-axis: #647287;
+  --chart-line-primary: #2463eb;
+  --chart-line-secondary: #178048;
+  --chart-line-tertiary: #c97712;
+  --chart-band: rgba(23, 128, 72, 0.07);
 
-  --shadow-sm: 0 1px 2px rgba(20, 31, 46, 0.06);
-  --shadow-md: 0 4px 12px rgba(20, 31, 46, 0.08);
-  --shadow-modal: 0 16px 36px rgba(20, 31, 46, 0.18);
-  --backdrop: rgba(16, 23, 34, 0.48);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --shadow-modal: 0 20px 44px rgba(15, 23, 42, 0.18);
+  --backdrop: rgba(15, 23, 42, 0.45);
 }
 
 :root {
-  /* Типографика */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
@@ -140,7 +140,6 @@
   --text-xl: 22px;
   --text-2xl: 26px;
 
-  /* Система отступов (шаг 4px) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -150,19 +149,16 @@
   --space-8: 32px;
   --space-10: 40px;
 
-  /* Сдержанная геометрия */
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 10px;
   --radius-modal: 12px;
 
-  /* Размеры каркаса */
-  --sidebar-width: 236px;
+  --sidebar-width: 232px;
   --sidebar-collapsed: 64px;
-  --topbar-height: 60px;
+  --topbar-height: 58px;
 
-  /* Переходы */
   --transition-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
   --transition-base: 180ms cubic-bezier(0.2, 0, 0, 1);
 }

@@ -1,4 +1,4 @@
-// Назначение файла: Интерактивная инженерная SVG-диаграмма результатов (сравнение оценок и матрица время/балл).
+// Назначение файла: Интерактивная 3-режимная аналитическая SVG-диаграмма результатов сессий.
 import React, { useState } from 'react';
 
 function parseDurationMin(timeStr) {
@@ -15,7 +15,7 @@ export default function ResultsAnalyticsChart({
   selectedId = null,
   onSelect
 }) {
-  const [chartType, setChartType] = useState('bars'); // 'bars' | 'scatter'
+  const [chartType, setChartType] = useState('bars'); // 'bars' | 'scatter' | 'modes'
   const [hoverId, setHoverId] = useState(null);
 
   if (!items.length) {
@@ -46,28 +46,35 @@ export default function ResultsAnalyticsChart({
   const scoreColor = (score) =>
     score >= 85 ? 'var(--status-ok)' : score < 80 ? 'var(--status-warn)' : 'var(--accent)';
 
+  const trainingRows = items.filter((r) => r.mode === 'Тренировка');
+  const examRows = items.filter((r) => r.mode === 'Экзамен');
+  const avgOf = (arr) =>
+    arr.length ? Math.round(arr.reduce((s, x) => s + x.score, 0) / arr.length) : 0;
+  const modeSummary = [
+    { label: 'Тренировка', count: trainingRows.length, avg: avgOf(trainingRows), color: 'var(--accent)' },
+    { label: 'Экзамен', count: examRows.length, avg: avgOf(examRows), color: 'var(--status-ok)' }
+  ];
+
   return (
     <div className="results-analytics">
       <div className="results-chart-toolbar">
         <div className="segmented" role="tablist" aria-label="Вид диаграммы оценок">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={chartType === 'bars'}
-            className={`segmented-btn ${chartType === 'bars' ? 'selected' : ''}`}
-            onClick={() => setChartType('bars')}
-          >
-            Профиль оценок
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={chartType === 'scatter'}
-            className={`segmented-btn ${chartType === 'scatter' ? 'selected' : ''}`}
-            onClick={() => setChartType('scatter')}
-          >
-            Время / балл
-          </button>
+          {[
+            ['bars', 'Профиль'],
+            ['scatter', 'Время × балл'],
+            ['modes', 'Режимы']
+          ].map(([id, label]) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={chartType === id}
+              key={id}
+              className={`segmented-btn ${chartType === id ? 'selected' : ''}`}
+              onClick={() => setChartType(id)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
         <span className="mono" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
           Зачёт 75% · Ср. {avg}%
@@ -83,19 +90,11 @@ export default function ResultsAnalyticsChart({
         >
           <rect x="0" y="0" width={width} height={height} fill="var(--bg-app)" />
 
-          {/* Горизонтальная сетка 0..100% */}
           {[0, 25, 50, 75, 100].map((tick) => {
             const y = yForScore(tick);
             return (
               <g key={tick}>
-                <line
-                  x1={padL}
-                  y1={y}
-                  x2={width - padR}
-                  y2={y}
-                  stroke="var(--chart-grid)"
-                  strokeWidth="1"
-                />
+                <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="var(--chart-grid)" strokeWidth="1" />
                 <text
                   x={padL - 8}
                   y={y + 3.5}
@@ -110,7 +109,6 @@ export default function ResultsAnalyticsChart({
             );
           })}
 
-          {/* Порог зачёта 75% */}
           <line
             x1={padL}
             y1={yPass}
@@ -122,73 +120,77 @@ export default function ResultsAnalyticsChart({
             opacity="0.7"
           />
 
-          {/* Средняя линия */}
-          <line
-            x1={padL}
-            y1={yAvg}
-            x2={width - padR}
-            y2={yAvg}
-            stroke="var(--accent)"
-            strokeWidth="1.2"
-            strokeDasharray="2 3"
-            opacity="0.8"
-          />
+          {chartType !== 'modes' && (
+            <line
+              x1={padL}
+              y1={yAvg}
+              x2={width - padR}
+              y2={yAvg}
+              stroke="var(--accent)"
+              strokeWidth="1.2"
+              strokeDasharray="2 3"
+              opacity="0.75"
+            />
+          )}
 
-          {chartType === 'bars'
-            ? items.map((r, idx) => {
-                const slotW = plotW / items.length;
-                const barW = Math.min(44, slotW * 0.52);
-                const x = padL + idx * slotW + (slotW - barW) / 2;
-                const y = yForScore(r.score);
-                const h = padT + plotH - y;
-                const isSelected = selectedId === r.id;
-                const isHover = hoverId === r.id;
-                const color = scoreColor(r.score);
+          {chartType === 'bars' &&
+            items.map((r, idx) => {
+              const slotW = plotW / items.length;
+              const barW = Math.min(44, slotW * 0.52);
+              const x = padL + idx * slotW + (slotW - barW) / 2;
+              const y = yForScore(r.score);
+              const h = padT + plotH - y;
+              const isSelected = selectedId === r.id;
+              const isHover = hoverId === r.id;
+              const color = scoreColor(r.score);
 
-                return (
-                  <g
-                    key={r.id}
-                    className="chart-interactive-item"
-                    onClick={() => onSelect && onSelect(isSelected ? null : r.id)}
-                    onMouseEnter={() => setHoverId(r.id)}
-                    onMouseLeave={() => setHoverId(null)}
+              return (
+                <g
+                  key={r.id}
+                  className="chart-interactive-item"
+                  onClick={() => onSelect && onSelect(isSelected ? null : r.id)}
+                  onMouseEnter={() => setHoverId(r.id)}
+                  onMouseLeave={() => setHoverId(null)}
+                >
+                  <rect
+                    x={x}
+                    y={y}
+                    width={barW}
+                    height={Math.max(2, h)}
+                    rx="3"
+                    fill={color}
+                    opacity={isSelected || isHover ? 1 : 0.78}
+                    stroke={isSelected ? 'var(--text-primary)' : 'none'}
+                    strokeWidth="1.5"
+                  />
+                  <text
+                    x={x + barW / 2}
+                    y={y - 5}
+                    textAnchor="middle"
+                    fontSize="10.5"
+                    fontFamily="var(--font-mono)"
+                    fontWeight="600"
+                    fill="var(--text-primary)"
                   >
-                    <rect
-                      x={x}
-                      y={y}
-                      width={barW}
-                      height={Math.max(2, h)}
-                      rx="3"
-                      fill={color}
-                      opacity={isSelected || isHover ? 1 : 0.78}
-                      stroke={isSelected ? 'var(--text-primary)' : 'none'}
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x={x + barW / 2}
-                      y={y - 5}
-                      textAnchor="middle"
-                      fontSize="10.5"
-                      fontFamily="var(--font-mono)"
-                      fontWeight="600"
-                      fill="var(--text-primary)"
-                    >
-                      {r.score}%
-                    </text>
-                    <text
-                      x={x + barW / 2}
-                      y={height - 12}
-                      textAnchor="middle"
-                      fontSize="10"
-                      fontFamily="var(--font-mono)"
-                      fill="var(--text-muted)"
-                    >
-                      #{idx + 1} · {r.date.slice(0, 5)}
-                    </text>
-                  </g>
-                );
-              })
-            : items.map((r, idx) => {
+                    {r.score}%
+                  </text>
+                  <text
+                    x={x + barW / 2}
+                    y={height - 12}
+                    textAnchor="middle"
+                    fontSize="10"
+                    fontFamily="var(--font-mono)"
+                    fill="var(--text-muted)"
+                  >
+                    #{idx + 1} · {r.date.slice(0, 5)}
+                  </text>
+                </g>
+              );
+            })}
+
+          {chartType === 'scatter' && (
+            <>
+              {items.map((r, idx) => {
                 const tMin = parseDurationMin(r.time);
                 const cx = padL + ((tMin - minT) / spanT) * plotW;
                 const cy = yForScore(r.score);
@@ -241,33 +243,51 @@ export default function ResultsAnalyticsChart({
                   </g>
                 );
               })}
-
-          {chartType === 'scatter' && (
-            <>
               <text x={padL} y={height - 10} fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                 {minT} мин
               </text>
-              <text
-                x={padL + plotW / 2}
-                y={height - 10}
-                textAnchor="middle"
-                fontSize="10"
-                fill="var(--text-muted)"
-              >
+              <text x={padL + plotW / 2} y={height - 10} textAnchor="middle" fontSize="10" fill="var(--text-muted)">
                 Длительность сессии (мин)
               </text>
-              <text
-                x={width - padR}
-                y={height - 10}
-                textAnchor="end"
-                fontSize="10"
-                fontFamily="var(--font-mono)"
-                fill="var(--text-muted)"
-              >
+              <text x={width - padR} y={height - 10} textAnchor="end" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                 {maxT} мин
               </text>
             </>
           )}
+
+          {chartType === 'modes' &&
+            modeSummary.map((m, idx) => {
+              const slotW = plotW / 2;
+              const barW = 72;
+              const x = padL + idx * slotW + (slotW - barW) / 2;
+              const y = yForScore(m.avg);
+              const h = padT + plotH - y;
+              return (
+                <g key={m.label}>
+                  <rect x={x} y={y} width={barW} height={Math.max(2, h)} rx="4" fill={m.color} opacity="0.85" />
+                  <text
+                    x={x + barW / 2}
+                    y={y - 6}
+                    textAnchor="middle"
+                    fontSize="11"
+                    fontFamily="var(--font-mono)"
+                    fontWeight="600"
+                    fill="var(--text-primary)"
+                  >
+                    {m.avg}%
+                  </text>
+                  <text
+                    x={x + barW / 2}
+                    y={height - 12}
+                    textAnchor="middle"
+                    fontSize="10.5"
+                    fill="var(--text-secondary)"
+                  >
+                    {m.label} ({m.count})
+                  </text>
+                </g>
+              );
+            })}
         </svg>
       </div>
 
@@ -279,7 +299,7 @@ export default function ResultsAnalyticsChart({
             <b className="mono">{activeItem.scoreText}</b>
           </span>
         ) : (
-          <span>Наведите или нажмите на элемент графика для синхронной детализации сессии.</span>
+          <span>Наведите или нажмите на столбец/точку графика для синхронной детализации.</span>
         )}
       </div>
     </div>

@@ -718,6 +718,284 @@
   cursor: pointer;
 }
 
+.dashboard-bottom-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.dossier-grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dossier-grid-2col .dossier-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.dossier-grid-2col .dossier-row:nth-child(2n) {
+  border-right: none;
+}
+
+.dossier-grid-2col .dossier-row strong {
+  text-align: left;
+}
+
+/* --- Картограмма 61 ТВС активной зоны (эксклюзивно для Мониторинга) --- */
+.core-map-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.core-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.core-map-body {
+  display: grid;
+  grid-template-columns: minmax(220px, 268px) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.core-svg-frame {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-app);
+  padding: var(--space-2);
+}
+
+.core-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.core-hex-cell {
+  cursor: pointer;
+}
+
+.core-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.core-inspector-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.core-cell-id {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.core-cell-ring {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.core-inspector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.core-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.core-metric span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.core-metric b {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.core-legend-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.core-legend-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.core-legend-bar i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* --- Хронограмма профиля сессии (эксклюзивно для Планирования) --- */
+.session-chrono {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.session-chrono-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.session-chrono-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chrono-phase-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.chrono-phase-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-2);
+  text-align: left;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.chrono-phase-btn span {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.chrono-phase-btn b {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.chrono-phase-btn.active {
+  border-color: var(--accent-border);
+  background-color: var(--accent-subtle);
+}
+
+.chrono-phase-btn.active b {
+  color: var(--text-primary);
+}
+
+.chrono-phase-detail {
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chrono-phase-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.chrono-phase-meta strong {
+  color: var(--text-primary);
+}
+
+.chrono-phase-meta span {
+  color: var(--text-muted);
+}
+
+.chrono-phase-detail p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* --- Крупноплановый симулятор отказа узла (эксклюзивно для Сценариев) --- */
+.fault-sim-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fault-sim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fault-sim-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fault-sim-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.fault-slider {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.fault-sim-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
 .results-chart-caption {
   font-size: var(--text-xs);
   color: var(--text-secondary);
@@ -725,6 +1003,13 @@
   border-radius: var(--radius-xs);
   background-color: var(--bg-surface-2);
   border: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 1120px) {
+  .dashboard-bottom-split,
+  .core-map-body {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ==========================================================================

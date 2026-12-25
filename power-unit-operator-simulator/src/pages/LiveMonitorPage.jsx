@@ -1,9 +1,9 @@
-// Назначение файла: Центральное рабочее пространство мониторинга телеметрии и воздействий инструктора.
+// Назначение файла: Пульт мониторинга реального времени: осциллограф, 61 ТВС картограмма АЗ и воздействия инструктора.
 import React, { useState } from 'react';
 import TelemetryCard from '../components/TelemetryCard';
 import TelemetryTrendChart from '../components/TelemetryTrendChart';
+import CoreCrossSection from '../components/CoreCrossSection';
 import Panel from '../components/Panel';
-import PlantMimic from '../components/PlantMimic';
 import StatusBadge from '../components/StatusBadge';
 import AZConfirmModal from '../components/AZConfirmModal';
 import UiIcon from '../components/UiIcon';
@@ -145,7 +145,7 @@ export default function LiveMonitorPage({
       <div className="monitor-top-grid">
         <Panel
           title="Временные ряды телеметрии"
-          subtitle="Выбор измерительного канала и глубины окна"
+          subtitle="Наведите курсор на график для чтения точного отсчёта"
           meta={
             <StatusBadge type={isOnline ? 'live' : 'warning'}>
               {isOnline ? 'Модель подключена' : 'Нет связи с моделью'}
@@ -206,17 +206,18 @@ export default function LiveMonitorPage({
         </Panel>
       </div>
 
+      {/* Уникальная для Мониторинга пара: 61-ТВС картограмма активной зоны + пульт воздействий */}
       <div className="monitor-bottom-grid">
         <Panel
-          title="Состояние технологической схемы"
-          subtitle="Выбор узла отображает актуальный параметр и статус ГЦН"
+          title="Картограмма активной зоны (61 ТВС)"
+          subtitle="Наведите или нажмите на любую сборку для контроля температуры, Kq и ОР СУЗ"
           meta={
-            <StatusBadge type={isOnline ? 'live' : 'warning'}>
-              {isOnline ? 'МОДЕЛЬ ПОДКЛЮЧЕНА' : 'НЕТ СВЯЗИ С МОДЕЛЬЮ'}
+            <StatusBadge type={telemetry.scramActive ? 'danger' : isOnline ? 'live' : 'warning'}>
+              {telemetry.scramActive ? 'АЗ-1 СБРОС' : isOnline ? 'РЕАКТОР ОНЛАЙН' : 'ОПОРНАЯ КАРТА'}
             </StatusBadge>
           }
         >
-          <PlantMimic telemetry={telemetry} />
+          <CoreCrossSection telemetry={telemetry} />
         </Panel>
 
         <Panel title="Воздействия инструктора" subtitle="Передача команд в модель ВВЭР-1200">

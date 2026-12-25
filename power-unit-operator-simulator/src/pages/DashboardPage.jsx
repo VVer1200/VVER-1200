@@ -1,4 +1,4 @@
-// Назначение файла: Оперативная сводка энергоблока и активной учебной сессии.
+// Назначение файла: Панорамный обзор энергоблока ВВЭР-1200 с полноширинной инженерной мнемосхемой.
 import React from 'react';
 import StatusBadge from '../components/StatusBadge';
 import Panel from '../components/Panel';
@@ -81,8 +81,8 @@ export default function DashboardPage({
             </div>
             <p>
               {isOnline
-                ? 'Активен поток телеметрии математической модели ВВЭР-1200 (20 Гц).'
-                : 'Опорные параметры учебной модели. Подключите сервер симуляции (порт 3000) для живой телеметрии.'}
+                ? 'Поток телеметрии ВВЭР-1200 активен (20 Гц). Все узлы обновляются в реальном времени.'
+                : 'Опорные параметры учебной модели. Запустите сервер симуляции (порт 3000) для живой телеметрии.'}
             </p>
           </div>
         </div>
@@ -115,101 +115,86 @@ export default function DashboardPage({
         ))}
       </section>
 
-      <div className="dashboard-split">
-        <div className="dashboard-col">
-          <Panel
-            title="Технологическая схема энергоблока"
-            subtitle="Интерактивный контроль контуров и ГЦН"
-            meta={
-              <StatusBadge type={activeRcpCount === 4 ? 'ok' : 'warning'}>
-                ГЦН: {activeRcpCount} / 4 в работе
-              </StatusBadge>
-            }
-          >
-            <PlantMimic telemetry={telemetry} />
-          </Panel>
+      {/* Главный панорамный объект экрана: полноширинная интерактивная схема ВВЭР-1200 */}
+      <Panel
+        title="Технологическая схема энергоблока ВВЭР-1200"
+        subtitle="Нажмите на любой узел схемы для инспекции параметров · управление слоями I и II контуров"
+        meta={
+          <StatusBadge type={activeRcpCount === 4 ? 'ok' : 'warning'}>
+            ГЦН: {activeRcpCount} / 4 в работе
+          </StatusBadge>
+        }
+      >
+        <PlantMimic telemetry={telemetry} />
+      </Panel>
 
-          <Panel
-            title="Последние события смены"
-            subtitle={`Всего записей: ${journal.length}`}
-            meta={
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => setPage('journal')}
-              >
-                Открыть журнал
-                <UiIcon name="arrowUpRight" size={14} />
-              </button>
-            }
-            flush
-          >
-            {journal.length > 0 ? (
-              journal
-                .slice(-5)
-                .reverse()
-                .map((event, idx) => <EventRow event={event} key={`${event.time}-${idx}`} />)
-            ) : (
-              <div className="empty-state">Событий в текущей учебной сессии пока нет.</div>
-            )}
-          </Panel>
-        </div>
+      {/* Нижняя двухзонная полоса: смена + события */}
+      <div className="dashboard-bottom-split">
+        <Panel
+          title="Активная учебная сессия"
+          meta={
+            <StatusBadge type={session.active ? 'live' : 'neutral'}>
+              {session.active ? 'В работе' : 'Завершена'}
+            </StatusBadge>
+          }
+          flush
+        >
+          <div className="dossier-grid-2col">
+            <div className="dossier-row">
+              <span>Оператор</span>
+              <strong>{operator.name}</strong>
+            </div>
+            <div className="dossier-row">
+              <span>Группа</span>
+              <strong>{operator.group}</strong>
+            </div>
+            <div className="dossier-row">
+              <span>Режим / сложность</span>
+              <strong>
+                {session.mode} · {session.difficulty}
+              </strong>
+            </div>
+            <div className="dossier-row">
+              <span>Сценарий</span>
+              <strong>{scenario.short}</strong>
+            </div>
+            <div className="dossier-row">
+              <span>Длительность</span>
+              <strong className="mono">{formatTime(session.elapsed)}</strong>
+            </div>
+            <div className="dossier-row">
+              <span>Тепловая / ΔT</span>
+              <strong className="mono">
+                {telemetry.powerMW} МВт · {telemetry.deltaT} °C
+              </strong>
+            </div>
+          </div>
+        </Panel>
 
-        <div className="dashboard-col">
-          <Panel
-            title="Активная учебная сессия"
-            meta={
-              <StatusBadge type={session.active ? 'live' : 'neutral'}>
-                {session.active ? 'В работе' : 'Завершена'}
-              </StatusBadge>
-            }
-            flush
-          >
-            <div className="dossier-list">
-              <div className="dossier-row">
-                <span>Оператор</span>
-                <strong>{operator.name}</strong>
-              </div>
-              <div className="dossier-row">
-                <span>Учебная группа</span>
-                <strong>{operator.group}</strong>
-              </div>
-              <div className="dossier-row">
-                <span>Режим</span>
-                <strong>{session.mode}</strong>
-              </div>
-              <div className="dossier-row">
-                <span>Сценарий</span>
-                <strong>{scenario.short}</strong>
-              </div>
-              <div className="dossier-row">
-                <span>Сложность</span>
-                <strong>{session.difficulty}</strong>
-              </div>
-              <div className="dossier-row">
-                <span>Длительность</span>
-                <strong className="mono">{formatTime(session.elapsed)}</strong>
-              </div>
-              <div className="dossier-row">
-                <span>Тепловая мощность</span>
-                <strong className="mono">{telemetry.powerMW} МВт</strong>
-              </div>
-              <div className="dossier-row">
-                <span>Перепад температур ΔT</span>
-                <strong className="mono">{telemetry.deltaT} °C</strong>
-              </div>
-            </div>
-            <div className="dossier-footer">
-              <button
-                type="button"
-                className="btn btn-secondary btn-wide"
-                onClick={() => setPage('live')}
-              >
-                Перейти к пульту мониторинга
-              </button>
-            </div>
-          </Panel>
-        </div>
+        <Panel
+          title="Последние события смены"
+          subtitle={`Всего записей: ${journal.length}`}
+          meta={
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setPage('journal')}
+            >
+              Открыть журнал
+              <UiIcon name="arrowUpRight" size={14} />
+            </button>
+          }
+          flush
+        >
+          {journal.length > 0 ? (
+            journal
+              .slice(-4)
+              .reverse()
+              .map((event, idx) => <EventRow event={event} key={`${event.time}-${idx}`} />)
+          ) : (
+            <div className="empty-state">Событий в текущей учебной сессии пока нет.</div>
+          )}
+        </Panel>
       </div>
     </div>
   );

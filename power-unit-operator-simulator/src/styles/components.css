@@ -189,11 +189,12 @@
   padding-left: 34px;
 }
 
-/* --- Панели и секции рабочего пространства --- */
+/* --- Панели и поверхности (тактильный верхний блик, волосяная граница) --- */
 .panel {
   background-color: var(--bg-surface-1);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
+  box-shadow: var(--surface-highlight);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -206,7 +207,7 @@
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-1);
+  background-color: transparent;
   min-height: 46px;
 }
 
