@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import Panel from '../components/Panel';
 import StatusBadge from '../components/StatusBadge';
+import ScenarioCircuitDiagram from '../components/ScenarioCircuitDiagram';
 import UiIcon from '../components/UiIcon';
 
 export default function ScenariosPage({ scenarios = [], setPage }) {
@@ -121,6 +122,8 @@ export default function ScenariosPage({ scenarios = [], setPage }) {
                 <p className="scenario-detail-desc">
                   {`Цель испытания: ${activeScenario.description}`}
                 </p>
+
+                <ScenarioCircuitDiagram scenarioId={activeScenario.id} />
 
                 <dl className="scenario-kv-grid">
                   <div className="scenario-kv">

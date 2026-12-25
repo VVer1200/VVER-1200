@@ -594,6 +594,139 @@
   }
 }
 
+/* --- Интерактивная схема очага возмущения (Сценарии / Планирование) --- */
+.scn-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scn-diagram-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.scn-diagram-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.scn-diagram-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scn-diagram-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+
+.scn-state-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--status-ok-border);
+  background-color: var(--status-ok-bg);
+  color: var(--status-ok);
+}
+
+.scn-state-pill.fault {
+  border-color: var(--status-danger-border);
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger);
+}
+
+.scn-diagram-effect {
+  color: var(--text-secondary);
+}
+
+/* --- Временная шкала событий (Журнал) --- */
+.journal-timeline {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface-1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.journal-timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.journal-timeline-hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 72%;
+}
+
+.journal-timeline-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 142px;
+}
+
+.timeline-marker {
+  cursor: pointer;
+}
+
+/* --- Интерактивная SVG-диаграмма результатов --- */
+.results-analytics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.results-chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.results-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-interactive-item {
+  cursor: pointer;
+}
+
+.results-chart-caption {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
 /* ==========================================================================
    2. МОНИТОРИНГ ТРЕНИРОВКИ (LIVE MONITOR — GRAFANA / SIEMENS СТИЛЬ)
    ========================================================================== */

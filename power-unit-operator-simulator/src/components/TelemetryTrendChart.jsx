@@ -53,6 +53,7 @@ const WINDOWS = [
 export default function TelemetryTrendChart({ history = [], isOnline = false }) {
   const [channelKey, setChannelKey] = useState('power');
   const [windowSize, setWindowSize] = useState(60);
+  const [hoverIdx, setHoverIdx] = useState(null);
 
   const channel = CHANNELS.find((c) => c.key === channelKey) || CHANNELS[0];
 
@@ -98,11 +99,27 @@ export default function TelemetryTrendChart({ history = [], isOnline = false }) 
   });
 
   const currentVal = series.length ? series[series.length - 1] : 0;
+  const inspectedVal =
+    hoverIdx !== null && series[hoverIdx] !== undefined ? series[hoverIdx] : currentVal;
   const minVal = series.length ? Math.min(...series) : 0;
   const maxVal = series.length ? Math.max(...series) : 0;
 
   const bandY1 = yMap(channel.nomHigh);
   const bandY2 = yMap(channel.nomLow);
+
+  const handleMouseMove = (e) => {
+    if (series.length < 2) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = ((e.clientX - rect.left) / rect.width) * width;
+    const ratio = Math.max(0, Math.min(1, (relX - padL) / plotW));
+    setHoverIdx(Math.round(ratio * (series.length - 1)));
+  };
+
+  const hoverX =
+    hoverIdx !== null && series.length > 1
+      ? padL + (hoverIdx / (series.length - 1)) * plotW
+      : null;
+  const hoverY = hoverIdx !== null && series[hoverIdx] !== undefined ? yMap(series[hoverIdx]) : null;
 
   return (
     <div className="trend-chart-wrap">
@@ -138,8 +155,11 @@ export default function TelemetryTrendChart({ history = [], isOnline = false }) 
 
       <div className="trend-readout-row">
         <div className="trend-current">
-          <strong>{currentVal.toFixed(channel.decimals)}</strong>
-          <span>{channel.unit}</span>
+          <strong>{inspectedVal.toFixed(channel.decimals)}</strong>
+          <span>
+            {channel.unit}
+            {hoverIdx !== null ? ` · отсчёт #${hoverIdx + 1}` : ''}
+          </span>
         </div>
         <div className="trend-stats">
           <span>Мин: {minVal.toFixed(channel.decimals)}</span>
@@ -156,6 +176,8 @@ export default function TelemetryTrendChart({ history = [], isOnline = false }) 
           viewBox={`0 0 ${width} ${height}`}
           role="img"
           aria-label={`Временной ряд: ${channel.label}, текущее значение ${currentVal.toFixed(channel.decimals)} ${channel.unit}`}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={() => setHoverIdx(null)}
         >
           {/* Номинальный диапазон */}
           <rect
@@ -200,6 +222,31 @@ export default function TelemetryTrendChart({ history = [], isOnline = false }) 
               strokeLinecap="round"
               points={pointsAttr}
             />
+          )}
+
+          {/* Интерактивный курсор наведения */}
+          {hoverX !== null && hoverY !== null && (
+            <g pointerEvents="none">
+              <line
+                x1={hoverX}
+                y1={padT}
+                x2={hoverX}
+                y2={padT + plotH}
+                stroke="var(--accent)"
+                strokeWidth="1"
+                strokeDasharray="3 3"
+                opacity="0.7"
+              />
+              <circle cx={hoverX} cy={hoverY} r="7" fill="var(--accent)" opacity="0.2" />
+              <circle
+                cx={hoverX}
+                cy={hoverY}
+                r="3.5"
+                fill="var(--accent)"
+                stroke="var(--bg-app)"
+                strokeWidth="1.5"
+              />
+            </g>
           )}
 
           {/* Подписи оси X */}

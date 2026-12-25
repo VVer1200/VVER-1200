@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import Panel from '../components/Panel';
 import StatusBadge from '../components/StatusBadge';
+import ScenarioCircuitDiagram from '../components/ScenarioCircuitDiagram';
 import UiIcon from '../components/UiIcon';
 
 const MODES = [
@@ -165,13 +166,16 @@ export default function CreateTrainingPage({ scenarios = [], onStart }) {
           }
           flush
         >
-          <div className="panel-body" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-            <h4 style={{ fontSize: 'var(--text-md)', fontWeight: 600, marginBottom: '6px' }}>
-              {scenario?.title || 'Сценарий не выбран'}
-            </h4>
-            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              {scenario?.description}
-            </p>
+          <div className="panel-body" style={{ borderBottom: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div>
+              <h4 style={{ fontSize: 'var(--text-md)', fontWeight: 600, marginBottom: '6px' }}>
+                {scenario?.title || 'Сценарий не выбран'}
+              </h4>
+              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                {scenario?.description}
+              </p>
+            </div>
+            <ScenarioCircuitDiagram scenarioId={scenario?.id} compact />
           </div>
           <div className="dossier-list">
             <div className="dossier-row">

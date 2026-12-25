@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import Panel from '../components/Panel';
 import StatusBadge from '../components/StatusBadge';
+import ResultsAnalyticsChart from '../components/ResultsAnalyticsChart';
 import UiIcon from '../components/UiIcon';
 
 export default function ResultsPage({ rows = [] }) {
@@ -163,47 +164,15 @@ export default function ResultsPage({ rows = [] }) {
 
         <div className="dashboard-col">
           <Panel
-            title="Сравнение оценок"
-            subtitle="Ориентир зачёта: 75%"
+            title="Аналитика оценок"
+            subtitle="Интерактивное сравнение и матрица длительности"
           >
-            {visible.length > 0 ? (
-              <div className="results-chart-list">
-                {visible.map((r) => (
-                  <button
-                    type="button"
-                    key={r.id}
-                    className={`results-chart-row ${selected === r.id ? 'selected' : ''}`}
-                    onClick={() => setSelected(selected === r.id ? null : r.id)}
-                  >
-                    <div className="results-chart-meta">
-                      <strong>
-                        {r.operator} — {r.scenario}
-                      </strong>
-                      <span className="mono">{r.scoreText}</span>
-                    </div>
-                    <div className="results-chart-meta">
-                      <span>{r.mode} · {r.difficulty}</span>
-                      <span className="mono">{r.time}</span>
-                    </div>
-                    <div className="results-chart-track">
-                      <span className="results-chart-ref" title="Ориентир 75%" />
-                      <div
-                        className={`results-chart-fill ${r.score >= 85 ? 'high' : r.score < 80 ? 'mid' : ''}`}
-                        style={{ width: `${Math.min(100, Math.max(0, r.score))}%` }}
-                      />
-                    </div>
-                  </button>
-                ))}
-                <div className="results-chart-axis">
-                  <span>0%</span>
-                  <span>50%</span>
-                  <span>75%</span>
-                  <span>100%</span>
-                </div>
-              </div>
-            ) : (
-              <div className="empty-state">Нет данных для построения диаграммы.</div>
-            )}
+            <ResultsAnalyticsChart
+              items={visible}
+              avg={avg}
+              selectedId={selected}
+              onSelect={setSelected}
+            />
           </Panel>
 
           {active && (

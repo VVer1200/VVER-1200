@@ -1,6 +1,7 @@
 // Назначение файла: Журнал событий: табличный анализ, фильтрация, поиск, детализация и экспорт CSV.
 import React, { useMemo, useState } from 'react';
 import Panel from '../components/Panel';
+import JournalTimeline from '../components/JournalTimeline';
 import UiIcon from '../components/UiIcon';
 import { formatTime, typeLabel } from '../utils/formatters';
 
@@ -140,6 +141,8 @@ export default function JournalPage({ journal = [], session = {}, operator = {},
             </button>
           </div>
         </div>
+
+        <JournalTimeline rows={rows} selectedIdx={selectedIdx} onSelect={setSelectedIdx} />
 
         {rows.length > 0 ? (
           <div className="table-wrap">
