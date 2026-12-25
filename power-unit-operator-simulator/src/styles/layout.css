@@ -49,21 +49,16 @@
   min-width: 0;
 }
 
-.reactor-mark {
-  width: 30px;
-  height: 30px;
+.reactor-emblem {
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
-  background-color: var(--bg-surface-3);
-  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-primary);
   flex-shrink: 0;
-  letter-spacing: -0.02em;
 }
 
 .reactor-logo-text {
