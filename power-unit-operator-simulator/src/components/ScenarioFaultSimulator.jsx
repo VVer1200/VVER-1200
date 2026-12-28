@@ -1,351 +1,256 @@
-// Назначение файла: Крупноплановый пошаговый SVG-симулятор развития отказа узла (0..90 с, эксклюзивно для Сценариев).
+// Назначение файла: Инженерная симуляция развития отказов (0..90 с) с чистым изображением оборудования без наложенных плашек.
 import React, { useEffect, useState } from 'react';
 import UiIcon from './UiIcon';
 
+export const SCENARIO_MEDIA = {
+  rcp: {
+    image: '/assets/twin/scenario-rcp-3d.jpg',
+    unitName: 'Главный циркуляционный насос ГЦН-1391',
+    systemCode: 'Первый контур · Петля №2',
+    markers: [
+      { id: 'motor', label: 'Электродвигатель' },
+      { id: 'flywheel', label: 'Маховик выбега' },
+      { id: 'volute', label: 'Улитка и рабочее колесо' }
+    ]
+  },
+  pressure: {
+    image: '/assets/twin/scenario-pzr-3d.jpg',
+    unitName: 'Компенсатор давления (КД)',
+    systemCode: 'Первый контур · Стабилизация давления',
+    markers: [
+      { id: 'spray', label: 'Коллектор впрыска' },
+      { id: 'level', label: 'Граница пар / вода' },
+      { id: 'heaters', label: 'Блоки электронагревателей ТЭН' }
+    ]
+  },
+  sg: {
+    image: '/assets/twin/scenario-sg-3d.jpg',
+    unitName: 'Горизонтальный парогенератор ПГВ-1000М',
+    systemCode: 'Второй контур · Теплообмен',
+    markers: [
+      { id: 'steam', label: 'Паровой коллектор' },
+      { id: 'tubes', label: 'Трубный пучок I к.' },
+      { id: 'level', label: 'Уровень питательной воды' }
+    ]
+  },
+  grid: {
+    image: '/assets/twin/scenario-turbogen-3d.jpg',
+    unitName: 'Турбогенератор К-1200 и ОРУ',
+    systemCode: 'Машинный зал · Выдача в сеть',
+    markers: [
+      { id: 'hp', label: 'ЦВД / ЦНД турбины' },
+      { id: 'gen', label: 'Статор генератора' },
+      { id: 'trafo', label: 'Блочный трансформатор и сеть' }
+    ]
+  }
+};
+
+function computeDynamics(scenarioId, sec) {
+  const k = Math.max(0, Math.min(1, (sec - 15) / 55));
+  const phase =
+    sec < 15
+      ? { code: 'Номинальный режим', state: 'ok', text: 'Стационарный режим 100% Nном до ввода возмущения.' }
+      : sec < 45
+        ? { code: 'Развитие отклонения', state: 'warning', text: 'Активная фаза переходного процесса после отказа.' }
+        : { code: 'Предельная фаза', state: 'danger', text: 'Требуется стабилизация оператором БЩУ.' };
+
+  if (scenarioId === 'rcp') {
+    const flow = Math.round(17600 - 4400 * k);
+    const power = (100 - 33 * k).toFixed(1);
+    const rpm = Math.round(1000 - 820 * k);
+    return {
+      phase,
+      headline: `${rpm} об/мин`,
+      metrics: [
+        ['Расход I контура', `${flow} кг/с`, k > 0.3 ? 'warning' : 'ok'],
+        ['Мощность реактора', `${power} %`, k > 0.5 ? 'warning' : 'ok'],
+        ['Обороты ГЦН-2', `${rpm} об/мин`, k > 0.15 ? 'danger' : 'ok']
+      ],
+      pinValues: {
+        motor: k > 0.1 ? 'Отключён' : 'В работе',
+        flywheel: `${rpm} об/мин`,
+        volute: `${flow} кг/с`
+      }
+    };
+  }
+  if (scenarioId === 'pressure') {
+    const p1 = (16.2 + 1.45 * k).toFixed(2);
+    const lvl = (8.52 + 1.12 * k).toFixed(2);
+    const tOut = (328.9 + 5.8 * k).toFixed(1);
+    return {
+      phase,
+      headline: `${p1} МПа`,
+      metrics: [
+        ['Давление I контура', `${p1} МПа`, Number(p1) > 16.8 ? 'danger' : 'ok'],
+        ['Уровень в КД', `${lvl} м`, k > 0.4 ? 'warning' : 'ok'],
+        ['T выхода АЗ', `${tOut} °C`, Number(tOut) > 332 ? 'warning' : 'ok']
+      ],
+      pinValues: {
+        spray: k > 0.5 ? 'Впрыск 100%' : 'Ожидание',
+        level: `${lvl} м`,
+        heaters: k > 0.1 ? 'ТЭН 100% (ручн.)' : 'Авто 32%'
+      }
+    };
+  }
+  if (scenarioId === 'sg') {
+    const lvl = (2.4 - 0.78 * k).toFixed(2);
+    const p2 = (7.0 + 0.52 * k).toFixed(2);
+    const fw = Math.round(100 - 58 * k);
+    return {
+      phase,
+      headline: `${lvl} м`,
+      metrics: [
+        ['Уровень в ПГ', `${lvl} м`, Number(lvl) < 2.0 ? 'danger' : 'ok'],
+        ['Расход пит. воды', `${fw} %`, k > 0.2 ? 'warning' : 'ok'],
+        ['Давление пара II к.', `${p2} МПа`, k > 0.5 ? 'warning' : 'ok']
+      ],
+      pinValues: {
+        steam: `${p2} МПа`,
+        tubes: k > 0.5 ? 'Оголение верха' : 'Погружены',
+        level: `${lvl} м`
+      }
+    };
+  }
+  const elec = Math.round(1190 * (1 - k));
+  const rpm = Math.round(3000 + 215 * Math.sin(k * Math.PI));
+  const freq = (50 + 2.4 * Math.sin(k * Math.PI)).toFixed(2);
+  return {
+    phase,
+    headline: `${elec} МВт`,
+    metrics: [
+      ['Выдача в сеть', `${elec} МВт`, k > 0.1 ? 'danger' : 'ok'],
+      ['Обороты турбины', `${rpm} об/мин`, rpm > 3120 ? 'warning' : 'ok'],
+      ['Частота генерации', `${freq} Гц`, Number(freq) > 51 ? 'warning' : 'ok']
+    ],
+    pinValues: {
+      hp: `${rpm} об/мин`,
+      gen: `${elec} МВт`,
+      trafo: k > 0.1 ? 'ГВ разомкнут' : 'В сети 50 Гц'
+    }
+  };
+}
+
 export default function ScenarioFaultSimulator({ scenarioId = 'rcp' }) {
-  const [sec, setSec] = useState(35);
+  const [sec, setSec] = useState(25);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    setSec(35);
+    setSec(25);
     setPlaying(false);
   }, [scenarioId]);
 
   useEffect(() => {
     if (!playing) return undefined;
     const id = setInterval(() => {
-      setSec((prev) => {
-        if (prev >= 90) {
-          setPlaying(false);
-          return 90;
-        }
-        return prev + 3;
-      });
-    }, 120);
+      setSec((prev) => (prev >= 90 ? 0 : prev + 2));
+    }, 180);
     return () => clearInterval(id);
   }, [playing]);
 
-  // Нормированный прогресс развития переходного процесса (0..1 после t=10с)
-  const prog = Math.max(0, Math.min(1, (sec - 10) / 70));
-
-  const renderRcpUnit = () => {
-    const flowPct = Math.round(100 - prog * 26);
-    const rpmPct = Math.round(100 - prog * 88);
-    const deltaT = (30.7 + prog * 6.8).toFixed(1);
-    const spinning = sec < 45;
-    return {
-      metrics: [
-        ['Обороты ГЦН-2', `${rpmPct} %`],
-        ['Расход I контура', `${flowPct} %`],
-        ['Перепад ΔT АЗ', `${deltaT} °C`]
-      ],
-      svg: (
-        <svg className="fault-sim-svg" viewBox="0 0 460 176" role="img" aria-label="Срез насосного агрегата ГЦН-2">
-          <rect x="0" y="0" width="460" height="176" fill="var(--bg-blueprint)" />
-          {/* Входной и напорный патрубки */}
-          <path d="M 30 92 L 154 92" className="pipe-base pipe-cold" />
-          <path d="M 226 92 L 430 92" className="pipe-base pipe-hot" />
-          <path d="M 30 92 L 154 92" className={`pipe-flow pipe-flow-cold ${spinning ? 'running' : ''}`} />
-          <path d="M 226 92 L 430 92" className={`pipe-flow pipe-flow-hot ${spinning ? 'running' : ''}`} />
-
-          {/* Корпус улитки ГЦН */}
-          <circle
-            cx="190"
-            cy="92"
-            r="48"
-            fill="var(--bg-surface-2)"
-            stroke={prog > 0.3 ? 'var(--status-danger)' : 'var(--accent)'}
-            strokeWidth="2.2"
-          />
-          <circle cx="190" cy="92" r="34" fill="var(--bg-blueprint)" stroke="var(--rule-default)" strokeWidth="1.2" />
-          <g transform="translate(190, 92)">
-            <g className={`impeller ${spinning ? 'spinning' : ''}`}>
-              {[0, 60, 120, 180, 240, 300].map((deg) => (
-                <path
-                  key={deg}
-                  d="M 0 0 Q 10 -12 4 -26"
-                  fill="none"
-                  stroke={prog > 0.3 ? 'var(--status-danger)' : 'var(--status-ok)'}
-                  strokeWidth="3.2"
-                  strokeLinecap="round"
-                  transform={`rotate(${deg})`}
-                />
-              ))}
-              <circle cx="0" cy="0" r="6" fill="var(--bg-surface-2)" stroke="var(--border-strong)" strokeWidth="1.5" />
-            </g>
-          </g>
-
-          {/* Шкала выбега ротора справа */}
-          <rect x="286" y="34" width="144" height="106" rx="6" fill="var(--bg-surface-1)" stroke="var(--rule-subtle)" />
-          <text x="300" y="54" className="svg-zone-label">ДИАГНОСТИКА ПЕТЛИ №2</text>
-          <text x="300" y="78" className="svg-mini-label">Частота вращения</text>
-          <rect x="300" y="85" width="116" height="7" rx="3" fill="var(--bg-surface-3)" />
-          <rect
-            x="300"
-            y="85"
-            width={Math.max(4, (116 * rpmPct) / 100)}
-            height="7"
-            rx="3"
-            fill={rpmPct < 45 ? 'var(--status-danger)' : 'var(--status-ok)'}
-          />
-          <text x="300" y="112" className="svg-mini-label">Суммарный расход</text>
-          <rect x="300" y="119" width="116" height="7" rx="3" fill="var(--bg-surface-3)" />
-          <rect
-            x="300"
-            y="119"
-            width={(116 * flowPct) / 100}
-            height="7"
-            rx="3"
-            fill={flowPct < 82 ? 'var(--status-warn)' : 'var(--accent)'}
-          />
-          <text x="190" y="158" textAnchor="middle" className="svg-mini-label">
-            {prog > 0.35 ? 'ГЦН-2: выбег / останов' : 'ГЦН-2: номинальное вращение'}
-          </text>
-        </svg>
-      )
-    };
-  };
-
-  const renderPzrUnit = () => {
-    const pMpa = (16.2 + prog * 1.45).toFixed(2);
-    const levelM = (8.52 + prog * 1.6).toFixed(2);
-    const heaterPct = prog > 0.05 ? 100 : 22;
-    const waterH = 44 + prog * 36;
-    const needleAngle = -55 + prog * 115;
-    return {
-      metrics: [
-        ['Давление I контура', `${pMpa} МПа`],
-        ['Уровень в КД', `${levelM} м`],
-        ['Мощность ТЭН КД', `${heaterPct} %`]
-      ],
-      svg: (
-        <svg className="fault-sim-svg" viewBox="0 0 460 176" role="img" aria-label="Разрез компенсатора давления КД">
-          <rect x="0" y="0" width="460" height="176" fill="var(--bg-blueprint)" />
-          {/* Корпус КД */}
-          <rect
-            x="92"
-            y="18"
-            width="92"
-            height="136"
-            rx="32"
-            fill="var(--bg-surface-2)"
-            stroke={prog > 0.45 ? 'var(--status-danger)' : 'var(--accent)'}
-            strokeWidth="2.2"
-          />
-          {/* Водяной объём */}
-          <rect
-            x="98"
-            y={148 - waterH}
-            width="80"
-            height={waterH}
-            rx="14"
-            fill="rgba(88, 166, 255, 0.34)"
-          />
-          {/* Блоки ТЭН внизу */}
-          {[112, 128, 144, 160].map((x) => (
-            <line
-              key={x}
-              x1={x}
-              y1="142"
-              x2={x}
-              y2="122"
-              stroke={prog > 0.05 ? 'var(--status-danger)' : 'var(--reactor-amber)'}
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-          ))}
-          {/* Манометр давления справа */}
-          <g transform="translate(324, 96)">
-            <path d="M -52 14 A 54 54 0 1 1 52 14" fill="none" stroke="var(--bg-surface-3)" strokeWidth="9" strokeLinecap="round" />
-            <path d="M 18 -36 A 54 54 0 0 1 52 14" fill="none" stroke="var(--status-danger)" strokeWidth="9" strokeLinecap="round" opacity="0.7" />
-            <g transform={`rotate(${needleAngle})`}>
-              <line x1="0" y1="6" x2="0" y2="-40" stroke="var(--text-primary)" strokeWidth="2.4" strokeLinecap="round" />
-            </g>
-            <circle cx="0" cy="0" r="5" fill="var(--accent)" />
-            <text x="0" y="34" textAnchor="middle" className="svg-node-val">{pMpa} МПа</text>
-            <text x="0" y="49" textAnchor="middle" className="svg-mini-label">Уставка ПЗ/АЗ: 17.6 МПа</text>
-          </g>
-          <text x="138" y="168" textAnchor="middle" className="svg-mini-label">
-            ТЭН КД: {heaterPct}%
-          </text>
-        </svg>
-      )
-    };
-  };
-
-  const renderSgUnit = () => {
-    const levelM = (2.4 - prog * 0.72).toFixed(2);
-    const fwFlow = Math.round(100 - prog * 62);
-    const pSec = (7.0 + prog * 0.45).toFixed(2);
-    const waterH = Math.max(16, 62 - prog * 40);
-    return {
-      metrics: [
-        ['Уровень воды ПГ', `${levelM} м`],
-        ['Питательная вода', `${fwFlow} %`],
-        ['Давление пара II к.', `${pSec} МПа`]
-      ],
-      svg: (
-        <svg className="fault-sim-svg" viewBox="0 0 460 176" role="img" aria-label="Разрез парогенератора ПГВ-1000М">
-          <rect x="0" y="0" width="460" height="176" fill="var(--bg-blueprint)" />
-          {/* Корпус горизонтального ПГ */}
-          <rect
-            x="56"
-            y="36"
-            width="244"
-            height="104"
-            rx="28"
-            fill="var(--bg-surface-2)"
-            stroke={prog > 0.5 ? 'var(--status-danger)' : prog > 0.2 ? 'var(--status-warn)' : 'var(--accent)'}
-            strokeWidth="2.2"
-          />
-          {/* Падающий уровень воды */}
-          <rect
-            x="62"
-            y={134 - waterH}
-            width="232"
-            height={waterH}
-            rx="16"
-            fill={prog > 0.5 ? 'rgba(232, 168, 56, 0.32)' : 'rgba(88, 166, 255, 0.34)'}
-          />
-          {/* Отметка аварийного уровня 1.8 м */}
-          <line x1="66" y1="112" x2="290" y2="112" stroke="var(--status-danger)" strokeWidth="1.2" strokeDasharray="4 4" />
-          {/* Трубный пучок I контура */}
-          <path
-            d="M 88 76 L 266 76 C 276 76 276 92 266 92 L 96 92 C 86 92 86 108 96 108 L 266 108"
-            fill="none"
-            stroke="var(--pipe-hot-color)"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          {/* Шкала уровня справа */}
-          <rect x="330" y="36" width="96" height="104" rx="6" fill="var(--bg-surface-1)" stroke="var(--rule-subtle)" />
-          <text x="378" y="56" textAnchor="middle" className="svg-zone-label">УРОВЕНЬ ПГ</text>
-          <text x="378" y="88" textAnchor="middle" className={`svg-node-val ${prog > 0.5 ? 'danger' : ''}`}>
-            {levelM} м
-          </text>
-          <text x="378" y="108" textAnchor="middle" className="svg-mini-label">Норма: 2.2–2.6 м</text>
-          <text x="378" y="124" textAnchor="middle" className="svg-mini-label">АЗ: &lt; 1.80 м</text>
-        </svg>
-      )
-    };
-  };
-
-  const renderGridUnit = () => {
-    const tripped = sec >= 15;
-    const mw = tripped ? 0 : 1190;
-    const rpm = tripped ? Math.round(3000 + Math.sin(prog * Math.PI) * 190) : 3000;
-    const bruK = tripped ? 'ОТКРЫТ' : 'ЗАКРЫТ';
-    return {
-      metrics: [
-        ['Выдача в сеть', `${mw} МВт`],
-        ['Обороты турбины', `${rpm} об/мин`],
-        ['Сброс пара БРУ-К', bruK]
-      ],
-      svg: (
-        <svg className="fault-sim-svg" viewBox="0 0 460 176" role="img" aria-label="Схема турбогенератора и выключателя сети">
-          <rect x="0" y="0" width="460" height="176" fill="var(--bg-blueprint)" />
-          {/* Генератор */}
-          <rect
-            x="44"
-            y="48"
-            width="92"
-            height="72"
-            rx="10"
-            fill="var(--bg-surface-2)"
-            stroke={tripped ? 'var(--status-danger)' : 'var(--status-ok)'}
-            strokeWidth="2.2"
-          />
-          <circle cx="90" cy="84" r="22" fill="var(--bg-app)" stroke={tripped ? 'var(--status-danger)' : 'var(--status-ok)'} strokeWidth="2" />
-          <text x="90" y="90" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="18" fontWeight="700" fill={tripped ? 'var(--status-danger)' : 'var(--status-ok)'}>
-            G
-          </text>
-          {/* Шина и силовой выключатель */}
-          <line x1="136" y1="84" x2="212" y2="84" stroke={tripped ? 'var(--status-danger)' : 'var(--status-ok)'} strokeWidth="3" />
-          <line x1="258" y1="84" x2="324" y2="84" stroke={tripped ? 'var(--border-strong)' : 'var(--status-ok)'} strokeWidth="3" />
-          <rect x="212" y="64" width="46" height="40" rx="5" fill="var(--bg-surface-1)" stroke={tripped ? 'var(--status-danger)' : 'var(--status-ok)'} strokeWidth="2" />
-          {tripped ? (
-            <line x1="224" y1="94" x2="246" y2="74" stroke="var(--status-danger)" strokeWidth="3" />
-          ) : (
-            <line x1="222" y1="84" x2="248" y2="84" stroke="var(--status-ok)" strokeWidth="3" />
-          )}
-          <text x="235" y="122" textAnchor="middle" className="svg-mini-label">
-            {tripped ? 'Выключатель РАЗМКН.' : 'Выключатель ВКЛ'}
-          </text>
-          {/* Синхроноскоп справа */}
-          <g transform="translate(382, 84)">
-            <circle cx="0" cy="0" r="38" fill="var(--bg-surface-1)" stroke="var(--border-default)" strokeWidth="1.6" />
-            <circle cx="0" cy="-30" r="3" fill="var(--status-ok)" />
-            <g transform={`rotate(${tripped ? (sec * 9) % 360 : 0})`}>
-              <line x1="0" y1="8" x2="0" y2="-28" stroke={tripped ? 'var(--status-warn)' : 'var(--status-ok)'} strokeWidth="2.4" strokeLinecap="round" />
-            </g>
-            <circle cx="0" cy="0" r="4" fill="var(--text-primary)" />
-            <text x="0" y="54" textAnchor="middle" className="svg-mini-label">
-              {tripped ? 'Рассинхронизация' : 'Синхронизм 50 Гц'}
-            </text>
-          </g>
-        </svg>
-      )
-    };
-  };
-
-  const view =
-    scenarioId === 'pressure'
-      ? renderPzrUnit()
-      : scenarioId === 'sg'
-        ? renderSgUnit()
-        : scenarioId === 'grid'
-          ? renderGridUnit()
-          : renderRcpUnit();
+  const media = SCENARIO_MEDIA[scenarioId] || SCENARIO_MEDIA.rcp;
+  const dyn = computeDynamics(scenarioId, sec);
 
   return (
-    <div className="fault-sim-box">
-      <div className="fault-sim-head">
-        <span className="svg-zone-label">МОДЕЛИРОВАНИЕ ДИНАМИКИ УЗЛА</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="mono" style={{ fontSize: '12px', color: 'var(--accent)' }}>
-            t = +{sec} с
-          </span>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => {
-              if (sec >= 90) setSec(0);
-              setPlaying((p) => !p);
-            }}
-          >
-            <UiIcon name={playing ? 'pause' : 'play'} size={13} />
-            {playing ? 'Пауза' : 'Динамика'}
-          </button>
-        </div>
+    <div className="fault-3d-studio">
+      {/* Заголовок узла и текущая фаза — спокойно над изображением, без плашек поверх 3D */}
+      <div className="fault-stage-header">
+        <strong>{media.unitName}</strong>
+        <span className={`fault-phase-inline ${dyn.phase.state}`}>
+          <i />
+          <span>{dyn.phase.code}</span>
+          <b className="mono">t = {sec} с</b>
+        </span>
       </div>
 
-      <div className="mimic-canvas-wrap">{view.svg}</div>
-
-      <div className="fault-sim-slider-row">
-        <span className="mono">0 с</span>
-        <input
-          type="range"
-          min="0"
-          max="90"
-          step="1"
-          value={sec}
-          onChange={(e) => {
-            setPlaying(false);
-            setSec(Number(e.target.value));
-          }}
-          aria-label="Время развития переходного процесса в секундах"
-          className="fault-slider"
-        />
-        <span className="mono">90 с</span>
+      {/* Чистое объёмное изображение узла без наложенных рамочных плашек */}
+      <div className="fault-3d-stage">
+        <img src={media.image} alt={media.unitName} className="fault-3d-img" />
       </div>
 
-      <div className="fault-sim-metrics">
-        {view.metrics.map(([label, val]) => (
-          <div className="mimic-kv" key={label}>
+      {/* Состояние ключевых частей узла — спокойная строка под изображением */}
+      <div className="fault-parts-strip">
+        {media.markers.map((m) => {
+          const val = dyn.pinValues[m.id] || '—';
+          const isAlert =
+            sec >= 15 && (m.id === 'motor' || m.id === 'heaters' || m.id === 'level' || m.id === 'trafo');
+          return (
+            <div className={`fault-part-item ${isAlert ? 'alert' : ''}`} key={m.id}>
+              <span>{m.label}</span>
+              <strong className="mono">{val}</strong>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Показатели динамики модели в выбранный момент времени */}
+      <div className="fault-metrics-row">
+        {dyn.metrics.map(([label, val, state]) => (
+          <div className={`fault-metric-cell ${state}`} key={label}>
             <span>{label}</span>
-            <b className="mono">{val}</b>
+            <strong className="mono">{val}</strong>
           </div>
         ))}
+      </div>
+
+      {/* Управление временной шкалой (0..90 с) */}
+      <div className="fault-transport-deck">
+        <div className="fault-transport-controls">
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => setPlaying((v) => !v)}
+          >
+            <UiIcon name={playing ? 'pause' : 'play'} size={14} />
+            {playing ? 'Пауза' : 'Воспроизвести'}
+          </button>
+
+          <div className="segmented" aria-label="Быстрый переход по фазам">
+            {[
+              [0, '0 с · Старт'],
+              [15, '15 с · Ввод'],
+              [45, '45 с · Пик'],
+              [90, '90 с · Финал']
+            ].map(([t, lbl]) => (
+              <button
+                type="button"
+                key={t}
+                className={`segmented-btn ${Math.abs(sec - t) <= 4 ? 'selected' : ''}`}
+                onClick={() => {
+                  setPlaying(false);
+                  setSec(t);
+                }}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="fault-scrubber-wrap">
+          <div className="fault-scrubber-track">
+            <span className="fault-onset-mark" style={{ left: '16.6%' }} title="Момент ввода отказа (15 с)" />
+            <span className="fault-scrubber-fill" style={{ width: `${(sec / 90) * 100}%` }} />
+            <input
+              type="range"
+              min="0"
+              max="90"
+              step="1"
+              value={sec}
+              aria-label="Время развития сценария (секунды)"
+              className="fault-scrubber-input"
+              onChange={(e) => {
+                setPlaying(false);
+                setSec(Number(e.target.value));
+              }}
+            />
+          </div>
+          <div className="fault-scrubber-scale mono">
+            <span>0 с</span>
+            <span>15 с · отказ</span>
+            <span>45 с</span>
+            <span>90 с</span>
+          </div>
+        </div>
       </div>
     </div>
   );

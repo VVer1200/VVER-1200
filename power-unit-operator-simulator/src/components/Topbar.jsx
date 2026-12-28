@@ -1,55 +1,66 @@
-// Назначение файла: Открытая шапка раздела: крупный заголовок, единый статус связи и переключение темы.
+// Назначение файла: Чистый верхний мостик кокпита без декоративных плашек и лишних подзаголовков.
 import React from 'react';
+import ReactorLogo from './ReactorLogo';
 import UiIcon from './UiIcon';
+
+const STATUS_META = {
+  connected: {
+    title: 'Энергоблок ВВЭР-1200 в сети',
+    sub: 'Телеметрия в реальном времени (20 Гц)'
+  },
+  connecting: {
+    title: 'Подключение к модели',
+    sub: 'Установка WebSocket-канала (порт 3000)'
+  },
+  disconnected: {
+    title: 'Симулятор не подключен',
+    sub: 'Запустите сервер симулятора (порт 3000)'
+  }
+};
 
 export default function Topbar({
   title,
   subtitle,
   connectionStatus = 'disconnected',
   theme = 'dark',
-  onToggleTheme = () => {}
+  onToggleTheme
 }) {
-  const statusInfo = {
-    connected: ['Энергоблок ВВЭР-1200 в сети', 'Телеметрия в реальном времени (20 Гц)'],
-    connecting: ['Подключение к симулятору...', 'Ожидание ответа WebSocket (порт 3000)'],
-    disconnected: ['Симулятор не подключен', 'Запустите сервер симулятора (порт 3000)']
-  };
-  const [stateText, stateSub] = statusInfo[connectionStatus] || statusInfo.disconnected;
+  const status = STATUS_META[connectionStatus] || STATUS_META.disconnected;
 
   return (
     <header className="topbar">
-      <div className="topbar-left">
-        <div className="breadcrumb-sr">ЛАЭС / ТРЕНАЖЕР ВВЭР-1200 / {title.toUpperCase()}</div>
-        <div className="topbar-heading-row">
-          <h1>{title}</h1>
-          {subtitle && <span className="topbar-subtitle">{subtitle}</span>}
-        </div>
+      <div className="topbar-brand">
+        <ReactorLogo size={32} />
+        <span className="topbar-brand-title">ВВЭР-1200</span>
+        <span className="sr-only">ЛАЭС / ТРЕНАЖЕР ВВЭР-1200 / {title.toUpperCase()}</span>
+      </div>
+
+      <div className="topbar-crest">
+        <h1 className="topbar-title">{title}</h1>
+        {subtitle && <span className="sr-only">{subtitle}</span>}
       </div>
 
       <div className="topbar-right">
-        <div className="plant-state" role="status">
-          <span className={`status-dot ${connectionStatus}`} />
-          <div className="plant-state-text">
-            <b>{stateText}</b>
-            <small>{stateSub}</small>
-          </div>
+        <span className="topbar-workspace-tag">Рабочее место инструктора</span>
+
+        <div className={`connection-inline ${connectionStatus}`} role="status" title={status.sub}>
+          <span className="connection-pill-dot" aria-hidden="true" />
+          <span className="connection-pill-title">{status.title}</span>
+          <span className="sr-only">{status.sub}</span>
         </div>
 
-        <button
-          type="button"
-          className="theme-toggle"
-          onClick={onToggleTheme}
-          aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
-          title="Переключить цветовую тему"
-        >
-          <UiIcon name={theme === 'dark' ? 'sun' : 'moon'} size={15} />
-          <span>{theme === 'dark' ? 'Светлая' : 'Тёмная'}</span>
-        </button>
-
-        <div className="instructor-meta">
-          <b>Рабочее место инструктора</b>
-          <small>Блочный щит управления</small>
-        </div>
+        {onToggleTheme && (
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
+            aria-label={theme === 'dark' ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'}
+          >
+            <UiIcon name={theme === 'dark' ? 'sun' : 'moon'} size={15} />
+            <span>{theme === 'dark' ? 'Светлая' : 'Тёмная'}</span>
+          </button>
+        )}
       </div>
     </header>
   );

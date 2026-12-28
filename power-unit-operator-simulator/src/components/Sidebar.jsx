@@ -1,91 +1,57 @@
-// Назначение файла: Индивидуальная боковая навигация тренажёра ВВЭР-1200 (без дублирования статуса связи).
+// Назначение файла: Спокойная горизонтальная навигация без декоративных технических меток.
 import React from 'react';
-import ReactorLogo from './ReactorLogo';
 import UiIcon from './UiIcon';
 
-const navGroups = [
-  {
-    label: 'Эксплуатация',
-    items: [
-      ['dashboard', 'dashboard', 'Главная'],
-      ['live', 'activity', 'Мониторинг'],
-      ['create', 'calendar', 'Планирование']
-    ]
-  },
-  {
-    label: 'Исследование',
-    items: [
-      ['scenarios', 'layers', 'Сценарии'],
-      ['journal', 'list', 'Журнал действий'],
-      ['results', 'chart', 'Результаты']
-    ]
-  }
+const PRIMARY_ITEMS = [
+  { id: 'dashboard', label: 'Главная', icon: 'home' },
+  { id: 'live', label: 'Мониторинг', icon: 'activity' },
+  { id: 'create', label: 'Планирование', icon: 'calendar' }
 ];
 
-export default function Sidebar({
-  page,
-  setPage,
-  collapsed = false,
-  onToggleCollapse
-}) {
+const RESEARCH_ITEMS = [
+  { id: 'scenarios', label: 'Сценарии', icon: 'layers' },
+  { id: 'journal', label: 'Журнал действий', icon: 'book' },
+  { id: 'results', label: 'Результаты', icon: 'chart' }
+];
+
+export default function Sidebar({ page, setPage }) {
   return (
-    <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
-      <div className="sidebar-top">
-        <ReactorLogo compact={collapsed} />
-        {typeof onToggleCollapse === 'function' && !collapsed && (
-          <button
-            type="button"
-            className="btn-icon"
-            onClick={onToggleCollapse}
-            aria-label="Свернуть боковую панель"
-            title="Свернуть панель"
-          >
-            <UiIcon name="panelLeft" size={16} />
-          </button>
-        )}
-      </div>
+    <nav className="cockpit-nav-bar" aria-label="Разделы тренажёра ВВЭР-1200">
+      <div className="cockpit-nav-groups">
+        {PRIMARY_ITEMS.map((item) => {
+          const isActive = page === item.id;
+          return (
+            <button
+              type="button"
+              key={item.id}
+              className={`nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => setPage(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <UiIcon name={item.icon} size={16} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
 
-      <nav className="sidebar-nav" aria-label="Разделы рабочего пространства">
-        {navGroups.map((group) => (
-          <div className="nav-group" key={group.label}>
-            <div className="nav-group-label">{group.label}</div>
-            {group.items.map(([id, icon, text]) => (
-              <button
-                type="button"
-                key={id}
-                className={`nav-item ${page === id ? 'active' : ''}`}
-                onClick={() => setPage(id)}
-                title={collapsed ? text : undefined}
-                aria-current={page === id ? 'page' : undefined}
-              >
-                <span className="nav-icon">
-                  <UiIcon name={icon} size={18} />
-                </span>
-                <span className="nav-label">{text}</span>
-                {id === 'live' && <span className="nav-live-dot" aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
-        ))}
-      </nav>
+        <span className="cockpit-nav-sep" aria-hidden="true" />
 
-      <div className="sidebar-footer">
-        <div className="sidebar-unit">
-          <b>ЛАЭС · ВВЭР-1200</b>
-          <small>Учебная модель БЩУ</small>
-        </div>
-        {typeof onToggleCollapse === 'function' && collapsed && (
-          <button
-            type="button"
-            className="btn-icon"
-            onClick={onToggleCollapse}
-            aria-label="Развернуть боковую панель"
-            title="Развернуть панель"
-          >
-            <UiIcon name="panelLeft" size={16} />
-          </button>
-        )}
+        {RESEARCH_ITEMS.map((item) => {
+          const isActive = page === item.id;
+          return (
+            <button
+              type="button"
+              key={item.id}
+              className={`nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => setPage(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <UiIcon name={item.icon} size={16} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
       </div>
-    </aside>
+    </nav>
   );
 }

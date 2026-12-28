@@ -1,4 +1,4 @@
-// Назначение файла: Главный компонент приложения: навигация, состояние сессии, журнал и подключение к модели.
+// Назначение файла: Главный компонент приложения: кокпит-оболочка, маршрутизация, состояние сессии, журнал и телеметрия.
 import React, { useEffect, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
@@ -13,12 +13,12 @@ import { nowTime } from './utils/formatters';
 import simulatorService from './services/simulatorService';
 
 const titles = {
-  dashboard: ['Главная', 'Состояние энергоблока и активной сессии'],
-  create: ['Планирование', 'Конфигурация тренировки или экзамена'],
-  live: ['Мониторинг', 'Телеметрия ВВЭР-1200 и воздействия'],
+  dashboard: ['Главная', 'Цифровой двойник энергоблока ВВЭР-1200'],
+  create: ['Планирование', 'Визуальный конструктор учебной сессии'],
+  live: ['Мониторинг', 'Интерактивная инженерная станция и пульт воздействий'],
   journal: ['Журнал действий', 'Хронология событий и сигнализаций БЩУ'],
-  results: ['Результаты', 'Аналитика и архив учебных сессий'],
-  scenarios: ['Сценарии', 'Библиотека технологических ситуаций']
+  results: ['Результаты', 'Аналитика эффективности и архив смен'],
+  scenarios: ['Сценарии', 'Библиотека объёмных инженерных симуляций']
 };
 
 const initialSession = {
@@ -57,7 +57,6 @@ const MAX_HISTORY_POINTS = 120;
 
 export default function App() {
   const [page, setPage] = useState('dashboard');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const [theme, setTheme] = useState(() => {
     try {
@@ -168,15 +167,8 @@ export default function App() {
   };
 
   return (
-    <div className={`app-shell ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-      <Sidebar
-        page={page}
-        setPage={setPage}
-        connectionStatus={connectionStatus}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
-      />
-      <div className="main-area">
+    <div className="cockpit-shell">
+      <div className="cockpit-chrome">
         <Topbar
           title={titles[page][0]}
           subtitle={titles[page][1]}
@@ -184,6 +176,10 @@ export default function App() {
           theme={theme}
           onToggleTheme={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
         />
+        <Sidebar page={page} setPage={setPage} connectionStatus={connectionStatus} />
+      </div>
+
+      <div className="main-area">
         <main className="content">
           {page === 'dashboard' && (
             <DashboardPage

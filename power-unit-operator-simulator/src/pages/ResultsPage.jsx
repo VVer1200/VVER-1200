@@ -1,4 +1,4 @@
-// Назначение файла: Аналитический экран результатов с асимметричной иерархией показателей и интерактивными графиками.
+// Назначение файла: Аналитическая станция результатов с кольцевым индексом среднего балла, 3-режимной диаграммой и архивом смен.
 import React, { useMemo, useState } from 'react';
 import StatusBadge from '../components/StatusBadge';
 import ResultsAnalyticsChart from '../components/ResultsAnalyticsChart';
@@ -40,23 +40,57 @@ export default function ResultsPage({ rows = [] }) {
   const examCount = parsed.filter((r) => r.mode === 'Экзамен').length;
   const active = parsed.find((r) => r.id === selected) || null;
 
+  const gaugeR = 46;
+  const gaugeCirc = 2 * Math.PI * gaugeR;
+  const gaugeFill = (Math.min(100, Math.max(0, avg)) / 100) * gaugeCirc;
+
   return (
     <div className="results-studio">
-      {/* Асимметричная полоса показателей (ведущий крупный индекс + второстепенный стек, НЕ 4 одинаковые карточки) */}
-      <section className="results-hero-band" aria-label="Сводные показатели архива">
-        <div className="results-lead-stat">
-          <span className="results-stat-kicker">СРЕДНЯЯ ОЦЕНКА</span>
-          <div className="results-lead-row">
-            <strong className="tabular">{avg}%</strong>
-            <span className="results-lead-note">порог зачёта 75% · по всем сессиям архива</span>
+      {/* Асимметричная аналитическая шапка: доминирующий кольцевой индекс + 3 разномасштабных показателя */}
+      <section className="results-hero-grid" aria-label="Сводные показатели архива">
+        <div className="surface-panel results-gauge-hero">
+          <div className="results-ring-wrap">
+            <svg viewBox="0 0 116 116" className="results-ring-svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="resultsRingGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#258bff" />
+                  <stop offset="55%" stopColor="#38c8ff" />
+                  <stop offset="100%" stopColor="#49dfdf" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx="58"
+                cy="58"
+                r={gaugeR}
+                fill="none"
+                stroke="rgba(56, 200, 255, 0.14)"
+                strokeWidth="9"
+              />
+              <circle
+                cx="58"
+                cy="58"
+                r={gaugeR}
+                fill="none"
+                stroke="url(#resultsRingGrad)"
+                strokeWidth="9"
+                strokeDasharray={`${gaugeFill} ${gaugeCirc}`}
+                strokeLinecap="round"
+                transform="rotate(-90 58 58)"
+              />
+            </svg>
+            <div className="results-ring-val">
+              <strong className="tabular">{avg}%</strong>
+            </div>
           </div>
-          <div className="results-lead-bar" aria-hidden="true">
-            <span className="results-lead-ref" />
-            <i style={{ width: `${Math.min(100, avg)}%` }} />
+
+          <div className="results-gauge-copy">
+            <span className="results-stat-kicker">СРЕДНЯЯ ОЦЕНКА</span>
+            <h3>Индекс готовности смен ВВЭР-1200</h3>
+            <p>Зачётный порог аттестации — 75%. Все зафиксированные прохождения превышают порог.</p>
           </div>
         </div>
 
-        <div className="results-secondary-stats">
+        <div className="surface-panel results-metrics-strip">
           <div className="results-sec-item">
             <span className="results-stat-kicker">ВСЕГО СЕССИЙ</span>
             <strong className="tabular">{parsed.length}</strong>
@@ -64,7 +98,9 @@ export default function ResultsPage({ rows = [] }) {
           </div>
           <div className="results-sec-item">
             <span className="results-stat-kicker">ЭКЗАМЕНОВ</span>
-            <strong className="tabular">{examCount}</strong>
+            <strong className="tabular" style={{ color: 'var(--accent-cyan)' }}>
+              {examCount}
+            </strong>
             <small>Контрольных проверок</small>
           </div>
           <div className="results-sec-item">
@@ -79,16 +115,15 @@ export default function ResultsPage({ rows = [] }) {
 
       {/* Взаимосвязанное рабочее пространство: Архив слева + Аналитика и детализация справа */}
       <div className="results-workspace">
-        <section className="results-archive-col">
-          <div className="results-archive-head">
+        <section className="surface-panel results-archive-col">
+          <div className="surface-panel-head results-archive-head">
             <div>
-              <h2>Архив тренировок и экзаменов</h2>
-              <p>Выберите строку или элемент на диаграмме для просмотра параметров прохождения</p>
+              <h2 className="surface-panel-title">Архив тренировок и экзаменов</h2>
             </div>
             <div className="results-archive-filters">
               <select
                 className="select"
-                style={{ height: '34px' }}
+                style={{ height: '32px' }}
                 aria-label="Фильтр по режиму"
                 value={mode}
                 onChange={(e) => setMode(e.target.value)}
@@ -99,7 +134,7 @@ export default function ResultsPage({ rows = [] }) {
               </select>
               <select
                 className="select"
-                style={{ height: '34px' }}
+                style={{ height: '32px' }}
                 aria-label="Сортировка"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
@@ -110,67 +145,65 @@ export default function ResultsPage({ rows = [] }) {
             </div>
           </div>
 
-          <div className="journal-table-surface">
+          <div className="data-table-wrap">
             {visible.length > 0 ? (
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Дата</th>
-                      <th>Оператор</th>
-                      <th>Сценарий</th>
-                      <th>Режим</th>
-                      <th>Время</th>
-                      <th>Результат</th>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Дата</th>
+                    <th>Оператор</th>
+                    <th>Сценарий</th>
+                    <th>Режим</th>
+                    <th>Время</th>
+                    <th>Результат</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((r) => (
+                    <tr
+                      key={r.id}
+                      className={`clickable ${selected === r.id ? 'selected' : ''}`}
+                      onClick={() => setSelected(selected === r.id ? null : r.id)}
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelected(selected === r.id ? null : r.id);
+                        }
+                      }}
+                    >
+                      <td className="mono" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
+                        {r.date}
+                      </td>
+                      <td>
+                        <strong>{r.operator}</strong>
+                      </td>
+                      <td>{r.scenario}</td>
+                      <td>
+                        <StatusBadge type={r.mode === 'Экзамен' ? 'warning' : 'info'}>
+                          {r.mode}
+                        </StatusBadge>
+                      </td>
+                      <td className="mono" style={{ color: 'var(--text-secondary)' }}>
+                        {r.time}
+                      </td>
+                      <td>
+                        <div className="score-bar-cell">
+                          <span className="mono" style={{ fontWeight: 600, minWidth: '38px' }}>
+                            {r.scoreText}
+                          </span>
+                          <span className="score-bar-track" aria-hidden="true">
+                            <span
+                              className={`score-bar-fill ${r.score >= 85 ? 'high' : r.score < 80 ? 'mid' : ''}`}
+                              style={{ width: `${Math.min(100, Math.max(0, r.score))}%` }}
+                            />
+                          </span>
+                        </div>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((r) => (
-                      <tr
-                        key={r.id}
-                        className={`clickable ${selected === r.id ? 'selected' : ''}`}
-                        onClick={() => setSelected(selected === r.id ? null : r.id)}
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            setSelected(selected === r.id ? null : r.id);
-                          }
-                        }}
-                      >
-                        <td className="mono" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
-                          {r.date}
-                        </td>
-                        <td>
-                          <strong>{r.operator}</strong>
-                        </td>
-                        <td>{r.scenario}</td>
-                        <td>
-                          <StatusBadge type={r.mode === 'Экзамен' ? 'warning' : 'neutral'}>
-                            {r.mode}
-                          </StatusBadge>
-                        </td>
-                        <td className="mono" style={{ color: 'var(--text-secondary)' }}>
-                          {r.time}
-                        </td>
-                        <td>
-                          <div className="score-bar-cell">
-                            <span className="mono" style={{ fontWeight: 600, minWidth: '40px' }}>
-                              {r.scoreText}
-                            </span>
-                            <span className="score-bar-track" aria-hidden="true">
-                              <span
-                                className={`score-bar-fill ${r.score >= 85 ? 'high' : r.score < 80 ? 'mid' : ''}`}
-                                style={{ width: `${Math.min(100, Math.max(0, r.score))}%` }}
-                              />
-                            </span>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             ) : (
               <div className="empty-state">Записей, соответствующих выбранному фильтру, нет.</div>
             )}
@@ -178,26 +211,17 @@ export default function ResultsPage({ rows = [] }) {
         </section>
 
         <aside className="results-analytics-col">
-          <div className="analytics-sheet">
-            <div className="analytics-sheet-head">
-              <h3>Аналитика оценок</h3>
-              <p>Интерактивное сравнение прохождений и длительности</p>
-            </div>
-            <ResultsAnalyticsChart
-              items={visible}
-              avg={avg}
-              selectedId={selected}
-              onSelect={setSelected}
-            />
-          </div>
+          <ResultsAnalyticsChart
+            items={visible}
+            avg={avg}
+            selectedId={selected}
+            onSelect={setSelected}
+          />
 
           {active && (
-            <div className="analytics-detail-sheet">
-              <div className="analytics-detail-top">
-                <div>
-                  <span className="command-col-kicker">Выбранная сессия</span>
-                  <h4>{active.operator}</h4>
-                </div>
+            <div className="surface-panel analytics-detail-sheet">
+              <div className="surface-panel-head">
+                <span className="surface-panel-title">Карточка сессии · {active.operator}</span>
                 <button
                   type="button"
                   className="btn-icon"
@@ -207,30 +231,32 @@ export default function ResultsPage({ rows = [] }) {
                   <UiIcon name="x" size={15} />
                 </button>
               </div>
-              <dl className="blueprint-kv">
-                <div>
-                  <dt>Сценарий</dt>
-                  <dd>{active.scenario}</dd>
-                </div>
-                <div>
-                  <dt>Режим / сложность</dt>
-                  <dd>
-                    {active.mode} · {active.difficulty}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Дата и время</dt>
-                  <dd className="mono">
-                    {active.date} · {active.time}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Итог</dt>
-                  <dd className="mono" style={{ color: 'var(--status-ok)', fontWeight: 700 }}>
-                    {active.scoreText}
-                  </dd>
-                </div>
-              </dl>
+              <div className="analytics-detail-body">
+                <dl className="blueprint-kv">
+                  <div>
+                    <dt>Сценарий</dt>
+                    <dd>{active.scenario}</dd>
+                  </div>
+                  <div>
+                    <dt>Режим / сложность</dt>
+                    <dd>
+                      {active.mode} · {active.difficulty}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Дата и время</dt>
+                    <dd className="mono">
+                      {active.date} · {active.time}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Итог</dt>
+                    <dd className="mono" style={{ color: 'var(--status-ok)', fontWeight: 700 }}>
+                      {active.scoreText}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
             </div>
           )}
         </aside>

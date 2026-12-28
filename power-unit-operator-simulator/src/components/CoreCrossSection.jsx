@@ -1,7 +1,6 @@
-// Назначение файла: Интерактивная гексагональная картограмма 61 ТВС активной зоны ВВЭР-1200 (эксклюзивно для Мониторинга).
+// Назначение файла: Интерактивная 3D-проекция реактора ВВЭР-1200 + голографическая гексагональная картограмма 61 ТВС активной зоны.
 import React, { useMemo, useState } from 'react';
 
-// Генерация 61 гексагональной сборки (радиус 4 кольца: 1 + 6 + 12 + 18 + 24 = 61)
 const HEX_RADIUS = 13.5;
 const SQRT3 = Math.sqrt(3);
 
@@ -15,15 +14,13 @@ function buildCoreCells() {
       const s = -q - r;
       const ring = Math.max(Math.abs(q), Math.abs(r), Math.abs(s));
       const cx = HEX_RADIUS * 1.52 * q;
-      const cy = HEX_RADIUS * (SQRT3 / 2 * q + SQRT3 * r) * 1.02;
-      // Кластеры ОР СУЗ: центр + симметричные позиции на кольцах 2 и 3
+      const cy = HEX_RADIUS * ((SQRT3 / 2) * q + SQRT3 * r) * 1.02;
       const hasSuz =
         ring === 0 ||
         (ring === 2 && (q === 0 || r === 0 || s === 0)) ||
         (ring === 3 && Math.abs(q) === 3 && r === 0) ||
         (ring === 3 && Math.abs(r) === 3 && q === 0) ||
         (ring === 3 && Math.abs(s) === 3 && q === 0);
-      // Детерминированный радиальный профиль энерговыделения Kq
       const radialFactor = Math.max(0.68, 1.18 - ring * 0.11 + ((q * 7 + r * 13) % 5) * 0.015);
       cells.push({
         id: `ТВС-${String(idx).padStart(2, '0')}`,
@@ -33,7 +30,7 @@ function buildCoreCells() {
         cx,
         cy,
         hasSuz,
-        suzGroup: hasSuz ? ((ring === 0 ? 10 : ((Math.abs(q * 3 + r * 5) % 9) + 1))) : null,
+        suzGroup: hasSuz ? (ring === 0 ? 10 : (Math.abs(q * 3 + r * 5) % 9) + 1) : null,
         radialFactor
       });
       idx += 1;
@@ -55,11 +52,12 @@ function hexPoints(cx, cy, radius) {
 
 export default function CoreCrossSection({ telemetry = {} }) {
   const [mapMode, setMapMode] = useState('thermal'); // 'thermal' | 'suz' | 'flux'
-  const [selectedId, setSelectedId] = useState('ТВС-31'); // центральная сборка
+  const [selectedId, setSelectedId] = useState('ТВС-31');
 
   const power = Number(telemetry.power ?? 100);
   const tOut = Number(telemetry.outletTemp ?? 328.9);
   const tIn = Number(telemetry.inletTemp ?? 298.2);
+  const p1 = Number(telemetry.primaryPressure ?? 16.2);
   const scram = Boolean(telemetry.scramActive);
   const rodPct = scram ? 0 : Number(telemetry.rodPosActual ?? 82);
   const activeRcp = Array.isArray(telemetry.rcpStates)
@@ -82,24 +80,24 @@ export default function CoreCrossSection({ telemetry = {} }) {
 
   const getCellFill = (cell) => {
     if (scram) {
-      return cell.hasSuz ? 'rgba(232, 81, 81, 0.45)' : 'rgba(232, 81, 81, 0.14)';
+      return cell.hasSuz ? 'rgba(240, 75, 90, 0.52)' : 'rgba(240, 75, 90, 0.16)';
     }
     if (mapMode === 'suz') {
-      if (cell.hasSuz) return 'var(--telemetry-soft)';
-      return 'var(--bg-surface-2)';
+      return cell.hasSuz ? 'rgba(56, 200, 255, 0.42)' : 'rgba(20, 45, 70, 0.55)';
     }
     if (mapMode === 'flux') {
-      const alpha = Math.max(0.14, Math.min(0.78, (cell.localPower / 130) * 0.72));
-      return `rgba(63, 168, 181, ${alpha.toFixed(2)})`;
+      const alpha = Math.max(0.16, Math.min(0.84, (cell.localPower / 130) * 0.78));
+      return `rgba(73, 223, 223, ${alpha.toFixed(2)})`;
     }
-    if (cell.localTemp >= 332) return 'rgba(232, 81, 81, 0.45)';
-    if (cell.localTemp >= 324) return 'rgba(224, 109, 43, 0.42)';
-    if (cell.localTemp >= 314) return 'rgba(230, 169, 56, 0.25)';
-    return 'rgba(56, 193, 114, 0.22)';
+    // Сине-лазурная тепловая шкала с семантическими порогами предупреждения/аварии
+    if (cell.localTemp >= 332) return 'rgba(240, 75, 90, 0.55)';
+    if (cell.localTemp >= 324) return 'rgba(234, 179, 8, 0.38)';
+    if (cell.localTemp >= 314) return 'rgba(56, 200, 255, 0.36)';
+    return 'rgba(37, 139, 255, 0.26)';
   };
 
   return (
-    <div className="core-map-wrap">
+    <div className="core-twin-wrap">
       <div className="core-map-toolbar">
         <div className="segmented" role="tablist" aria-label="Режим картограммы активной зоны">
           {[
@@ -119,12 +117,28 @@ export default function CoreCrossSection({ telemetry = {} }) {
             </button>
           ))}
         </div>
-        <span className="mono" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-          61 ТВС · ОР СУЗ {scram ? 'СБРОС' : `${rodPct.toFixed(0)}%`}
+        <span className="mono core-meta-tag">
+          61 ТВС · ОР СУЗ {scram ? 'СБРОС' : `${rodPct.toFixed(0)}%`} · ΔT {(tOut - tIn).toFixed(1)} °C
         </span>
       </div>
 
-      <div className="core-map-body">
+      {/* Интегрированный 3-колоночный блок: 3D-разрез реактора + 61-ТВС гексагональная картограмма + инспектор ТВС */}
+      <div className="core-twin-grid">
+        {/* Объёмный разрез корпуса реактора ВВЭР-1200 без наложенных плашек */}
+        <div className="core-3d-cutaway">
+          <img
+            src="/assets/twin/reactor-core-3d.jpg"
+            alt="Объёмный разрез корпуса реактора ВВЭР-1200"
+            className="core-3d-img"
+          />
+          <div className="core-3d-caption mono">
+            <span>СУЗ {scram ? 'АЗ-1' : `${rodPct.toFixed(0)}%`}</span>
+            <span>{tOut.toFixed(1)} °C</span>
+            <span>{p1.toFixed(2)} МПа</span>
+          </div>
+        </div>
+
+        {/* Гексагональная картограмма 61 ТВС */}
         <div className="core-svg-frame">
           <svg
             className="core-svg"
@@ -132,13 +146,18 @@ export default function CoreCrossSection({ telemetry = {} }) {
             role="img"
             aria-label="Гексагональная картограмма 61 ТВС активной зоны реактора ВВЭР-1200"
           >
-            {/* Корпус и выгородка реактора */}
+            <defs>
+              <radialGradient id="coreBgGlow" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stopColor="#142d46" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#050d1b" stopOpacity="1" />
+              </radialGradient>
+            </defs>
             <circle
               cx="0"
               cy="0"
               r="118"
-              fill="var(--bg-app)"
-              stroke="var(--border-default)"
+              fill="url(#coreBgGlow)"
+              stroke="#27517a"
               strokeWidth="2"
             />
             <circle
@@ -146,11 +165,10 @@ export default function CoreCrossSection({ telemetry = {} }) {
               cy="0"
               r="110"
               fill="none"
-              stroke="var(--border-subtle)"
+              stroke="rgba(56, 200, 255, 0.28)"
               strokeWidth="1"
               strokeDasharray="4 4"
             />
-            {/* Метки 4 петель I контура по периметру корпуса */}
             {[
               { label: 'П1', x: -106, y: -62, on: telemetry.rcpStates?.[0] !== false },
               { label: 'П2', x: 106, y: -62, on: telemetry.rcpStates?.[1] !== false },
@@ -161,26 +179,25 @@ export default function CoreCrossSection({ telemetry = {} }) {
                 <circle
                   cx={loop.x}
                   cy={loop.y - 3}
-                  r="11"
-                  fill="var(--bg-surface-2)"
-                  stroke={loop.on ? 'var(--status-ok)' : 'var(--status-danger)'}
-                  strokeWidth="1.4"
+                  r="11.5"
+                  fill="#0a1729"
+                  stroke={loop.on ? '#22c58b' : '#f04b5a'}
+                  strokeWidth="1.5"
                 />
                 <text
                   x={loop.x}
                   y={loop.y + 0.5}
                   textAnchor="middle"
                   fontFamily="var(--font-mono)"
-                  fontSize="8"
+                  fontSize="8.5"
                   fontWeight="600"
-                  fill={loop.on ? 'var(--text-primary)' : 'var(--status-danger)'}
+                  fill={loop.on ? '#e5f2ff' : '#f04b5a'}
                 >
                   {loop.label}
                 </text>
               </g>
             ))}
 
-            {/* 61 гексагональная ТВС */}
             {enriched.map((cell) => {
               const isSelected = cell.id === selectedCell.id;
               return (
@@ -193,16 +210,16 @@ export default function CoreCrossSection({ telemetry = {} }) {
                   <polygon
                     points={hexPoints(cell.cx, cell.cy, HEX_RADIUS - 1.1)}
                     fill={getCellFill(cell)}
-                    stroke={isSelected ? 'var(--text-primary)' : 'var(--border-default)'}
-                    strokeWidth={isSelected ? 1.8 : 0.8}
+                    stroke={isSelected ? '#49dfdf' : 'rgba(56, 200, 255, 0.34)'}
+                    strokeWidth={isSelected ? 2 : 0.85}
                   />
                   {cell.hasSuz && (
                     <circle
                       cx={cell.cx}
                       cy={cell.cy}
-                      r={mapMode === 'suz' ? 4.2 : 2.6}
-                      fill={scram ? 'var(--status-danger)' : 'var(--accent)'}
-                      stroke="var(--bg-app)"
+                      r={mapMode === 'suz' ? 4.3 : 2.6}
+                      fill={scram ? '#f04b5a' : '#49dfdf'}
+                      stroke="#050d1b"
                       strokeWidth="0.9"
                     />
                   )}
@@ -212,6 +229,7 @@ export default function CoreCrossSection({ telemetry = {} }) {
           </svg>
         </div>
 
+        {/* Инспектор выбранной ТВС */}
         <div className="core-inspector">
           <div className="core-inspector-head">
             <span className="mono core-cell-id">{selectedCell.id}</span>
@@ -224,7 +242,7 @@ export default function CoreCrossSection({ telemetry = {} }) {
               <b className="mono">{selectedCell.localTemp} °C</b>
             </div>
             <div className="core-metric">
-              <span>Коэф. неравномерности Kq</span>
+              <span>Коэф. Kq</span>
               <b className="mono">{selectedCell.kq}</b>
             </div>
             <div className="core-metric">
@@ -244,10 +262,11 @@ export default function CoreCrossSection({ telemetry = {} }) {
           </div>
 
           <div className="core-legend-bar">
-            <span><i style={{ background: 'var(--status-ok)' }} /> &lt; 314 °C</span>
-            <span><i style={{ background: 'var(--accent)' }} /> 314–332 °C</span>
-            <span><i style={{ background: 'var(--status-danger)' }} /> &gt; 332 °C</span>
-            <span><i style={{ background: 'var(--telemetry)', borderRadius: '50%' }} /> ОР СУЗ</span>
+            <span><i style={{ background: '#258bff' }} /> &lt; 314 °C</span>
+            <span><i style={{ background: '#38c8ff' }} /> 314–324 °C</span>
+            <span><i style={{ background: '#eab308' }} /> 324–332 °C</span>
+            <span><i style={{ background: '#f04b5a' }} /> &gt; 332 °C</span>
+            <span><i style={{ background: '#49dfdf', borderRadius: '50%' }} /> ОР СУЗ</span>
           </div>
         </div>
       </div>

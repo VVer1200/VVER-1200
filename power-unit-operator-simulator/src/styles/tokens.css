@@ -1,180 +1,217 @@
-/* ==========================================================================
-   ДИЗАЙН-СИСТЕМА: ATELIER NUCLEAR (ВВЭР-1200 · ЛАЭС)
-   Швейцарская типографическая дисциплина + тёплый графит (Dark) / алебастр (Light).
-   Индивидуальный акцент: Инженерная медь (#E06D2B / #C45116) + стальной бирюзовый (#3EA6B0).
-   ========================================================================== */
+/* Назначение файла: Дизайн-токены Immersive Industrial Digital Twin с выверенной контрастностью и единой шкалой отступов. */
 
 :root,
-[data-theme='dark'] {
+:root[data-theme='dark'] {
   color-scheme: dark;
 
-  /* Тёплый вольфрамовый графит — хорошо различимые слои поверхностей (НЕ чёрный фон!) */
-  --bg-app: #15171b;
-  --bg-rail: #111317;
-  --bg-surface-1: #1c1f25;
-  --bg-surface-2: #232730;
-  --bg-surface-3: #2b303b;
-  --bg-blueprint: #12151a;
-  --bg-hover: #272c36;
-  --bg-active: #2e3340;
-  --bg-input: #14171c;
+  /* Тёмно-синяя инженерная палитра */
+  --bg-app: #050d1b;
+  --bg-nav: #0a1729;
+  --bg-rail: #0a1729;
+  --bg-surface-1: #0b182b;
+  --bg-surface-2: #10243c;
+  --bg-surface-3: #142d46;
+  --bg-chart: #081324;
+  --bg-chart-plot: #081324;
+  --bg-chart-tooltip: #0d1e35;
+  --chart-text-primary: #f0f7ff;
+  --chart-text-secondary: #9bb4ce;
+  --chart-nom-line: rgba(145, 169, 195, 0.35);
+  --chart-cursor: rgba(232, 243, 255, 0.48);
+  --chart-scrubber-bg: #16263c;
+  --trace-rail-bg: rgba(10, 23, 41, 0.94);
+  --trace-stripe-bg: rgba(16, 36, 60, 0.24);
+  --bg-hud: rgba(11, 24, 43, 0.88);
+  --bg-hud-strong: rgba(10, 23, 41, 0.94);
+  --bg-blueprint: #061021;
+  --bg-elevated: #0d1e34;
+  --bg-backdrop: rgba(3, 8, 18, 0.78);
 
-  /* Архитектурные линии и разделители */
-  --rule-subtle: rgba(235, 238, 244, 0.075);
-  --rule-default: rgba(235, 238, 244, 0.13);
-  --rule-strong: rgba(235, 238, 244, 0.24);
-  --surface-edge: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  /* Границы и разделители */
+  --border-subtle: rgba(145, 169, 195, 0.14);
+  --border-default: #1b3855;
+  --border-strong: #274f78;
+  --border-glow: rgba(56, 200, 255, 0.38);
+  --rule-subtle: rgba(145, 169, 195, 0.13);
+  --rule-default: #1b3855;
+  --rule-strong: #29547e;
 
-  /* Высококонтрастная типографика (без избыточного серого) */
-  --text-primary: #f1f2f4;
-  --text-secondary: #b6bcc6;
-  --text-muted: #848c99;
-  --text-inverse: #ffffff;
+  /* Типографика повышенной читаемости */
+  --text-primary: #e8f3ff;
+  --text-secondary: #a4bdd6;
+  --text-muted: #7f9bb8;
+  --text-inverse: #050d1b;
 
-  /* Индивидуальные фирменные акценты ВВЭР-1200 (вместо шаблонного синего) */
-  --accent: #e06d2b;
-  --accent-hover: #ee7d3b;
-  --accent-active: #c85c1e;
-  --accent-subtle: rgba(224, 109, 43, 0.13);
-  --accent-border: rgba(224, 109, 43, 0.42);
+  /* Голубые и бирюзовые акценты */
+  --accent: #258bff;
+  --accent-hover: #3d9cff;
+  --accent-cyan: #38c8ff;
+  --accent-teal: #49dfdf;
+  --accent-soft: rgba(37, 139, 255, 0.14);
+  --accent-subtle: rgba(56, 200, 255, 0.12);
+  --accent-border: rgba(56, 200, 255, 0.42);
+  --telemetry: #38c8ff;
+  --telemetry-soft: rgba(56, 200, 255, 0.14);
+  --telemetry-border: rgba(73, 223, 223, 0.36);
 
-  /* Вторичный инженерный акцент (теплоноситель / телеметрия) */
-  --telemetry: #3fa8b5;
-  --telemetry-soft: rgba(63, 168, 181, 0.14);
-  --telemetry-border: rgba(63, 168, 181, 0.36);
+  /* Семантические цвета технологических состояний */
+  --status-ok: #22c58b;
+  --status-ok-bg: rgba(34, 197, 139, 0.13);
+  --status-ok-border: rgba(34, 197, 139, 0.38);
 
-  /* Семантические цвета технологических состояний (строго по смыслу) */
-  --status-ok: #38c172;
-  --status-ok-bg: rgba(56, 193, 114, 0.12);
-  --status-ok-border: rgba(56, 193, 114, 0.34);
+  --status-warn: #eab308;
+  --status-warn-bg: rgba(234, 179, 8, 0.13);
+  --status-warn-border: rgba(234, 179, 8, 0.38);
 
-  --status-warn: #e6a938;
-  --status-warn-bg: rgba(230, 169, 56, 0.13);
-  --status-warn-border: rgba(230, 169, 56, 0.38);
+  --status-danger: #f04b5a;
+  --status-danger-bg: rgba(240, 75, 90, 0.15);
+  --status-danger-border: rgba(240, 75, 90, 0.44);
 
-  --status-danger: #e85151;
-  --status-danger-bg: rgba(232, 81, 81, 0.14);
-  --status-danger-border: rgba(232, 81, 81, 0.42);
+  --status-neutral: #8da8c4;
+  --status-neutral-bg: rgba(145, 169, 195, 0.12);
+  --status-neutral-border: rgba(145, 169, 195, 0.28);
 
-  --status-neutral: #848c99;
-  --status-neutral-bg: rgba(132, 140, 153, 0.13);
-  --status-neutral-border: rgba(132, 140, 153, 0.3);
+  /* Потоки и графики */
+  --pipe-hot: #38c8ff;
+  --pipe-cold: #258bff;
+  --pipe-steam: #49dfdf;
+  --pipe-grid: #22c58b;
+  --pipe-hot-color: #38c8ff;
+  --pipe-cold-color: #258bff;
+  --pipe-steam-color: #7ee8f2;
 
-  /* Чертёжные цвета схем и графиков */
-  --chart-grid: rgba(235, 238, 244, 0.065);
-  --chart-axis: #8e96a3;
-  --chart-line-primary: #3fa8b5;
-  --chart-line-warm: #e06d2b;
-  --chart-band: rgba(56, 193, 114, 0.085);
-  --pipe-hot-color: #e07a38;
-  --pipe-cold-color: #3fa8b5;
-  --pipe-steam-color: #c2cad6;
+  --chart-line-primary: #38c8ff;
+  --chart-line-secondary: #49dfdf;
+  --chart-band: rgba(56, 200, 255, 0.11);
+  --chart-grid: rgba(145, 169, 195, 0.14);
+  --chart-axis: #93aec9;
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.38);
-  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
-  --backdrop: rgba(10, 12, 15, 0.76);
+  /* Глубина */
+  --glow-cyan: 0 0 20px rgba(56, 200, 255, 0.16);
+  --glow-accent: 0 4px 16px rgba(37, 139, 255, 0.24);
+  --shadow-panel: 0 10px 28px rgba(2, 7, 16, 0.38);
+  --shadow-hud: 0 14px 36px rgba(2, 7, 16, 0.5);
+  --shadow-modal: 0 28px 68px rgba(1, 5, 14, 0.78);
+  --focus-ring: 0 0 0 2px #050d1b, 0 0 0 4px #38c8ff;
 }
 
-[data-theme='light'] {
+/* Светлая тема: чистая инженерная арктическая палитра */
+:root[data-theme='light'] {
   color-scheme: light;
 
-  /* Самостоятельная светлая инженерная палитра: тёплый алебастр + чистый лист + графит */
-  --bg-app: #f4f2ec;
-  --bg-rail: #ebe8e0;
+  --bg-app: #edf3fa;
+  --bg-nav: #ffffff;
+  --bg-rail: #ffffff;
   --bg-surface-1: #ffffff;
-  --bg-surface-2: #efede7;
-  --bg-surface-3: #e5e2da;
-  --bg-blueprint: #f8f7f3;
-  --bg-hover: #eae7df;
-  --bg-active: #e2dfd6;
-  --bg-input: #ffffff;
+  --bg-surface-2: #e6eff9;
+  --bg-surface-3: #d8e6f5;
+  --bg-chart: #ffffff;
+  --bg-chart-plot: #f7fafd;
+  --bg-chart-tooltip: #ffffff;
+  --chart-text-primary: #0b1c31;
+  --chart-text-secondary: #435f7d;
+  --chart-nom-line: rgba(22, 104, 214, 0.34);
+  --chart-cursor: rgba(11, 28, 49, 0.35);
+  --chart-scrubber-bg: #dce8f5;
+  --trace-rail-bg: #f4f8fc;
+  --trace-stripe-bg: rgba(22, 104, 214, 0.04);
+  --bg-hud: rgba(255, 255, 255, 0.96);
+  --bg-hud-strong: rgba(255, 255, 255, 0.98);
+  --bg-blueprint: #061021;
+  --bg-elevated: #ffffff;
+  --bg-backdrop: rgba(8, 22, 42, 0.52);
 
-  --rule-subtle: rgba(24, 28, 34, 0.08);
-  --rule-default: rgba(24, 28, 34, 0.14);
-  --rule-strong: rgba(24, 28, 34, 0.26);
-  --surface-edge: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --border-subtle: rgba(27, 56, 85, 0.12);
+  --border-default: #c7d8ea;
+  --border-strong: #96b7d8;
+  --border-glow: rgba(22, 104, 214, 0.3);
+  --rule-subtle: rgba(27, 56, 85, 0.1);
+  --rule-default: #c7d8ea;
+  --rule-strong: #90b3d6;
 
-  --text-primary: #171a1f;
-  --text-secondary: #434a54;
-  --text-muted: #68707c;
+  --text-primary: #0b1c31;
+  --text-secondary: #375372;
+  --text-muted: #557291;
   --text-inverse: #ffffff;
 
-  --accent: #c45116;
-  --accent-hover: #ae4510;
-  --accent-active: #94390c;
-  --accent-subtle: rgba(196, 81, 22, 0.095);
-  --accent-border: rgba(196, 81, 22, 0.34);
+  --accent: #1668d6;
+  --accent-hover: #0e56b8;
+  --accent-cyan: #0284c7;
+  --accent-teal: #0d9488;
+  --accent-soft: rgba(22, 104, 214, 0.1);
+  --accent-subtle: rgba(22, 104, 214, 0.08);
+  --accent-border: rgba(22, 104, 214, 0.34);
+  --telemetry: #0284c7;
+  --telemetry-soft: rgba(2, 132, 199, 0.1);
+  --telemetry-border: rgba(2, 132, 199, 0.32);
 
-  --telemetry: #147986;
-  --telemetry-soft: rgba(20, 121, 134, 0.095);
-  --telemetry-border: rgba(20, 121, 134, 0.32);
+  --status-ok: #0e9064;
+  --status-ok-bg: rgba(14, 144, 100, 0.1);
+  --status-ok-border: rgba(14, 144, 100, 0.34);
 
-  --status-ok: #197c43;
-  --status-ok-bg: rgba(25, 124, 67, 0.09);
-  --status-ok-border: rgba(25, 124, 67, 0.28);
+  --status-warn: #ad7504;
+  --status-warn-bg: rgba(173, 117, 4, 0.1);
+  --status-warn-border: rgba(173, 117, 4, 0.34);
 
-  --status-warn: #a46007;
-  --status-warn-bg: rgba(164, 96, 7, 0.1);
-  --status-warn-border: rgba(164, 96, 7, 0.32);
+  --status-danger: #cf2b3a;
+  --status-danger-bg: rgba(207, 43, 58, 0.1);
+  --status-danger-border: rgba(207, 43, 58, 0.34);
 
-  --status-danger: #c6282e;
-  --status-danger-bg: rgba(198, 40, 46, 0.095);
-  --status-danger-border: rgba(198, 40, 46, 0.34);
+  --status-neutral: #516d8b;
+  --status-neutral-bg: rgba(81, 109, 139, 0.1);
+  --status-neutral-border: rgba(81, 109, 139, 0.26);
 
-  --status-neutral: #5e6673;
-  --status-neutral-bg: rgba(94, 102, 115, 0.09);
-  --status-neutral-border: rgba(94, 102, 115, 0.26);
+  --pipe-hot: #0284c7;
+  --pipe-cold: #1668d6;
+  --pipe-steam: #0d9488;
+  --pipe-grid: #0e9064;
+  --pipe-hot-color: #38c8ff;
+  --pipe-cold-color: #258bff;
+  --pipe-steam-color: #7ee8f2;
 
-  --chart-grid: rgba(24, 28, 34, 0.075);
-  --chart-axis: #5a626e;
-  --chart-line-primary: #147986;
-  --chart-line-warm: #c45116;
-  --chart-band: rgba(25, 124, 67, 0.075);
-  --pipe-hot-color: #c95d1e;
-  --pipe-cold-color: #147986;
-  --pipe-steam-color: #546070;
+  --chart-line-primary: #1668d6;
+  --chart-line-secondary: #0284c7;
+  --chart-band: rgba(22, 104, 214, 0.09);
+  --chart-grid: rgba(22, 104, 214, 0.13);
+  --chart-axis: #4d6a87;
 
-  --shadow-sm: 0 1px 2px rgba(24, 28, 34, 0.06);
-  --shadow-md: 0 8px 24px rgba(24, 28, 34, 0.09);
-  --shadow-modal: 0 20px 48px rgba(24, 28, 34, 0.18);
-  --backdrop: rgba(20, 23, 28, 0.48);
+  --glow-cyan: 0 6px 22px rgba(10, 32, 66, 0.07);
+  --glow-accent: 0 4px 16px rgba(22, 104, 214, 0.18);
+  --shadow-panel: 0 6px 20px rgba(10, 27, 48, 0.06);
+  --shadow-hud: 0 10px 28px rgba(10, 27, 48, 0.09);
+  --shadow-modal: 0 24px 60px rgba(10, 27, 48, 0.22);
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #1668d6;
 }
 
 :root {
-  /* Типографическая система (Golos Text + JetBrains Mono только для чисел/кодов) */
-  --font-sans: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-sans: 'Golos Text', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --text-xs: 12px;
+  /* Типографическая шкала */
+  --text-xs: 12.5px;
   --text-sm: 14px;
   --text-base: 15px;
-  --text-md: 17px;
-  --text-lg: 20px;
+  --text-md: 16px;
+  --text-lg: 18px;
   --text-xl: 24px;
-  --text-page: 30px;
+  --text-2xl: 30px;
 
-  /* Шаг 4px */
+  /* Единая система отступов: 4, 8, 12, 16, 20, 24, 32, 40 px */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
-  --space-7: 28px;
   --space-8: 32px;
   --space-10: 40px;
 
-  /* Сдержанная инженерная геометрия */
-  --radius-xs: 3px;
-  --radius-sm: 5px;
+  /* Сдержанная геометрия */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-modal: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
 
-  --rail-width: 224px;
-  --rail-collapsed: 68px;
-  --topbar-height: 76px;
-
-  --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
-  --transition-base: 210ms cubic-bezier(0.2, 0, 0, 1);
+  --ease-ui: 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
