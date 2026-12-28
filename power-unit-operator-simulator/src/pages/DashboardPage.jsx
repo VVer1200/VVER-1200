@@ -1,7 +1,6 @@
-// Назначение файла: Панорамный обзор энергоблока ВВЭР-1200 с полноширинной инженерной мнемосхемой.
+// Назначение файла: Эталонное инженерное рабочее пространство энергоблока ВВЭР-1200 (открытая архитектура без коробок).
 import React from 'react';
 import StatusBadge from '../components/StatusBadge';
-import Panel from '../components/Panel';
 import EventRow from '../components/EventRow';
 import PlantMimic from '../components/PlantMimic';
 import UiIcon from '../components/UiIcon';
@@ -21,55 +20,46 @@ export default function DashboardPage({
   const power = Number(telemetry.power) || 0;
   const isOnline = connectionStatus === 'connected' && Boolean(telemetry.isRealData);
   const powerState = telemetry.scramActive ? 'danger' : power < 95 ? 'warning' : 'normal';
-  const activeRcpCount = Array.isArray(telemetry.rcpStates)
-    ? telemetry.rcpStates.filter(Boolean).length
-    : telemetry.rcpCountActive ?? 4;
 
   const readings = [
     [
-      'Давление I контура',
+      'Давление I к.',
       telemetry.primaryPressure,
       'МПа',
-      'Норма 15.5–16.6',
+      '15.5–16.6',
       telemetry.primaryPressure > 16.6 || telemetry.primaryPressure < 15 ? 'warning' : 'normal'
     ],
     [
-      'T на выходе АЗ',
+      'T выхода АЗ',
       telemetry.outletTemp,
       '°C',
-      'Предел 335 °C',
+      'до 335 °C',
       telemetry.outletTemp > 330 ? 'warning' : 'normal'
     ],
     [
-      'Уровень в ПГ',
+      'Уровень ПГ',
       telemetry.sgLevel,
       'м',
-      'Норма 2.2–2.6',
+      '2.2–2.6 м',
       telemetry.sgLevel < 2.2 || telemetry.sgLevel > 2.6 ? 'warning' : 'normal'
     ],
     [
       'Эл. мощность',
       telemetry.electric,
       'МВт',
-      telemetry.gridBreakerClosed ? 'Генератор в сети' : 'Отключён от сети',
+      telemetry.gridBreakerClosed ? 'В сети' : 'Отключён',
       !telemetry.gridBreakerClosed ? 'danger' : 'normal'
     ],
-    ['Частота сети', freqFormatted, 'Гц', 'Номинал 50.00', 'normal']
+    ['Частота', freqFormatted, 'Гц', '50.00 Гц', 'normal']
   ];
 
   return (
-    <div className="page-stack">
-      <section className="ops-header" aria-label="Сводное состояние энергоблока">
-        <div className="ops-header-main">
-          <div className="ops-primary-metric">
-            <span className="ops-primary-label">Мощность реактора</span>
-            <div className={`ops-primary-value ${powerState}`}>
-              <span>{power.toFixed(1)}</span>
-              <small>% Nном</small>
-            </div>
-          </div>
-          <div className="ops-header-copy">
-            <div className="ops-header-title-row">
+    <div className="dashboard-editorial">
+      {/* Открытая верхняя полоса состояния энергоблока (2 чистых уровня без зажатых колонок) */}
+      <section className="hero-telemetry-band" aria-label="Ключевые показатели энергоблока">
+        <div className="hero-band-top">
+          <div className="hero-power-block">
+            <div className="hero-power-top">
               <h2>Текущее состояние энергоблока</h2>
               <StatusBadge type={telemetry.scramActive ? 'danger' : power < 95 ? 'warning' : 'ok'}>
                 {telemetry.scramActive
@@ -79,123 +69,106 @@ export default function DashboardPage({
                     : 'Номинальный режим'}
               </StatusBadge>
             </div>
-            <p>
-              {isOnline
-                ? 'Поток телеметрии ВВЭР-1200 активен (20 Гц). Все узлы обновляются в реальном времени.'
-                : 'Опорные параметры учебной модели. Запустите сервер симуляции (порт 3000) для живой телеметрии.'}
-            </p>
+            <div className="hero-power-figure">
+              <span className={`hero-power-num tabular ${powerState}`}>{power.toFixed(1)}</span>
+              <span className="hero-power-unit">% Nном</span>
+              <span className="hero-power-mw tabular">· {telemetry.powerMW} МВт тепловой</span>
+            </div>
+          </div>
+
+          <div className="hero-band-actions">
+            <button type="button" className="btn btn-primary" onClick={() => setPage('live')}>
+              <UiIcon name="activity" size={16} />
+              Открыть мониторинг
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => setPage('create')}>
+              <UiIcon name="plus" size={16} />
+              Новая сессия
+            </button>
           </div>
         </div>
 
-        <div className="ops-header-actions">
-          <button type="button" className="btn btn-primary" onClick={() => setPage('live')}>
-            <UiIcon name="activity" size={16} />
-            Открыть мониторинг
-          </button>
-          <button type="button" className="btn btn-secondary" onClick={() => setPage('create')}>
-            <UiIcon name="plus" size={16} />
-            Новая сессия
-          </button>
+        <div className="hero-channels-inline">
+          {readings.map(([label, value, unit, range, state]) => (
+            <div className="hero-channel" key={label}>
+              <div className="hero-channel-head">
+                <span>{label}</span>
+                <span className={`telemetry-state-dot ${state}`} />
+              </div>
+              <div className="hero-channel-val tabular">
+                <strong>{value}</strong>
+                <small>{unit}</small>
+              </div>
+              <span className="hero-channel-range">{range}</span>
+            </div>
+          ))}
         </div>
       </section>
 
-      <section className="metric-rail" aria-label="Ключевые технологические параметры">
-        {readings.map(([label, value, unit, range, state]) => (
-          <div className="metric-rail-cell" key={label}>
-            <div className="metric-rail-head">
-              <span>{label}</span>
-              <span className={`telemetry-state-dot ${state}`} />
-            </div>
-            <div className="metric-rail-val">
-              <span>{value}</span>
-              <small>{unit}</small>
-            </div>
-            <span className="metric-rail-range">{range}</span>
-          </div>
-        ))}
-      </section>
-
-      {/* Главный панорамный объект экрана: полноширинная интерактивная схема ВВЭР-1200 */}
-      <Panel
-        title="Технологическая схема энергоблока ВВЭР-1200"
-        subtitle="Нажмите на любой узел схемы для инспекции параметров · управление слоями I и II контуров"
-        meta={
-          <StatusBadge type={activeRcpCount === 4 ? 'ok' : 'warning'}>
-            ГЦН: {activeRcpCount} / 4 в работе
-          </StatusBadge>
-        }
-      >
+      {/* Главный визуальный объект: открытое инженерное пространство цифрового двойника */}
+      <section className="hero-twin-section" aria-label="Интерактивная технологическая схема ВВЭР-1200">
         <PlantMimic telemetry={telemetry} />
-      </Panel>
+      </section>
 
-      {/* Нижняя двухзонная полоса: смена + события */}
-      <div className="dashboard-bottom-split">
-        <Panel
-          title="Активная учебная сессия"
-          meta={
+      {/* Открытая нижняя двухзонная полоса (разделена осями, без коробок) */}
+      <section className="dashboard-horizon">
+        <div className="horizon-shift">
+          <div className="horizon-head">
+            <h3>Активная учебная смена</h3>
             <StatusBadge type={session.active ? 'live' : 'neutral'}>
-              {session.active ? 'В работе' : 'Завершена'}
+              {session.active ? 'Идёт сессия' : 'Завершена'}
             </StatusBadge>
-          }
-          flush
-        >
-          <div className="dossier-grid-2col">
-            <div className="dossier-row">
-              <span>Оператор</span>
-              <strong>{operator.name}</strong>
-            </div>
-            <div className="dossier-row">
-              <span>Группа</span>
-              <strong>{operator.group}</strong>
-            </div>
-            <div className="dossier-row">
-              <span>Режим / сложность</span>
-              <strong>
-                {session.mode} · {session.difficulty}
-              </strong>
-            </div>
-            <div className="dossier-row">
-              <span>Сценарий</span>
-              <strong>{scenario.short}</strong>
-            </div>
-            <div className="dossier-row">
-              <span>Длительность</span>
-              <strong className="mono">{formatTime(session.elapsed)}</strong>
-            </div>
-            <div className="dossier-row">
-              <span>Тепловая / ΔT</span>
-              <strong className="mono">
-                {telemetry.powerMW} МВт · {telemetry.deltaT} °C
-              </strong>
-            </div>
           </div>
-        </Panel>
+          <dl className="shift-ledger">
+            <div>
+              <dt>Оператор</dt>
+              <dd>{operator.name}</dd>
+            </div>
+            <div>
+              <dt>Учебная группа</dt>
+              <dd>{operator.group}</dd>
+            </div>
+            <div>
+              <dt>Режим / сложность</dt>
+              <dd>
+                {session.mode} · {session.difficulty}
+              </dd>
+            </div>
+            <div>
+              <dt>Сценарий</dt>
+              <dd>{scenario.short}</dd>
+            </div>
+            <div>
+              <dt>Время сессии</dt>
+              <dd className="mono">{formatTime(session.elapsed)}</dd>
+            </div>
+            <div>
+              <dt>Источник данных</dt>
+              <dd>{isOnline ? 'Телеметрия 20 Гц (онлайн)' : 'Опорный профиль модели'}</dd>
+            </div>
+          </dl>
+        </div>
 
-        <Panel
-          title="Последние события смены"
-          subtitle={`Всего записей: ${journal.length}`}
-          meta={
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => setPage('journal')}
-            >
-              Открыть журнал
+        <div className="horizon-events">
+          <div className="horizon-head">
+            <h3>Последние события смены</h3>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPage('journal')}>
+              Все события ({journal.length})
               <UiIcon name="arrowUpRight" size={14} />
             </button>
-          }
-          flush
-        >
-          {journal.length > 0 ? (
-            journal
-              .slice(-4)
-              .reverse()
-              .map((event, idx) => <EventRow event={event} key={`${event.time}-${idx}`} />)
-          ) : (
-            <div className="empty-state">Событий в текущей учебной сессии пока нет.</div>
-          )}
-        </Panel>
-      </div>
+          </div>
+          <div className="horizon-events-list">
+            {journal.length > 0 ? (
+              journal
+                .slice(-4)
+                .reverse()
+                .map((event, idx) => <EventRow event={event} key={`${event.time}-${idx}`} />)
+            ) : (
+              <div className="empty-state">Событий в текущей учебной сессии пока нет.</div>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

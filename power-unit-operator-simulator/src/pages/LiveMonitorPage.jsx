@@ -1,9 +1,8 @@
-// Назначение файла: Пульт мониторинга реального времени: осциллограф, 61 ТВС картограмма АЗ и воздействия инструктора.
+// Назначение файла: Рабочее пространство мониторинга: зона наблюдения слева и выделенный пульт воздействий справа.
 import React, { useState } from 'react';
 import TelemetryCard from '../components/TelemetryCard';
 import TelemetryTrendChart from '../components/TelemetryTrendChart';
 import CoreCrossSection from '../components/CoreCrossSection';
-import Panel from '../components/Panel';
 import StatusBadge from '../components/StatusBadge';
 import AZConfirmModal from '../components/AZConfirmModal';
 import UiIcon from '../components/UiIcon';
@@ -11,10 +10,10 @@ import { formatTime } from '../utils/formatters';
 import simulatorService, { ALARM_NAMES } from '../services/simulatorService';
 
 const FAULT_EVENTS = [
-  { label: 'Отключение ГЦН-2', desc: 'Снижение расхода теплоносителя в петле №2' },
-  { label: 'Рост давления первого контура', desc: 'Перевод КД в ручной режим, ТЭН на 100%' },
-  { label: 'Снижение уровня в ПГ', desc: 'Уменьшение расхода питательной воды' },
-  { label: 'Отключение генератора от сети', desc: 'Размыкание выключателя генератора' }
+  { code: 'ГЦН-2', label: 'Отключение ГЦН-2', desc: 'Снижение расхода теплоносителя в петле №2' },
+  { code: 'КД · P1', label: 'Рост давления первого контура', desc: 'Перевод КД в ручной режим, ТЭН на 100%' },
+  { code: 'ПГ · H', label: 'Снижение уровня в ПГ', desc: 'Уменьшение расхода питательной воды' },
+  { code: 'СЕТЬ', label: 'Отключение генератора от сети', desc: 'Размыкание выключателя генератора' }
 ];
 
 const MOCK_OPERATOR_ACTIONS = [
@@ -79,19 +78,20 @@ export default function LiveMonitorPage({
     .map(([lampId]) => ({ id: lampId, text: ALARM_NAMES[lampId] }));
 
   return (
-    <div className="page-stack">
-      <div className="live-session-bar">
-        <div className="live-session-meta">
+    <div className="monitor-studio">
+      {/* Открытая верхняя полоса активной смены */}
+      <div className="live-strip">
+        <div className="live-strip-meta">
           <StatusBadge type={session.active ? 'live' : 'neutral'}>
-            {session.active ? 'LIVE' : 'Пауза'}
+            {session.active ? 'Активна' : 'Пауза'}
           </StatusBadge>
-          <b>{operator.name}</b>
-          <span className="meta-sep">
+          <strong>{operator.name}</strong>
+          <span className="live-strip-sub">
             {session.mode} · {scenario.short} · {session.difficulty}
           </span>
         </div>
-        <div className="live-session-controls">
-          <span className="live-timer" aria-label="Время сессии">
+        <div className="live-strip-actions">
+          <span className="live-clock mono" aria-label="Время сессии">
             {formatTime(session.elapsed)}
           </span>
           <button type="button" className="btn btn-warning" onClick={() => setModal(true)}>
@@ -142,26 +142,16 @@ export default function LiveMonitorPage({
         </div>
       )}
 
-      <div className="monitor-top-grid">
-        <Panel
-          title="Временные ряды телеметрии"
-          subtitle="Наведите курсор на график для чтения точного отсчёта"
-          meta={
-            <StatusBadge type={isOnline ? 'live' : 'warning'}>
-              {isOnline ? 'Модель подключена' : 'Нет связи с моделью'}
-            </StatusBadge>
-          }
-        >
-          <TelemetryTrendChart history={telemetryHistory} isOnline={isOnline} />
-        </Panel>
-
-        <Panel title="Измерительные каналы" subtitle="Текущие показания и допуски">
-          <div className="telemetry-matrix">
+      {/* Двухзонный рабочий стол: слева НАБЛЮДЕНИЕ (телеметрия + картограмма), справа УПРАВЛЕНИЕ */}
+      <div className="monitor-desk">
+        <div className="monitor-observe-col">
+          {/* Единая 6-канальная измерительная панель (НЕ 6 отдельных карточек!) */}
+          <section className="instrument-unified-bar" aria-label="Измерительные каналы энергоблока">
             <TelemetryCard
               label="Мощность реактора"
               value={telemetry.power}
               unit="%"
-              range="Диапазон 95–105%"
+              range="Норма 95–105%"
               state={telemetry.scramActive ? 'danger' : telemetry.power < 95 ? 'warning' : 'normal'}
             />
             <TelemetryCard
@@ -179,7 +169,7 @@ export default function LiveMonitorPage({
               label="T на выходе АЗ"
               value={telemetry.outletTemp}
               unit="°C"
-              range="Предельное 335 °C"
+              range="Предел 335 °C"
               state={telemetry.outletTemp > 330 ? 'warning' : 'normal'}
             />
             <TelemetryCard
@@ -202,64 +192,91 @@ export default function LiveMonitorPage({
               unit="Гц"
               range="Номинал 50.00 Гц"
             />
+          </section>
+
+          {/* Выразительный блок временных рядов телеметрии */}
+          <section className="monitor-section">
+            <div className="monitor-section-head">
+              <div>
+                <h3>Временные ряды телеметрии</h3>
+                <p>Наведите курсор на кривую для точного считывания отсчёта и сравнения с допуском</p>
+              </div>
+              <StatusBadge type={isOnline ? 'live' : 'neutral'}>
+                {isOnline ? 'Живой поток 20 Гц' : 'Опорный буфер (офлайн)'}
+              </StatusBadge>
+            </div>
+            <TelemetryTrendChart history={telemetryHistory} isOnline={isOnline} />
+          </section>
+
+          {/* Крупная самостоятельная картограмма 61 ТВС активной зоны */}
+          <section className="monitor-section">
+            <div className="monitor-section-head">
+              <div>
+                <h3>Картограмма активной зоны (61 ТВС)</h3>
+                <p>Локальное тепловое поле, кластеры ОР СУЗ и распределение по 4 петлям I контура</p>
+              </div>
+              <StatusBadge type={telemetry.scramActive ? 'danger' : isOnline ? 'ok' : 'neutral'}>
+                {telemetry.scramActive ? 'АЗ-1: сброс стержней' : isOnline ? 'Данные модели' : 'Опорная карта'}
+              </StatusBadge>
+            </div>
+            <CoreCrossSection telemetry={telemetry} />
+          </section>
+        </div>
+
+        {/* Выделенная колонка активного управления (визуально отделена от наблюдения) */}
+        <aside className="monitor-command-col" aria-label="Пульт воздействий инструктора">
+          <div className="command-col-head">
+            <span className="command-col-kicker">Управление моделью</span>
+            <h3>Воздействия инструктора</h3>
+            <p>Выбор команды немедленно изменяет состояние учебной модели ВВЭР-1200.</p>
           </div>
-        </Panel>
-      </div>
 
-      {/* Уникальная для Мониторинга пара: 61-ТВС картограмма активной зоны + пульт воздействий */}
-      <div className="monitor-bottom-grid">
-        <Panel
-          title="Картограмма активной зоны (61 ТВС)"
-          subtitle="Наведите или нажмите на любую сборку для контроля температуры, Kq и ОР СУЗ"
-          meta={
-            <StatusBadge type={telemetry.scramActive ? 'danger' : isOnline ? 'live' : 'warning'}>
-              {telemetry.scramActive ? 'АЗ-1 СБРОС' : isOnline ? 'РЕАКТОР ОНЛАЙН' : 'ОПОРНАЯ КАРТА'}
-            </StatusBadge>
-          }
-        >
-          <CoreCrossSection telemetry={telemetry} />
-        </Panel>
-
-        <Panel title="Воздействия инструктора" subtitle="Передача команд в модель ВВЭР-1200">
-          <div className="fault-action-list">
+          <div className="command-trigger-list">
             {FAULT_EVENTS.map((ev) => (
               <button
                 type="button"
-                className="fault-action-btn"
+                className="command-trigger"
                 onClick={() => inject(ev.label)}
                 key={ev.label}
               >
-                <div className="fault-action-text">
-                  <b>{ev.label}</b>
-                  <small>{ev.desc}</small>
+                <div className="command-trigger-top">
+                  <span className="command-trigger-code mono">{ev.code}</span>
+                  <span className="command-trigger-verb">Ввести</span>
                 </div>
-                <UiIcon name="plus" size={16} />
+                <strong>{ev.label}</strong>
+                <small>{ev.desc}</small>
               </button>
             ))}
           </div>
 
-          <div className="safety-command-zone">
-            <span className="safety-command-label">Защита и сброс режима</span>
-            <div className="safety-command-row">
-              <button type="button" className="btn btn-danger" onClick={() => setAzModal(true)}>
-                <UiIcon name="alert" size={15} />
-                Сброс АЗ-1
-              </button>
-              <button type="button" className="btn btn-secondary" onClick={handleResetSim}>
-                <UiIcon name="refresh" size={15} />
-                Сброс в 100%
-              </button>
+          <div className="emergency-deck">
+            <div className="emergency-deck-head">
+              <UiIcon name="alert" size={16} />
+              <span>Аварийные команды и сброс</span>
             </div>
+            <button type="button" className="btn btn-danger btn-wide" onClick={() => setAzModal(true)}>
+              <UiIcon name="alert" size={16} />
+              Сброс аварийной защиты АЗ-1
+            </button>
+            <button type="button" className="btn btn-secondary btn-wide" onClick={handleResetSim}>
+              <UiIcon name="refresh" size={15} />
+              Сбросить блок в 100% Nном
+            </button>
+          </div>
+
+          <div className="demo-deck">
+            <span className="command-col-kicker">Журналирование без команды в модель</span>
             <button
               type="button"
               className="btn btn-ghost btn-wide"
+              style={{ border: '1px solid var(--rule-default)' }}
               onClick={() => setMockModal(true)}
             >
               <UiIcon name="gamepad" size={15} />
               Имитировать действие оператора
             </button>
           </div>
-        </Panel>
+        </aside>
       </div>
 
       {modal && (
@@ -290,19 +307,20 @@ export default function LiveMonitorPage({
                 Выберите технологическое отклонение для немедленной передачи в активную
                 математическую модель энергоблока.
               </p>
-              <div className="fault-action-list">
+              <div className="command-trigger-list">
                 {FAULT_EVENTS.map((ev) => (
                   <button
                     type="button"
-                    className="fault-action-btn"
+                    className="command-trigger"
                     onClick={() => inject(ev.label)}
                     key={ev.label}
                   >
-                    <div className="fault-action-text">
-                      <b>{ev.label}</b>
-                      <small>{ev.desc}</small>
+                    <div className="command-trigger-top">
+                      <span className="command-trigger-code mono">{ev.code}</span>
+                      <span className="command-trigger-verb">Ввести</span>
                     </div>
-                    <UiIcon name="plus" size={16} />
+                    <strong>{ev.label}</strong>
+                    <small>{ev.desc}</small>
                   </button>
                 ))}
               </div>

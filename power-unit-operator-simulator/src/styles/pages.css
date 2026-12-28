@@ -1,283 +1,434 @@
 /* ==========================================================================
-   КОМПОЗИЦИИ СТРАНИЦ, МНЕМОСХЕМА, ГРАФИКИ И МОДАЛКА АЗ-1
-   Каждая страница имеет собственную функциональную композицию.
+   АВТОРСКИЕ КОМПОЗИЦИИ 6 СТРАНИЦ · ATELIER NUCLEAR (ВВЭР-1200)
+   Открытые рабочие поверхности, швейцарские оси, без однотипных карточек.
    ========================================================================== */
-
-.page-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
 
 /* ==========================================================================
-   1. ГЛАВНАЯ СТРАНИЦА (DASHBOARD — ОПЕРАТИВНАЯ СВОДКА)
+   1. ГЛАВНАЯ — ОТКРЫТАЯ ИНЖЕНЕРНАЯ СТУДИЯ ЦИФРОВОГО ДВОЙНИКА
    ========================================================================== */
 
-.ops-header {
+.dashboard-editorial {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hero-telemetry-band {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--rule-default);
+}
+
+.hero-band-top {
+  display: flex;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-5);
-  padding: var(--space-4) var(--space-5);
-  background-color: var(--bg-surface-1);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-}
-
-.ops-header-main {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  min-width: 0;
-}
-
-.ops-primary-metric {
-  display: flex;
-  flex-direction: column;
-  padding-right: var(--space-5);
-  border-right: 1px solid var(--border-subtle);
-  flex-shrink: 0;
-}
-
-.ops-primary-label {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  margin-bottom: 2px;
-}
-
-.ops-primary-value {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--text-primary);
-}
-
-.ops-primary-value small {
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.ops-primary-value.danger {
-  color: var(--status-danger);
-}
-
-.ops-primary-value.warning {
-  color: var(--status-warn);
-}
-
-.ops-header-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.ops-header-title-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  gap: 24px;
   flex-wrap: wrap;
 }
 
-.ops-header-copy h2 {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: -0.015em;
+.hero-power-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.ops-header-copy p {
-  font-size: var(--text-sm);
+.hero-power-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-power-top h2 {
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 
-.ops-header-actions {
+.hero-power-figure {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
+  align-items: baseline;
+  gap: 8px;
 }
 
-/* Единая линейка ключевых каналов (без 5 отдельных карточек) */
-.metric-rail {
+.hero-power-num {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+}
+
+.hero-power-num.warning {
+  color: var(--status-warn);
+}
+
+.hero-power-num.danger {
+  color: var(--status-danger);
+}
+
+.hero-power-unit {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.hero-power-mw {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.hero-channels-inline {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  background-color: var(--bg-surface-1);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.metric-rail-cell {
-  padding: var(--space-3) var(--space-4);
-  border-right: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  gap: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule-subtle);
   min-width: 0;
 }
 
-.metric-rail-cell:last-child {
-  border-right: none;
+.hero-channel {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 16px;
+  border-left: 1px solid var(--rule-subtle);
+  min-width: 0;
 }
 
-.metric-rail-head {
+.hero-channel:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.hero-channel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
-.metric-rail-val {
+.hero-channel-val {
   display: flex;
   align-items: baseline;
   gap: 4px;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+}
+
+.hero-channel-val strong {
   font-size: 22px;
   font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
-.metric-rail-val small {
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: 500;
+.hero-channel-val small {
+  font-size: 12px;
   color: var(--text-muted);
 }
 
-.metric-rail-range {
-  font-size: 11px;
+.hero-channel-range {
+  font-size: 12px;
   color: var(--text-muted);
 }
 
-.dashboard-split {
+.hero-band-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Интегрированное пространство цифрового двойника (схема + боковой контекстный инспектор) */
+.hero-twin-section {
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--surface-edge);
+  overflow: hidden;
+}
+
+.twin-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
-  gap: var(--space-5);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  align-items: stretch;
 }
 
-.dashboard-col {
+.twin-canvas-col {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
   min-width: 0;
 }
 
-/* Досье активной смены */
-.dossier-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.dossier-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: 10px var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: var(--text-sm);
-}
-
-.dossier-row:last-child {
-  border-bottom: none;
-}
-
-.dossier-row span {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-.dossier-row strong {
-  font-weight: 500;
-  color: var(--text-primary);
-  text-align: right;
-}
-
-.dossier-footer {
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-2);
-}
-
-/* ==========================================================================
-   ИНТЕРАКТИВНАЯ ИНЖЕНЕРНАЯ SVG-ВИЗУАЛИЗАЦИЯ ЭНЕРГОБЛОКА ВВЭР-1200
-   ========================================================================== */
-
-.mimic-stage {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.mimic-toolbar {
+.twin-controls-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: 16px;
+  padding: 6px 20px 0;
+  border-bottom: 1px solid var(--rule-subtle);
+  background-color: var(--bg-surface-1);
   flex-wrap: wrap;
+}
+
+.twin-controls-bar .underline-tabs {
+  border-bottom: none;
 }
 
 .mimic-toolbar-right {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 6px;
 }
 
 .mimic-legend {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 
 .leg-dot {
   display: inline-block;
-  width: 8px;
+  width: 10px;
   height: 3px;
   border-radius: 2px;
   margin-left: 4px;
 }
 
 .leg-dot.hot {
-  background-color: #e08632;
+  background-color: var(--pipe-hot-color);
 }
 
 .leg-dot.cold {
-  background-color: #4c8dff;
+  background-color: var(--pipe-cold-color);
 }
 
 .leg-dot.steam {
-  background-color: #9aa8bd;
+  background-color: var(--pipe-steam-color);
 }
 
-.mimic-canvas-wrap {
-  width: 100%;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background-color: var(--bg-app);
+.twin-svg-stage {
+  flex: 1;
+  background-color: var(--bg-blueprint);
+  display: flex;
+  align-items: center;
 }
 
 .mimic-svg {
   display: block;
   width: 100%;
   height: auto;
-  min-height: 240px;
 }
 
+.mimic-canvas-wrap {
+  width: 100%;
+  border: 1px solid var(--rule-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background-color: var(--bg-blueprint);
+}
+
+/* Контекстный инспектор узла справа от чертежа */
+.twin-inspector {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--bg-surface-1);
+  border-left: 1px solid var(--rule-subtle);
+  padding: 20px;
+  gap: 18px;
+}
+
+.twin-inspector-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule-subtle);
+}
+
+.twin-node-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.twin-inspector-head h3 {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.twin-inspector-head p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.twin-inspector-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.twin-metric-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.twin-metric-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.twin-metric-row strong {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.twin-metric-row small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.twin-rcp-section {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.twin-rcp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.twin-rcp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rcp-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--rule-subtle);
+  background-color: var(--bg-surface-2);
+  text-align: left;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.rcp-pill:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--rule-default);
+}
+
+.rcp-pill.running {
+  border-left: 3px solid var(--status-ok);
+}
+
+.rcp-pill.stopped {
+  border-left: 3px solid var(--status-danger);
+  background-color: var(--status-danger-bg);
+}
+
+.rcp-pill.focused {
+  border-color: var(--accent-border);
+}
+
+.rcp-icon-spin {
+  display: inline-flex;
+  color: var(--status-ok);
+  flex-shrink: 0;
+}
+
+.rcp-pill.stopped .rcp-icon-spin {
+  color: var(--status-danger);
+}
+
+.rcp-icon-spin.spinning svg {
+  animation: vverSpin 2.6s linear infinite;
+}
+
+.rcp-pill-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.rcp-pill-copy b {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rcp-pill-copy small {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* Нижняя открытая двухзонная полоса Главной (без коробок!) */
+.dashboard-horizon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 36px;
+  padding-top: 8px;
+}
+
+.horizon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule-default);
+  margin-bottom: 8px;
+}
+
+.horizon-head h3 {
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.shift-ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+  padding-top: 8px;
+}
+
+.shift-ledger dt {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.shift-ledger dd {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* SVG-типографика и анимации чертежа */
 .svg-zone-label {
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -295,13 +446,13 @@
 
 .svg-mini-label {
   font-family: var(--font-sans);
-  font-size: 10px;
+  font-size: 10.5px;
   fill: var(--text-muted);
 }
 
 .svg-node-title {
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   fill: var(--text-primary);
 }
@@ -310,7 +461,7 @@
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 600;
-  fill: var(--accent);
+  fill: var(--telemetry);
 }
 
 .svg-node-val.danger {
@@ -325,29 +476,38 @@
 }
 
 .mimic-dim {
-  opacity: 0.24;
+  opacity: 0.2;
   transition: opacity var(--transition-base);
 }
 
-/* Трубопроводы и анимация потоков */
+.pipe-related {
+  opacity: 1;
+  transition: opacity var(--transition-fast);
+}
+
+.pipe-muted {
+  opacity: 0.42;
+  transition: opacity var(--transition-fast);
+}
+
 .pipe-base {
   fill: none;
   stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.28;
+  opacity: 0.24;
 }
 
 .pipe-hot {
-  stroke: #e08632;
+  stroke: var(--pipe-hot-color);
 }
 
 .pipe-cold {
-  stroke: #4c8dff;
+  stroke: var(--pipe-cold-color);
 }
 
 .pipe-steam {
-  stroke: var(--text-secondary);
+  stroke: var(--pipe-steam-color);
 }
 
 .pipe-flow {
@@ -359,27 +519,26 @@
 }
 
 .pipe-flow-hot {
-  stroke: #e89a4a;
+  stroke: var(--pipe-hot-color);
 }
 
 .pipe-flow-cold {
-  stroke: #5b9bff;
+  stroke: var(--pipe-cold-color);
 }
 
 .pipe-flow-steam {
-  stroke: var(--text-primary);
-  opacity: 0.72;
+  stroke: var(--pipe-steam-color);
 }
 
 .pipe-flow.running {
-  animation: vverPipeFlow 1.2s linear infinite;
+  animation: vverPipeFlow 1.25s linear infinite;
 }
 
 .shaft-spin {
   stroke: var(--accent);
   stroke-width: 2;
   stroke-dasharray: 4 6;
-  opacity: 0.65;
+  opacity: 0.72;
 }
 
 .shaft-spin.running {
@@ -403,24 +562,22 @@
   transition: all 240ms ease;
 }
 
-/* Интерактивные узлы на схеме */
 .svg-node {
   cursor: pointer;
-  transition: opacity var(--transition-fast);
 }
 
 .svg-node .node-shell {
-  stroke: var(--border-strong);
-  transition: stroke var(--transition-fast), filter var(--transition-fast);
+  stroke: var(--rule-strong);
+  transition: stroke var(--transition-fast), stroke-width var(--transition-fast);
 }
 
 .svg-node:hover .node-shell {
-  stroke: var(--accent);
+  stroke: var(--telemetry);
 }
 
 .svg-node.selected .node-shell {
   stroke: var(--accent);
-  stroke-width: 2.6;
+  stroke-width: 2.8;
 }
 
 .svg-node.warn .node-shell {
@@ -429,151 +586,6 @@
 
 .svg-node.alert .node-shell {
   stroke: var(--status-danger);
-}
-
-/* Нижняя полоса инспектора и крыльчаток ГЦН */
-.mimic-bottom-bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
-  gap: var(--space-3);
-  align-items: stretch;
-  padding-top: var(--space-1);
-}
-
-.mimic-detail-strip {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-}
-
-.mimic-detail-head {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.mimic-detail-code {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.mimic-detail-head strong {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.mimic-detail-desc {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.mimic-detail-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  padding-top: 6px;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.mimic-kv {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.mimic-kv span {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.mimic-kv b {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.rcp-inline-strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-}
-
-.rcp-pill {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-2);
-  text-align: left;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.rcp-pill:hover {
-  background-color: var(--bg-hover);
-  border-color: var(--border-strong);
-}
-
-.rcp-pill.running {
-  border-left: 3px solid var(--status-ok);
-}
-
-.rcp-pill.stopped {
-  border-left: 3px solid var(--status-danger);
-  background-color: var(--status-danger-bg);
-}
-
-.rcp-pill.focused {
-  border-color: var(--accent-border);
-}
-
-.rcp-icon-spin {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--status-ok);
-  flex-shrink: 0;
-}
-
-.rcp-pill.stopped .rcp-icon-spin {
-  color: var(--status-danger);
-}
-
-.rcp-icon-spin.spinning svg {
-  animation: vverSpin 2.4s linear infinite;
-}
-
-.rcp-pill-copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.rcp-pill-copy b {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.rcp-pill-copy small {
-  font-size: 11px;
-  color: var(--text-secondary);
-}
-
-.rcp-pill.stopped .rcp-pill-copy small {
-  color: var(--status-danger);
 }
 
 @keyframes vverPipeFlow {
@@ -594,492 +606,73 @@
   }
 }
 
-/* --- Интерактивная схема очага возмущения (Сценарии / Планирование) --- */
-.scn-diagram {
+/* ==========================================================================
+   2. МОНИТОРИНГ — РАЗДЕЛЕНИЕ ЗОНЫ НАБЛЮДЕНИЯ (СЛЕВА) И УПРАВЛЕНИЯ (СПРАВА)
+   ========================================================================== */
+
+.monitor-studio {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 20px;
 }
 
-.scn-diagram-bar {
+.live-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule-default);
   flex-wrap: wrap;
 }
 
-.scn-diagram-tag {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.scn-diagram-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.scn-diagram-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 11px;
-}
-
-.scn-state-pill {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--status-ok-border);
-  background-color: var(--status-ok-bg);
-  color: var(--status-ok);
-}
-
-.scn-state-pill.fault {
-  border-color: var(--status-danger-border);
-  background-color: var(--status-danger-bg);
-  color: var(--status-danger);
-}
-
-.scn-diagram-effect {
-  color: var(--text-secondary);
-}
-
-/* --- Временная шкала событий (Журнал) --- */
-.journal-timeline {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-1);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.journal-timeline-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-  flex-wrap: wrap;
-}
-
-.journal-timeline-hint {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 72%;
-}
-
-.journal-timeline-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 142px;
-}
-
-.timeline-marker {
-  cursor: pointer;
-}
-
-/* --- Интерактивная SVG-диаграмма результатов --- */
-.results-analytics {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.results-chart-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.results-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.chart-interactive-item {
-  cursor: pointer;
-}
-
-.dashboard-bottom-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: var(--space-5);
-  align-items: start;
-}
-
-.dossier-grid-2col {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.dossier-grid-2col .dossier-row {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  border-right: 1px solid var(--border-subtle);
-}
-
-.dossier-grid-2col .dossier-row:nth-child(2n) {
-  border-right: none;
-}
-
-.dossier-grid-2col .dossier-row strong {
-  text-align: left;
-}
-
-/* --- Картограмма 61 ТВС активной зоны (эксклюзивно для Мониторинга) --- */
-.core-map-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.core-map-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
-.core-map-body {
-  display: grid;
-  grid-template-columns: minmax(220px, 268px) minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: center;
-}
-
-.core-svg-frame {
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-app);
-  padding: var(--space-2);
-}
-
-.core-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.core-hex-cell {
-  cursor: pointer;
-}
-
-.core-inspector {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-}
-
-.core-inspector-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.core-cell-id {
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.core-cell-ring {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.core-inspector-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.core-metric {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.core-metric span {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.core-metric b {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.core-legend-bar {
+.live-strip-meta {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--border-subtle);
-  font-size: 11px;
-  color: var(--text-muted);
 }
 
-.core-legend-bar span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+.live-strip-meta strong {
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.core-legend-bar i {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
+.live-strip-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
 }
 
-/* --- Хронограмма профиля сессии (эксклюзивно для Планирования) --- */
-.session-chrono {
+.live-strip-actions {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 10px;
 }
 
-.session-chrono-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11px;
-  color: var(--text-secondary);
-}
-
-.session-chrono-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.chrono-phase-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
-}
-
-.chrono-phase-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1px;
-  padding: 6px 8px;
+.live-clock {
+  font-size: 18px;
+  font-weight: 600;
+  padding: 5px 12px;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-2);
-  text-align: left;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.chrono-phase-btn span {
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
-.chrono-phase-btn b {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.chrono-phase-btn.active {
-  border-color: var(--accent-border);
-  background-color: var(--accent-subtle);
-}
-
-.chrono-phase-btn.active b {
-  color: var(--text-primary);
-}
-
-.chrono-phase-detail {
-  padding: 8px 10px;
-  border-radius: var(--radius-xs);
-  background-color: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.chrono-phase-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-size: 11px;
-}
-
-.chrono-phase-meta strong {
-  color: var(--text-primary);
-}
-
-.chrono-phase-meta span {
-  color: var(--text-muted);
-}
-
-.chrono-phase-detail p {
-  font-size: 12px;
-  color: var(--text-secondary);
-  line-height: 1.45;
-}
-
-/* --- Крупноплановый симулятор отказа узла (эксклюзивно для Сценариев) --- */
-.fault-sim-box {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.fault-sim-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.fault-sim-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.fault-sim-slider-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.fault-slider {
-  flex: 1;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.fault-sim-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-}
-
-.results-chart-caption {
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-  padding: 6px 10px;
-  border-radius: var(--radius-xs);
-  background-color: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-}
-
-@media (max-width: 1120px) {
-  .dashboard-bottom-split,
-  .core-map-body {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ==========================================================================
-   2. МОНИТОРИНГ ТРЕНИРОВКИ (LIVE MONITOR — GRAFANA / SIEMENS СТИЛЬ)
-   ========================================================================== */
-
-.live-session-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
   background-color: var(--bg-surface-1);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  flex-wrap: wrap;
+  border: 1px solid var(--rule-subtle);
 }
 
-.live-session-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
-.live-session-meta b {
-  font-size: var(--text-base);
-  font-weight: 600;
-}
-
-.live-session-meta span.meta-sep {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.live-session-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.live-timer {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-md);
-  font-weight: 600;
-  padding: 5px 10px;
-  border-radius: var(--radius-xs);
-  background-color: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  margin-right: var(--space-1);
-}
-
-/* Табло сигнализации БЩУ */
 .annunciator-strip {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
   background-color: var(--status-danger-bg);
   border: 1px solid var(--status-danger-border);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 10px;
 }
 
 .annunciator-strip-head {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-xs);
+  gap: 8px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--status-danger);
 }
@@ -1087,20 +680,18 @@
 .annunciator-list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 8px;
 }
 
 .alarm-tile {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 8px;
+  padding: 5px 10px;
   border-radius: var(--radius-xs);
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font-size: 13px;
   border: 1px solid var(--status-warn-border);
   background-color: var(--bg-surface-1);
-  color: var(--text-primary);
 }
 
 .alarm-tile.crit {
@@ -1117,41 +708,92 @@
   color: var(--status-danger);
 }
 
-/* Основная сетка мониторинга: график + каналы */
-.monitor-top-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
-  gap: var(--space-5);
-  align-items: stretch;
+.mock-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--status-ok-bg);
+  border: 1px solid var(--status-ok-border);
+  color: var(--status-ok);
+  font-size: 14px;
 }
 
-.telemetry-matrix {
+.monitor-desk {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  align-content: start;
-}
-
-.monitor-bottom-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr) 332px;
+  gap: 28px;
   align-items: start;
 }
 
-/* График телеметрии (Grafana-подход) */
+.monitor-observe-col {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+
+/* Единая 6-канальная измерительная панель без разрозненных карточек */
+.instrument-unified-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.instrument-unified-bar .telemetry-card:nth-child(3n) {
+  border-right: none;
+}
+
+.instrument-unified-bar .telemetry-card:nth-child(n + 4) {
+  border-bottom: none;
+}
+
+.monitor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.monitor-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.monitor-section-head h3 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.monitor-section-head p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* График временных рядов */
 .trend-chart-wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  height: 100%;
+  gap: 12px;
+  padding: 18px 20px;
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-subtle);
+  border-radius: var(--radius-md);
 }
 
 .trend-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -1159,147 +801,296 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: 16px;
   flex-wrap: wrap;
 }
 
 .trend-current {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
 }
 
 .trend-current strong {
-  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  font-size: 26px;
-  font-weight: 600;
-  color: var(--text-primary);
+  letter-spacing: -0.03em;
 }
 
 .trend-current span {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
+  font-size: 14px;
+  color: var(--text-secondary);
 }
 
 .trend-stats {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  font-size: var(--text-xs);
+  gap: 18px;
+  font-size: 13px;
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .trend-svg-box {
-  width: 100%;
-  background-color: var(--bg-app);
-  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-2) var(--space-1);
+  border: 1px solid var(--rule-subtle);
+  overflow: hidden;
+  background-color: var(--bg-blueprint);
 }
 
 .trend-svg {
   display: block;
   width: 100%;
-  height: 196px;
+  height: 218px;
 }
 
-/* Панель воздействий инструктора */
-.fault-action-list {
+/* Картограмма 61 ТВС (крупный приоритетный объект) */
+.core-map-wrap {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 16px;
+  padding: 20px;
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-subtle);
+  border-radius: var(--radius-md);
 }
 
-.fault-action-btn {
+.core-map-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-  padding: 10px var(--space-3);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.core-map-body {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.core-svg-frame {
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-surface-2);
-  text-align: left;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  border: 1px solid var(--rule-subtle);
+  background-color: var(--bg-blueprint);
+  padding: 10px;
 }
 
-.fault-action-btn:hover {
-  background-color: var(--bg-hover);
-  border-color: var(--border-strong);
+.core-svg {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.fault-action-text {
+.core-hex-cell {
+  cursor: pointer;
+}
+
+.core-inspector {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  gap: 16px;
 }
 
-.fault-action-text b {
-  font-size: var(--text-sm);
-  font-weight: 500;
+.core-inspector-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule-default);
+}
+
+.core-cell-id {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.core-cell-ring {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.core-inspector-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.core-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.core-metric span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.core-metric b {
+  font-size: 18px;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
-.fault-action-text small {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
+.core-legend-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
-.safety-command-zone {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border-subtle);
+.core-legend-bar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.core-legend-bar i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* Выделенная колонка активных воздействий инструктора */
+.monitor-command-col {
+  position: sticky;
+  top: calc(var(--topbar-height) + 20px);
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 20px;
+  padding: 20px;
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-default);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-md);
 }
 
-.safety-command-label {
-  font-size: var(--text-xs);
+.command-col-kicker {
+  font-size: 11px;
   font-weight: 600;
-  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-.safety-command-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+.command-col-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.mock-notice {
+.command-col-head h3 {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.command-col-head p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.command-trigger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.command-trigger {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule-subtle);
+  background-color: var(--bg-surface-2);
+  text-align: left;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.command-trigger:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--accent-border);
+}
+
+.command-trigger-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: 10px var(--space-4);
-  border-radius: var(--radius-sm);
-  background-color: var(--status-ok-bg);
-  border: 1px solid var(--status-ok-border);
-  color: var(--status-ok);
-  font-size: var(--text-sm);
+  font-size: 11px;
 }
 
-/* Модалка АЗ-1 (строгий промышленный диалог без эмодзи) */
+.command-trigger-code {
+  color: var(--text-muted);
+}
+
+.command-trigger-verb {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.command-trigger strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.command-trigger small {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.emergency-deck {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule-default);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.emergency-deck-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--status-danger);
+}
+
+.demo-deck {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Модалка АЗ-1 */
 .az-countdown-box {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px var(--space-3);
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
   background-color: var(--status-danger-bg);
   border: 1px solid var(--status-danger-border);
-  font-size: var(--text-sm);
-  color: var(--text-primary);
+  font-size: 14px;
 }
 
 .az-countdown-box b {
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  font-size: 16px;
   color: var(--status-danger);
 }
 
@@ -1307,384 +1098,431 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px var(--space-3);
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--rule-default);
   background-color: var(--bg-surface-2);
-  font-size: var(--text-sm);
+  font-size: 14px;
   cursor: pointer;
 }
 
 .az-arm-label input[type='checkbox'] {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   accent-color: var(--status-danger);
-  cursor: pointer;
 }
 
 /* ==========================================================================
-   3. ПЛАНИРОВАНИЕ СЕССИИ (CREATE TRAINING — ЕДИНЫЙ ЛИСТ КОНФИГУРАЦИИ)
+   3. ПЛАНИРОВАНИЕ — ОТКРЫТЫЙ РЕДАКЦИОННЫЙ КОНФИГУРАТОР + СПЕЦИФИКАЦИЯ
    ========================================================================== */
 
-.planner-layout {
+.configurator-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) 360px;
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1.35fr) 410px;
+  gap: 36px;
   align-items: start;
 }
 
-.config-sheet {
-  background-color: var(--bg-surface-1);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.config-section {
-  padding: var(--space-5);
-  border-bottom: 1px solid var(--border-subtle);
+.configurator-flow {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
 }
 
-.config-section:last-child {
+.configurator-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule-default);
+}
+
+.configurator-intro h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.flow-step {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule-subtle);
+}
+
+.flow-step:last-child {
   border-bottom: none;
 }
 
-.config-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.config-section-head h3 {
-  font-size: var(--text-md);
+.flow-step-index {
+  font-family: var(--font-mono);
+  font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: var(--accent);
+  padding-top: 3px;
 }
 
-.config-section-head p {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
+.flow-step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
-.mode-options {
+.flow-step-head h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.flow-step-head p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.mode-switch-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: 12px;
 }
 
-.mode-option {
+.mode-tile {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: var(--space-3) var(--space-4);
+  padding: 16px 18px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-surface-2);
+  border: 1px solid var(--rule-default);
+  background-color: var(--bg-surface-1);
   text-align: left;
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.mode-option:hover {
-  border-color: var(--border-strong);
+.mode-tile:hover {
+  border-color: var(--rule-strong);
   background-color: var(--bg-hover);
 }
 
-.mode-option.selected,
-.mode-option.active {
+.mode-tile.selected,
+.mode-tile.active {
   border-color: var(--accent);
   background-color: var(--accent-subtle);
 }
 
-.mode-option-head {
+.mode-tile-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--text-base);
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
 }
 
-.mode-option-desc {
-  font-size: var(--text-xs);
+.mode-tile p {
+  font-size: 13px;
   color: var(--text-secondary);
+  line-height: 1.45;
 }
 
-.difficulty-bar {
+.difficulty-scale {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: 8px;
 }
 
-.difficulty-btn {
-  height: 38px;
+.diff-scale-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-default);
-  background-color: var(--bg-surface-2);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  border: 1px solid var(--rule-default);
+  background-color: var(--bg-surface-1);
+  font-size: 14px;
   font-weight: 500;
+  color: var(--text-secondary);
   transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.difficulty-btn:hover {
-  border-color: var(--border-strong);
+.diff-scale-btn:hover {
   color: var(--text-primary);
+  border-color: var(--rule-strong);
 }
 
-.difficulty-btn.selected {
+.diff-scale-btn.selected {
   border-color: var(--accent);
   background-color: var(--accent-subtle);
   color: var(--text-primary);
 }
 
-.scenario-picker-list {
+.diff-bars {
   display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  align-items: flex-end;
+  gap: 3px;
+  height: 12px;
 }
 
-.scenario-picker-row {
+.diff-bars i {
+  display: block;
+  width: 4px;
+  border-radius: 1px;
+  background-color: var(--rule-default);
+}
+
+.diff-bars i:nth-child(1) { height: 5px; }
+.diff-bars i:nth-child(2) { height: 7px; }
+.diff-bars i:nth-child(3) { height: 9px; }
+.diff-bars i:nth-child(4) { height: 12px; }
+
+.diff-scale-btn.selected .diff-bars i.on {
+  background-color: var(--accent);
+}
+
+.scenario-ledger {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule-subtle);
+}
+
+.scenario-ledger-row {
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr) auto;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-3);
-  padding: 11px var(--space-3);
+  gap: 14px;
+  padding: 14px 12px;
   border: none;
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-1);
+  border-bottom: 1px solid var(--rule-subtle);
+  background: transparent;
   text-align: left;
-  width: 100%;
   transition: background-color var(--transition-fast);
 }
 
-.scenario-picker-row:last-child {
-  border-bottom: none;
+.scenario-ledger-row:hover {
+  background-color: var(--bg-surface-1);
 }
 
-.scenario-picker-row:hover {
-  background-color: var(--bg-hover);
-}
-
-.scenario-picker-row.selected {
+.scenario-ledger-row.selected {
   background-color: var(--accent-subtle);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
-.scenario-picker-code {
-  font-family: var(--font-mono);
-  font-size: 11px;
+.ledger-num {
+  font-size: 13px;
   color: var(--text-muted);
 }
 
-.scenario-picker-copy {
+.ledger-copy {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 0;
 }
 
-.scenario-picker-copy strong {
-  font-size: var(--text-sm);
+.ledger-copy strong {
+  font-size: 15px;
   font-weight: 500;
   color: var(--text-primary);
 }
 
-.scenario-picker-copy small {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
+.ledger-copy small {
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 .schedule-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: 16px;
 }
 
-.planner-summary {
+.configurator-blueprint {
   position: sticky;
-  top: calc(var(--topbar-height) + var(--space-5));
+  top: calc(var(--topbar-height) + 20px);
+}
+
+.blueprint-sheet {
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-default);
+  border-radius: var(--radius-md);
+  padding: 22px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 18px;
+}
+
+.blueprint-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.blueprint-head h3 {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.blueprint-head p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.blueprint-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule-subtle);
+  border-bottom: 1px solid var(--rule-subtle);
+}
+
+.blueprint-kv dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.blueprint-kv dd {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.blueprint-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .spec-note {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
-  font-size: var(--text-xs);
+  font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.45;
 }
 
-/* ==========================================================================
-   4. СЦЕНАРИИ (MASTER-DETAIL РАБОЧЕЕ ПРОСТРАНСТВО)
-   ========================================================================== */
+/* Хронограмма профиля сессии */
+.session-chrono {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
-.scenarios-toolbar {
+.session-chrono-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
-.scenarios-master-detail {
+.session-chrono-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chrono-phase-tabs {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(340px, 1fr);
-  gap: var(--space-5);
-  align-items: start;
-}
-
-.scenario-list-item {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  padding: var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-1);
-  cursor: pointer;
-  transition: background-color var(--transition-fast);
 }
 
-.scenario-list-item:last-child {
-  border-bottom: none;
-}
-
-.scenario-list-item:hover {
-  background-color: var(--bg-hover);
-}
-
-.scenario-list-item.selected {
-  background-color: var(--accent-subtle);
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.scenario-list-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.scenario-list-code {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.scenario-list-item h3 {
-  font-size: var(--text-md);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.scenario-list-item p {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  line-height: 1.45;
-}
-
-.scenario-list-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: 4px;
-}
-
-.scenario-detail-panel {
-  position: sticky;
-  top: calc(var(--topbar-height) + var(--space-5));
-}
-
-.scenario-detail-body {
-  padding: var(--space-5);
+.chrono-phase-btn {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-}
-
-.scenario-detail-body h3 {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.scenario-detail-desc {
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  line-height: 1.55;
-}
-
-.scenario-kv-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--rule-subtle);
   background-color: var(--bg-surface-2);
-  border: 1px solid var(--border-subtle);
+  text-align: left;
+  min-width: 0;
 }
 
-.scenario-kv {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.scenario-kv dt {
-  font-size: 11px;
+.chrono-phase-btn span {
+  font-size: 10px;
   color: var(--text-muted);
 }
 
-.scenario-kv dd {
-  font-size: var(--text-sm);
+.chrono-phase-btn b {
+  font-size: 12px;
   font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.chrono-phase-btn.active {
+  border-color: var(--accent-border);
+  background-color: var(--accent-subtle);
+}
+
+.chrono-phase-btn.active b {
   color: var(--text-primary);
 }
 
-/* ==========================================================================
-   5. ЖУРНАЛ СОБЫТИЙ (ПРОФЕССИОНАЛЬНАЯ ТАБЛИЦА АНАЛИЗА)
-   ========================================================================== */
-
-.journal-header-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  background-color: var(--bg-surface-1);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  flex-wrap: wrap;
-}
-
-.journal-header-copy {
+.chrono-phase-detail {
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-surface-2);
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.journal-header-copy h2 {
-  font-size: var(--text-lg);
+.chrono-phase-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.chrono-phase-detail p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   4. ЖУРНАЛ ДЕЙСТВИЙ — ИССЛЕДОВАНИЕ ХРОНОЛОГИИ + ИНТЕРАКТИВНЫЙ TIMELINE
+   ========================================================================== */
+
+.journal-workbench {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.journal-context-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule-default);
+  flex-wrap: wrap;
+}
+
+.journal-context-main h2 {
+  font-size: 22px;
   font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
 }
 
 .journal-context-meta {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  font-size: var(--text-xs);
+  gap: 20px;
+  font-size: 14px;
   color: var(--text-secondary);
   flex-wrap: wrap;
 }
@@ -1694,105 +1532,256 @@
   font-weight: 500;
 }
 
-.journal-toolbar {
+.journal-timeline-band {
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.journal-timeline {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journal-timeline-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  flex-wrap: wrap;
+}
+
+.journal-timeline-hint {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 70%;
+}
+
+.journal-timeline-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 144px;
+}
+
+.timeline-marker {
+  cursor: pointer;
+}
+
+.journal-table-region {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.journal-controls-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface-1);
+  gap: 16px;
   flex-wrap: wrap;
+}
+
+.journal-search-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 320px;
+  max-width: 460px;
+}
+
+.journal-table-surface {
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .journal-type-cell {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   white-space: nowrap;
-  font-size: var(--text-xs);
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
 }
 
 .journal-detail-drawer {
-  padding: var(--space-4) var(--space-5);
-  border-top: 1px solid var(--border-default);
+  padding: 16px 20px;
+  border-top: 1px solid var(--rule-default);
   background-color: var(--bg-surface-2);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.journal-detail-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  gap: 16px;
 }
 
 .journal-detail-copy small {
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 12px;
+  color: var(--accent);
 }
 
 .journal-detail-copy p {
-  font-size: var(--text-sm);
+  font-size: 15px;
   color: var(--text-primary);
+  margin-top: 4px;
 }
 
 /* ==========================================================================
-   6. РЕЗУЛЬТАТЫ И АНАЛИТИКА (СВОДКА + ДИАГРАММА + АРХИВ)
+   5. РЕЗУЛЬТАТЫ — АСИММЕТРИЧНАЯ АНАЛИТИЧЕСКАЯ СТУДИЯ
    ========================================================================== */
 
-.summary-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background-color: var(--bg-surface-1);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.summary-strip-item {
-  padding: var(--space-4) var(--space-5);
-  border-right: 1px solid var(--border-subtle);
+.results-studio {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 28px;
 }
 
-.summary-strip-item:last-child {
-  border-right: none;
+.results-hero-band {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr);
+  gap: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule-default);
+  align-items: end;
 }
 
-.summary-strip-label {
-  font-size: 11px;
+.results-stat-kicker {
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
 }
 
-.summary-strip-value {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 26px;
-  font-weight: 600;
+.results-lead-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.results-lead-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.results-lead-row strong {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
   color: var(--text-primary);
-  line-height: 1.15;
 }
 
-.summary-strip-sub {
-  font-size: var(--text-xs);
+.results-lead-note {
+  font-size: 14px;
   color: var(--text-secondary);
 }
 
-.results-grid {
+.results-lead-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background-color: var(--bg-surface-2);
+  margin-top: 4px;
+}
+
+.results-lead-ref {
+  position: absolute;
+  left: 75%;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background-color: var(--status-warn);
+}
+
+.results-lead-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background-color: var(--accent);
+}
+
+.results-secondary-stats {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
-  gap: var(--space-5);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.results-sec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 20px;
+  border-left: 1px solid var(--rule-subtle);
+}
+
+.results-sec-item strong {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.results-sec-item small {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.results-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(350px, 1fr);
+  gap: 24px;
   align-items: start;
+}
+
+.results-archive-col .data-table thead th,
+.results-archive-col .data-table tbody td {
+  padding: 13px 12px;
+}
+
+.results-archive-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.results-archive-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.results-archive-head h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.results-archive-head p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.results-archive-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .score-bar-cell {
@@ -1802,7 +1791,7 @@
 }
 
 .score-bar-track {
-  width: 72px;
+  width: 56px;
   height: 6px;
   border-radius: 3px;
   background-color: var(--bg-surface-3);
@@ -1814,7 +1803,7 @@
   display: block;
   height: 100%;
   border-radius: 3px;
-  background-color: var(--accent);
+  background-color: var(--telemetry);
 }
 
 .score-bar-fill.high {
@@ -1825,126 +1814,334 @@
   background-color: var(--status-warn);
 }
 
-.results-chart-list {
+.results-analytics-col {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 18px;
 }
 
-.results-chart-row {
+.analytics-sheet,
+.analytics-detail-sheet {
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-subtle);
+  border-radius: var(--radius-md);
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  background: transparent;
-  text-align: left;
+  gap: 14px;
+}
+
+.analytics-sheet-head h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.analytics-sheet-head p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.analytics-detail-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.analytics-detail-top h4 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.results-analytics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.results-chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.results-svg {
+  display: block;
   width: 100%;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  height: auto;
 }
 
-.results-chart-row:hover {
-  background-color: var(--bg-hover);
+.chart-interactive-item {
+  cursor: pointer;
 }
 
-.results-chart-row.selected {
-  background-color: var(--accent-subtle);
-  border-color: var(--accent-border);
-}
-
-.results-chart-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  font-size: var(--text-xs);
-}
-
-.results-chart-meta strong {
-  color: var(--text-primary);
-  font-weight: 500;
-}
-
-.results-chart-meta span {
-  color: var(--text-muted);
-}
-
-.results-chart-track {
-  position: relative;
-  height: 8px;
-  border-radius: 4px;
-  background-color: var(--bg-surface-3);
-}
-
-.results-chart-ref {
-  position: absolute;
-  left: 75%;
-  top: -3px;
-  bottom: -3px;
-  width: 1px;
-  background-color: var(--border-strong);
-}
-
-.results-chart-fill {
-  height: 100%;
-  border-radius: 4px;
-  background-color: var(--accent);
-}
-
-.results-chart-fill.high {
-  background-color: var(--status-ok);
-}
-
-.results-chart-fill.mid {
-  background-color: var(--status-warn);
-}
-
-.results-chart-axis {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-muted);
-  padding: 4px var(--space-3) 0;
-  border-top: 1px solid var(--border-subtle);
+.results-chart-caption {
+  font-size: 13px;
+  color: var(--text-secondary);
+  padding: 8px 12px;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-surface-2);
 }
 
 /* ==========================================================================
-   АДАПТИВНОСТЬ ДЛЯ ОСНОВНЫХ РАЗРЕШЕНИЙ (1280×720 .. 2560×1440)
+   6. СЦЕНАРИИ — АСИММЕТРИЧНАЯ БИБЛИОТЕКА ИНЖЕНЕРНЫХ СИМУЛЯЦИЙ
    ========================================================================== */
 
-@media (max-width: 1120px) {
-  .metric-rail {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+.scenarios-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.scenarios-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.scenarios-master-layout {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.scenarios-index-col {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule-default);
+}
+
+.scenario-index-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--rule-subtle);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.scenario-index-row:hover {
+  background-color: var(--bg-surface-1);
+}
+
+.scenario-index-row.selected {
+  background-color: var(--bg-surface-1);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.scenario-index-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scenario-index-num {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.scenario-index-row h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.scenario-index-row p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.scenario-index-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.scenario-study-canvas {
+  position: sticky;
+  top: calc(var(--topbar-height) + 20px);
+  background-color: var(--bg-surface-1);
+  border: 1px solid var(--rule-subtle);
+  border-radius: var(--radius-md);
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.scenario-study-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.scenario-study-head h2 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.scenario-study-objective {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.fault-sim-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fault-sim-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fault-sim-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fault-sim-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.fault-slider {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.fault-sim-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-2);
+}
+
+.mimic-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mimic-kv span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.mimic-kv b {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.scenario-spec-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule-subtle);
+  border-bottom: 1px solid var(--rule-subtle);
+}
+
+.scenario-spec-strip dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.scenario-spec-strip dd {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 3px;
+}
+
+.scenario-study-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.scenario-study-foot p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  max-width: 440px;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   АДАПТИВНОСТЬ (1280×720 .. 2560×1440)
+   ========================================================================== */
+
+@media (max-width: 1260px) {
+  .hero-telemetry-band {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
-  .metric-rail-cell {
-    border-bottom: 1px solid var(--border-subtle);
+  .hero-power-block {
+    padding-right: 0;
+    border-right: none;
   }
-  .dashboard-split,
-  .monitor-top-grid,
-  .monitor-bottom-grid,
-  .planner-layout,
-  .scenarios-master-detail,
-  .results-grid {
+  .twin-workspace {
     grid-template-columns: 1fr;
   }
-  .planner-summary,
-  .scenario-detail-panel {
+  .twin-inspector {
+    border-left: none;
+    border-top: 1px solid var(--rule-subtle);
+  }
+}
+
+@media (max-width: 1120px) {
+  .monitor-desk,
+  .configurator-split,
+  .results-hero-band,
+  .results-workspace,
+  .scenarios-master-layout,
+  .dashboard-horizon,
+  .core-map-body {
+    grid-template-columns: 1fr;
+  }
+  .monitor-command-col,
+  .configurator-blueprint,
+  .scenario-study-canvas {
     position: static;
   }
 }
 
-@media (max-width: 960px) {
-  .ops-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .mimic-bottom-bar,
-  .mimic-detail-metrics {
-    grid-template-columns: 1fr;
-  }
-  .summary-strip {
+@media (max-width: 900px) {
+  .hero-channels-inline,
+  .instrument-unified-bar,
+  .results-secondary-stats,
+  .scenario-spec-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

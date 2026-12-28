@@ -50,7 +50,7 @@ export default function JournalTimeline({ rows = [], selectedIdx = null, onSelec
           role="img"
           aria-label="Временная шкала событий смены по категориям"
         >
-          <rect x="0" y="0" width={width} height={height} fill="var(--bg-app)" />
+          <rect x="0" y="0" width={width} height={height} fill="var(--bg-blueprint)" />
 
           {/* Дорожки источников */}
           {LANES.map((lane) => (
@@ -116,18 +116,36 @@ export default function JournalTimeline({ rows = [], selectedIdx = null, onSelec
                 )}
                 {ev.type === 'alarm' ? (
                   <polygon
-                    points={`${cx},${lane.y - 6} ${cx + 6},${lane.y + 5} ${cx - 6},${lane.y + 5}`}
+                    points={`${cx},${lane.y - 6.5} ${cx + 6.5},${lane.y + 5.5} ${cx - 6.5},${lane.y + 5.5}`}
                     fill={lane.color}
-                    stroke="var(--bg-app)"
+                    stroke="var(--bg-blueprint)"
+                    strokeWidth="1.2"
+                  />
+                ) : ev.type === 'instructor' ? (
+                  <polygon
+                    points={`${cx},${lane.y - 6} ${cx + 6},${lane.y} ${cx},${lane.y + 6} ${cx - 6},${lane.y}`}
+                    fill={lane.color}
+                    stroke="var(--bg-blueprint)"
+                    strokeWidth="1.2"
+                  />
+                ) : ev.type === 'system' ? (
+                  <rect
+                    x={cx - 4.5}
+                    y={lane.y - 4.5}
+                    width="9"
+                    height="9"
+                    rx="1.5"
+                    fill={lane.color}
+                    stroke="var(--bg-blueprint)"
                     strokeWidth="1.2"
                   />
                 ) : (
                   <circle
                     cx={cx}
                     cy={lane.y}
-                    r={isSelected || isHovered ? 5.5 : 4.5}
+                    r={isSelected || isHovered ? 6 : 5}
                     fill={lane.color}
-                    stroke="var(--bg-app)"
+                    stroke="var(--bg-blueprint)"
                     strokeWidth="1.4"
                   />
                 )}

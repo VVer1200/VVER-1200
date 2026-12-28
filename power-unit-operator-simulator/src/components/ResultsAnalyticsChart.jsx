@@ -44,15 +44,15 @@ export default function ResultsAnalyticsChart({
   const activeItem = items.find((r) => r.id === activeId) || null;
 
   const scoreColor = (score) =>
-    score >= 85 ? 'var(--status-ok)' : score < 80 ? 'var(--status-warn)' : 'var(--accent)';
+    score >= 85 ? 'var(--status-ok)' : score < 80 ? 'var(--status-warn)' : 'var(--telemetry)';
 
   const trainingRows = items.filter((r) => r.mode === 'Тренировка');
   const examRows = items.filter((r) => r.mode === 'Экзамен');
   const avgOf = (arr) =>
     arr.length ? Math.round(arr.reduce((s, x) => s + x.score, 0) / arr.length) : 0;
   const modeSummary = [
-    { label: 'Тренировка', count: trainingRows.length, avg: avgOf(trainingRows), color: 'var(--accent)' },
-    { label: 'Экзамен', count: examRows.length, avg: avgOf(examRows), color: 'var(--status-ok)' }
+    { label: 'Тренировка', count: trainingRows.length, avg: avgOf(trainingRows), color: 'var(--telemetry)' },
+    { label: 'Экзамен', count: examRows.length, avg: avgOf(examRows), color: 'var(--accent)' }
   ];
 
   return (
@@ -88,7 +88,7 @@ export default function ResultsAnalyticsChart({
           role="img"
           aria-label="Интерактивная диаграмма результатов учебных сессий"
         >
-          <rect x="0" y="0" width={width} height={height} fill="var(--bg-app)" />
+          <rect x="0" y="0" width={width} height={height} fill="var(--bg-blueprint)" />
 
           {[0, 25, 50, 75, 100].map((tick) => {
             const y = yForScore(tick);

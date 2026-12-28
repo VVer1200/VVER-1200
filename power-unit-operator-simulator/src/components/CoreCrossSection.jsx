@@ -82,21 +82,20 @@ export default function CoreCrossSection({ telemetry = {} }) {
 
   const getCellFill = (cell) => {
     if (scram) {
-      return cell.hasSuz ? 'rgba(240, 82, 82, 0.42)' : 'rgba(240, 82, 82, 0.12)';
+      return cell.hasSuz ? 'rgba(232, 81, 81, 0.45)' : 'rgba(232, 81, 81, 0.14)';
     }
     if (mapMode === 'suz') {
-      if (cell.hasSuz) return 'rgba(88, 166, 255, 0.34)';
+      if (cell.hasSuz) return 'var(--telemetry-soft)';
       return 'var(--bg-surface-2)';
     }
     if (mapMode === 'flux') {
-      const alpha = Math.max(0.14, Math.min(0.75, (cell.localPower / 130) * 0.72));
-      return `rgba(88, 166, 255, ${alpha.toFixed(2)})`;
+      const alpha = Math.max(0.14, Math.min(0.78, (cell.localPower / 130) * 0.72));
+      return `rgba(63, 168, 181, ${alpha.toFixed(2)})`;
     }
-    // thermal
-    if (cell.localTemp >= 332) return 'rgba(240, 82, 82, 0.46)';
-    if (cell.localTemp >= 324) return 'rgba(232, 155, 60, 0.44)';
-    if (cell.localTemp >= 314) return 'rgba(232, 155, 60, 0.24)';
-    return 'rgba(52, 199, 123, 0.2)';
+    if (cell.localTemp >= 332) return 'rgba(232, 81, 81, 0.45)';
+    if (cell.localTemp >= 324) return 'rgba(224, 109, 43, 0.42)';
+    if (cell.localTemp >= 314) return 'rgba(230, 169, 56, 0.25)';
+    return 'rgba(56, 193, 114, 0.22)';
   };
 
   return (
@@ -246,9 +245,9 @@ export default function CoreCrossSection({ telemetry = {} }) {
 
           <div className="core-legend-bar">
             <span><i style={{ background: 'var(--status-ok)' }} /> &lt; 314 °C</span>
-            <span><i style={{ background: 'var(--reactor-amber)' }} /> 314–332 °C</span>
+            <span><i style={{ background: 'var(--accent)' }} /> 314–332 °C</span>
             <span><i style={{ background: 'var(--status-danger)' }} /> &gt; 332 °C</span>
-            <span><i style={{ background: 'var(--accent)', borderRadius: '50%' }} /> ОР СУЗ</span>
+            <span><i style={{ background: 'var(--telemetry)', borderRadius: '50%' }} /> ОР СУЗ</span>
           </div>
         </div>
       </div>

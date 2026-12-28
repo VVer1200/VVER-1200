@@ -94,12 +94,12 @@ export default function SessionTimelinePreview({
         >
           <defs>
             <linearGradient id="chrono-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={isExam ? '#e8a838' : '#58a6ff'} stopOpacity="0.28" />
-              <stop offset="100%" stopColor={isExam ? '#e8a838' : '#58a6ff'} stopOpacity="0.02" />
+              <stop offset="0%" stopColor={isExam ? '#e06d2b' : '#3fa8b5'} stopOpacity="0.28" />
+              <stop offset="100%" stopColor={isExam ? '#e06d2b' : '#3fa8b5'} stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
-          <rect x="0" y="0" width="440" height="144" fill="var(--bg-app)" />
+          <rect x="0" y="0" width="440" height="144" fill="var(--bg-blueprint)" />
 
           {/* Кликабельные зоны 4 фаз */}
           {phaseZones.map((z, idx) => (
@@ -147,15 +147,15 @@ export default function SessionTimelinePreview({
           <path
             d={curvePath}
             fill="none"
-            stroke={isExam ? 'var(--status-warn)' : 'var(--accent)'}
-            strokeWidth="2.2"
+            stroke={isExam ? 'var(--accent)' : 'var(--telemetry)'}
+            strokeWidth="2.4"
             strokeLinecap="round"
             pointerEvents="none"
           />
 
           {/* Маркер точки ввода возмущения */}
           <circle cx="106" cy="30" r="4" fill="var(--status-danger)" />
-          <circle cx="196" cy={dropY} r="4" fill={isExam ? 'var(--status-warn)' : 'var(--accent)'} />
+          <circle cx="196" cy={dropY} r="4" fill={isExam ? 'var(--accent)' : 'var(--telemetry)'} />
         </svg>
       </div>
 

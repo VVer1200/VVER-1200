@@ -1,4 +1,4 @@
-// Назначение файла: Верхняя панель: название раздела, состояние связи и переключение темы.
+// Назначение файла: Открытая шапка раздела: крупный заголовок, единый статус связи и переключение темы.
 import React from 'react';
 import UiIcon from './UiIcon';
 
@@ -19,7 +19,7 @@ export default function Topbar({
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <div className="breadcrumb">ЛАЭС / ТРЕНАЖЕР ВВЭР-1200 / {title.toUpperCase()}</div>
+        <div className="breadcrumb-sr">ЛАЭС / ТРЕНАЖЕР ВВЭР-1200 / {title.toUpperCase()}</div>
         <div className="topbar-heading-row">
           <h1>{title}</h1>
           {subtitle && <span className="topbar-subtitle">{subtitle}</span>}
@@ -27,15 +27,13 @@ export default function Topbar({
       </div>
 
       <div className="topbar-right">
-        <div className="plant-state">
+        <div className="plant-state" role="status">
           <span className={`status-dot ${connectionStatus}`} />
           <div className="plant-state-text">
             <b>{stateText}</b>
             <small>{stateSub}</small>
           </div>
         </div>
-
-        <span className="topbar-divider" aria-hidden="true" />
 
         <button
           type="button"

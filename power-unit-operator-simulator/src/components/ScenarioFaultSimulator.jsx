@@ -41,7 +41,7 @@ export default function ScenarioFaultSimulator({ scenarioId = 'rcp' }) {
       ],
       svg: (
         <svg className="fault-sim-svg" viewBox="0 0 460 176" role="img" aria-label="Срез насосного агрегата ГЦН-2">
-          <rect x="0" y="0" width="460" height="176" fill="var(--bg-app)" />
+          <rect x="0" y="0" width="460" height="176" fill="var(--bg-blueprint)" />
           {/* Входной и напорный патрубки */}
           <path d="M 30 92 L 154 92" className="pipe-base pipe-cold" />
           <path d="M 226 92 L 430 92" className="pipe-base pipe-hot" />
@@ -57,7 +57,7 @@ export default function ScenarioFaultSimulator({ scenarioId = 'rcp' }) {
             stroke={prog > 0.3 ? 'var(--status-danger)' : 'var(--accent)'}
             strokeWidth="2.2"
           />
-          <circle cx="190" cy="92" r="34" fill="var(--bg-app)" stroke="var(--border-default)" strokeWidth="1.2" />
+          <circle cx="190" cy="92" r="34" fill="var(--bg-blueprint)" stroke="var(--rule-default)" strokeWidth="1.2" />
           <g transform="translate(190, 92)">
             <g className={`impeller ${spinning ? 'spinning' : ''}`}>
               {[0, 60, 120, 180, 240, 300].map((deg) => (
@@ -76,7 +76,7 @@ export default function ScenarioFaultSimulator({ scenarioId = 'rcp' }) {
           </g>
 
           {/* Шкала выбега ротора справа */}
-          <rect x="286" y="34" width="144" height="106" rx="6" fill="var(--bg-surface-1)" stroke="var(--border-subtle)" />
+          <rect x="286" y="34" width="144" height="106" rx="6" fill="var(--bg-surface-1)" stroke="var(--rule-subtle)" />
           <text x="300" y="54" className="svg-zone-label">ДИАГНОСТИКА ПЕТЛИ №2</text>
           <text x="300" y="78" className="svg-mini-label">Частота вращения</text>
           <rect x="300" y="85" width="116" height="7" rx="3" fill="var(--bg-surface-3)" />
@@ -120,7 +120,7 @@ export default function ScenarioFaultSimulator({ scenarioId = 'rcp' }) {
       ],
       svg: (
         <svg className="fault-sim-svg" viewBox="0 0 460 176" role="img" aria-label="Разрез компенсатора давления КД">
-          <rect x="0" y="0" width="460" height="176" fill="var(--bg-app)" />
+          <rect x="0" y="0" width="460" height="176" fill="var(--bg-blueprint)" />
           {/* Корпус КД */}
           <rect
             x="92"
@@ -186,7 +186,7 @@ export default function ScenarioFaultSimulator({ scenarioId = 'rcp' }) {
       ],
       svg: (
         <svg className="fault-sim-svg" viewBox="0 0 460 176" role="img" aria-label="Разрез парогенератора ПГВ-1000М">
-          <rect x="0" y="0" width="460" height="176" fill="var(--bg-app)" />
+          <rect x="0" y="0" width="460" height="176" fill="var(--bg-blueprint)" />
           {/* Корпус горизонтального ПГ */}
           <rect
             x="56"
@@ -213,12 +213,12 @@ export default function ScenarioFaultSimulator({ scenarioId = 'rcp' }) {
           <path
             d="M 88 76 L 266 76 C 276 76 276 92 266 92 L 96 92 C 86 92 86 108 96 108 L 266 108"
             fill="none"
-            stroke="var(--reactor-amber)"
+            stroke="var(--pipe-hot-color)"
             strokeWidth="3"
             strokeLinecap="round"
           />
           {/* Шкала уровня справа */}
-          <rect x="330" y="36" width="96" height="104" rx="6" fill="var(--bg-surface-1)" stroke="var(--border-subtle)" />
+          <rect x="330" y="36" width="96" height="104" rx="6" fill="var(--bg-surface-1)" stroke="var(--rule-subtle)" />
           <text x="378" y="56" textAnchor="middle" className="svg-zone-label">УРОВЕНЬ ПГ</text>
           <text x="378" y="88" textAnchor="middle" className={`svg-node-val ${prog > 0.5 ? 'danger' : ''}`}>
             {levelM} м
@@ -243,7 +243,7 @@ export default function ScenarioFaultSimulator({ scenarioId = 'rcp' }) {
       ],
       svg: (
         <svg className="fault-sim-svg" viewBox="0 0 460 176" role="img" aria-label="Схема турбогенератора и выключателя сети">
-          <rect x="0" y="0" width="460" height="176" fill="var(--bg-app)" />
+          <rect x="0" y="0" width="460" height="176" fill="var(--bg-blueprint)" />
           {/* Генератор */}
           <rect
             x="44"

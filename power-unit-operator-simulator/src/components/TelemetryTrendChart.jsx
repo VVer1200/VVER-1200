@@ -179,6 +179,13 @@ export default function TelemetryTrendChart({ history = [], isOnline = false }) 
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHoverIdx(null)}
         >
+          <defs>
+            <linearGradient id="trend-area-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--chart-line-primary)" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="var(--chart-line-primary)" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width={width} height={height} fill="var(--bg-blueprint)" />
           {/* Номинальный диапазон */}
           <rect
             x={padL}
@@ -212,19 +219,25 @@ export default function TelemetryTrendChart({ history = [], isOnline = false }) 
             </g>
           ))}
 
-          {/* Линия тренда */}
+          {/* Заливка под кривой и линия тренда */}
           {pointsAttr && (
-            <polyline
-              fill="none"
-              stroke="var(--chart-line-primary)"
-              strokeWidth="2"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              points={pointsAttr}
-            />
+            <>
+              <polygon
+                fill="url(#trend-area-fill)"
+                points={`${padL},${padT + plotH} ${pointsAttr} ${padL + plotW},${padT + plotH}`}
+              />
+              <polyline
+                fill="none"
+                stroke="var(--chart-line-primary)"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                points={pointsAttr}
+              />
+            </>
           )}
 
-          {/* Интерактивный курсор наведения */}
+          {/* Интерактивный курсор наведения + плавающая подсказка */}
           {hoverX !== null && hoverY !== null && (
             <g pointerEvents="none">
               <line
@@ -233,19 +246,25 @@ export default function TelemetryTrendChart({ history = [], isOnline = false }) 
                 x2={hoverX}
                 y2={padT + plotH}
                 stroke="var(--accent)"
-                strokeWidth="1"
+                strokeWidth="1.2"
                 strokeDasharray="3 3"
-                opacity="0.7"
+                opacity="0.85"
               />
-              <circle cx={hoverX} cy={hoverY} r="7" fill="var(--accent)" opacity="0.2" />
+              <circle cx={hoverX} cy={hoverY} r="7" fill="var(--accent)" opacity="0.22" />
               <circle
                 cx={hoverX}
                 cy={hoverY}
-                r="3.5"
+                r="3.8"
                 fill="var(--accent)"
-                stroke="var(--bg-app)"
+                stroke="var(--bg-blueprint)"
                 strokeWidth="1.5"
               />
+              <g transform={`translate(${Math.min(width - 118, Math.max(padL + 4, hoverX + 10))}, ${Math.max(padT + 4, hoverY - 26)})`}>
+                <rect width="106" height="22" rx="3" fill="var(--bg-surface-2)" stroke="var(--rule-default)" strokeWidth="1" />
+                <text x="53" y="14.5" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="10.5" fontWeight="600" fill="var(--text-primary)">
+                  {inspectedVal.toFixed(channel.decimals)} {channel.unit}
+                </text>
+              </g>
             </g>
           )}
 

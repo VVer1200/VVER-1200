@@ -1,6 +1,5 @@
-// Назначение файла: Журнал событий: табличный анализ, фильтрация, поиск, детализация и экспорт CSV.
+// Назначение файла: Инструмент исследования хронологии событий с интерактивным timeline и таблицей.
 import React, { useMemo, useState } from 'react';
-import Panel from '../components/Panel';
 import JournalTimeline from '../components/JournalTimeline';
 import UiIcon from '../components/UiIcon';
 import { formatTime, typeLabel } from '../utils/formatters';
@@ -66,9 +65,10 @@ export default function JournalPage({ journal = [], session = {}, operator = {},
   };
 
   return (
-    <div className="page-stack">
-      <div className="journal-header-bar">
-        <div className="journal-header-copy">
+    <div className="journal-workbench">
+      {/* Открытая контекстная шапка журнала */}
+      <header className="journal-context-bar">
+        <div className="journal-context-main">
           <h2>{`${session.mode || 'Сессия'}: журнал действий`}</h2>
           <div className="journal-context-meta">
             <span>
@@ -78,28 +78,33 @@ export default function JournalPage({ journal = [], session = {}, operator = {},
               Сценарий: <strong>{scenario.title || '—'}</strong>
             </span>
             <span>
-              Длительность: <strong className="mono">{formatTime(session.elapsed || 0)}</strong>
+              Время: <strong className="mono">{formatTime(session.elapsed || 0)}</strong>
             </span>
             <span>
               Сигнализаций: <strong className="mono">{counts.alarm}</strong>
             </span>
           </div>
         </div>
-
         <button type="button" className="btn btn-secondary" onClick={exportCsv}>
-          <UiIcon name="download" size={15} />
+          <UiIcon name="download" size={16} />
           Экспорт CSV
         </button>
-      </div>
+      </header>
 
-      <Panel flush>
-        <div className="journal-toolbar">
-          <div className="segmented" role="group" aria-label="Фильтр по источнику события">
+      {/* Главный визуальный объект: полноширинная интерактивная временная шкала */}
+      <section className="journal-timeline-band">
+        <JournalTimeline rows={rows} selectedIdx={selectedIdx} onSelect={setSelectedIdx} />
+      </section>
+
+      {/* Открытые фильтры и поиск + таблица событий */}
+      <section className="journal-table-region">
+        <div className="journal-controls-row">
+          <div className="underline-tabs" role="group" aria-label="Фильтр по источнику события">
             {FILTERS.map(([id, label]) => (
               <button
                 type="button"
                 key={id}
-                className={`segmented-btn ${filter === id ? 'selected' : ''}`}
+                className={`underline-tab ${filter === id ? 'selected' : ''}`}
                 onClick={() => {
                   setFilter(id);
                   setSelectedIdx(null);
@@ -113,9 +118,9 @@ export default function JournalPage({ journal = [], session = {}, operator = {},
             ))}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 320px', maxWidth: '440px' }}>
+          <div className="journal-search-group">
             <label className="search-field">
-              <UiIcon name="search" size={15} />
+              <UiIcon name="search" size={16} />
               <input
                 type="search"
                 className="input"
@@ -136,85 +141,85 @@ export default function JournalPage({ journal = [], session = {}, operator = {},
                 setSelectedIdx(null);
               }}
             >
-              <UiIcon name="filter" size={14} />
+              <UiIcon name="filter" size={15} />
               {reverse ? 'Сначала новые' : 'Сначала старые'}
             </button>
           </div>
         </div>
 
-        <JournalTimeline rows={rows} selectedIdx={selectedIdx} onSelect={setSelectedIdx} />
-
-        {rows.length > 0 ? (
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th style={{ width: '108px' }}>Время</th>
-                  <th style={{ width: '210px' }}>Категория</th>
-                  <th>Описание события</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((ev, idx) => (
-                  <tr
-                    key={`${ev.time}-${idx}`}
-                    className={`clickable ${selectedIdx === idx ? 'selected' : ''}`}
-                    onClick={() => setSelectedIdx(selectedIdx === idx ? null : idx)}
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setSelectedIdx(selectedIdx === idx ? null : idx);
-                      }
-                    }}
-                  >
-                    <td className="mono" style={{ color: 'var(--text-secondary)', fontSize: '13px' }}>
-                      {ev.time}
-                    </td>
-                    <td>
-                      <span className="journal-type-cell">
-                        <span
-                          className={`status-dot ${DOT_CLASS[ev.type] || 'neutral'}`}
-                          style={
-                            ev.type === 'instructor'
-                              ? { backgroundColor: 'var(--accent)' }
-                              : ev.type === 'system'
-                                ? { backgroundColor: 'var(--status-neutral)' }
-                                : undefined
-                          }
-                        />
-                        {typeLabel(ev.type)}
-                      </span>
-                    </td>
-                    <td>{ev.text}</td>
+        <div className="journal-table-surface">
+          {rows.length > 0 ? (
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: '116px' }}>Время</th>
+                    <th style={{ width: '220px' }}>Категория</th>
+                    <th>Описание события</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="empty-state">Событий по заданным условиям фильтрации не найдено.</div>
-        )}
-
-        {selectedEvent && (
-          <div className="journal-detail-drawer" role="region" aria-label="Детали выбранного события">
-            <div className="journal-detail-copy">
-              <small>
-                Запись #{selectedIdx + 1} · {selectedEvent.time} · {typeLabel(selectedEvent.type)}
-              </small>
-              <p>{selectedEvent.text}</p>
+                </thead>
+                <tbody>
+                  {rows.map((ev, idx) => (
+                    <tr
+                      key={`${ev.time}-${idx}`}
+                      className={`clickable ${selectedIdx === idx ? 'selected' : ''}`}
+                      onClick={() => setSelectedIdx(selectedIdx === idx ? null : idx)}
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedIdx(selectedIdx === idx ? null : idx);
+                        }
+                      }}
+                    >
+                      <td className="mono" style={{ color: 'var(--text-secondary)', fontSize: '14px' }}>
+                        {ev.time}
+                      </td>
+                      <td>
+                        <span className="journal-type-cell">
+                          <span
+                            className={`status-dot ${DOT_CLASS[ev.type] || 'neutral'}`}
+                            style={
+                              ev.type === 'instructor'
+                                ? { backgroundColor: 'var(--accent)' }
+                                : ev.type === 'system'
+                                  ? { backgroundColor: 'var(--status-neutral)' }
+                                  : undefined
+                            }
+                          />
+                          {typeLabel(ev.type)}
+                        </span>
+                      </td>
+                      <td>{ev.text}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <button
-              type="button"
-              className="btn-icon"
-              onClick={() => setSelectedIdx(null)}
-              aria-label="Скрыть подробности события"
-            >
-              <UiIcon name="x" size={15} />
-            </button>
-          </div>
-        )}
-      </Panel>
+          ) : (
+            <div className="empty-state">Событий по заданным условиям фильтрации не найдено.</div>
+          )}
+
+          {selectedEvent && (
+            <div className="journal-detail-drawer" role="region" aria-label="Детали выбранного события">
+              <div className="journal-detail-copy">
+                <small>
+                  Запись #{selectedIdx + 1} · {selectedEvent.time} · {typeLabel(selectedEvent.type)}
+                </small>
+                <p>{selectedEvent.text}</p>
+              </div>
+              <button
+                type="button"
+                className="btn-icon"
+                onClick={() => setSelectedIdx(null)}
+                aria-label="Скрыть подробности события"
+              >
+                <UiIcon name="x" size={16} />
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

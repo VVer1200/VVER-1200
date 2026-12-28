@@ -1,5 +1,5 @@
 /* ==========================================================================
-   БАЗОВЫЕ СТИЛИ, ТИПОГРАФИКА, ДОСТУПНОСТЬ
+   БАЗОВЫЕ ПРАВИЛА, ТИПОГРАФИКА, ДОСТУПНОСТЬ
    ========================================================================== */
 
 *,
@@ -58,16 +58,15 @@ button {
   outline-offset: 2px;
 }
 
-.mono,
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
 .mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Аккуратные скроллбары */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -78,12 +77,12 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-default);
+  background: var(--rule-default);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
+  background: var(--rule-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
