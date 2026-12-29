@@ -1,0 +1,123 @@
+=== Р6.1: ДИЗАССЕМБЛИРОВАНИЕ evaluate_vver_batch В DEBUG (-O0 -g3) ===
+
+vver_diag_debug:     file format elf64-x86-64
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .plt.got:
+
+Disassembly of section .text:
+
+000000000000185f <evaluate_vver_batch>:
+    185f:	f3 0f 1e fa          	endbr64
+    1863:	55                   	push   rbp
+    1864:	48 89 e5             	mov    rbp,rsp
+    1867:	48 83 ec 40          	sub    rsp,0x40
+    186b:	48 89 7d d8          	mov    QWORD PTR [rbp-0x28],rdi
+    186f:	48 89 75 d0          	mov    QWORD PTR [rbp-0x30],rsi
+    1873:	48 89 55 c8          	mov    QWORD PTR [rbp-0x38],rdx
+    1877:	48 89 4d c0          	mov    QWORD PTR [rbp-0x40],rcx
+    187b:	48 8b 45 c8          	mov    rax,QWORD PTR [rbp-0x38]
+    187f:	48 89 45 e0          	mov    QWORD PTR [rbp-0x20],rax
+    1883:	48 8b 45 c0          	mov    rax,QWORD PTR [rbp-0x40]
+    1887:	48 89 45 e8          	mov    QWORD PTR [rbp-0x18],rax
+    188b:	48 8b 4d e8          	mov    rcx,QWORD PTR [rbp-0x18]
+    188f:	48 8b 55 e0          	mov    rdx,QWORD PTR [rbp-0x20]
+    1893:	48 8b 75 d0          	mov    rsi,QWORD PTR [rbp-0x30]
+    1897:	48 8b 45 d8          	mov    rax,QWORD PTR [rbp-0x28]
+    189b:	48 89 c7             	mov    rdi,rax
+    189e:	e8 73 00 00 00       	call   1916 <vver_classify_alarm_zone>
+    18a3:	48 89 45 f0          	mov    QWORD PTR [rbp-0x10],rax
+    18a7:	48 83 7d f0 00       	cmp    QWORD PTR [rbp-0x10],0x0
+    18ac:	79 06                	jns    18b4 <evaluate_vver_batch+0x55>
+    18ae:	48 8b 45 f0          	mov    rax,QWORD PTR [rbp-0x10]
+    18b2:	eb 1b                	jmp    18cf <evaluate_vver_batch+0x70>
+    18b4:	48 8b 55 d0          	mov    rdx,QWORD PTR [rbp-0x30]
+    18b8:	48 8b 45 f0          	mov    rax,QWORD PTR [rbp-0x10]
+    18bc:	48 89 d6             	mov    rsi,rdx
+    18bf:	48 89 c7             	mov    rdi,rax
+    18c2:	e8 61 ff ff ff       	call   1828 <compute_weighted_bonus>
+    18c7:	48 89 45 f8          	mov    QWORD PTR [rbp-0x8],rax
+    18cb:	48 8b 45 f8          	mov    rax,QWORD PTR [rbp-0x8]
+    18cf:	c9                   	leave
+    18d0:	c3                   	ret
+
+Disassembly of section .fini:
+
+=== Р6.2: ДИЗАССЕМБЛИРОВАНИЕ evaluate_vver_batch В RELEASE (-O2 -DNDEBUG) ===
+
+vver_diag_release:     file format elf64-x86-64
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .plt.got:
+
+Disassembly of section .text:
+
+0000000000001630 <evaluate_vver_batch>:
+    1630:	f3 0f 1e fa          	endbr64
+    1634:	53                   	push   rbx
+    1635:	48 89 f3             	mov    rbx,rsi
+    1638:	e8 1b 00 00 00       	call   1658 <vver_classify_alarm_zone>
+    163d:	48 83 f8 63          	cmp    rax,0x63
+    1641:	7e 0b                	jle    164e <evaluate_vver_batch+0x1e>
+    1643:	48 8d 14 58          	lea    rdx,[rax+rbx*2]
+    1647:	48 85 db             	test   rbx,rbx
+    164a:	48 0f 4f c2          	cmovg  rax,rdx
+    164e:	5b                   	pop    rbx
+    164f:	c3                   	ret
+
+Disassembly of section .fini:
+
+=== Р6.3: ДИЗАССЕМБЛИРОВАНИЕ vver_classify_alarm_zone (x86-64 asm) ===
+
+vver_diag_debug:     file format elf64-x86-64
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .plt.got:
+
+Disassembly of section .text:
+
+0000000000001916 <vver_classify_alarm_zone>:
+    1916:	55                   	push   rbp
+    1917:	48 89 e5             	mov    rbp,rsp
+    191a:	53                   	push   rbx
+    191b:	48 85 ff             	test   rdi,rdi
+    191e:	74 36                	je     1956 <vver_classify_alarm_zone+0x40>
+    1920:	48 83 fe 00          	cmp    rsi,0x0
+    1924:	7e 30                	jle    1956 <vver_classify_alarm_zone+0x40>
+    1926:	48 31 db             	xor    rbx,rbx
+    1929:	4d 31 c0             	xor    r8,r8
+    192c:	49 39 f0             	cmp    r8,rsi
+    192f:	7d 1f                	jge    1950 <vver_classify_alarm_zone+0x3a>
+    1931:	4e 8b 0c c7          	mov    r9,QWORD PTR [rdi+r8*8]
+    1935:	49 39 c9             	cmp    r9,rcx
+    1938:	7d 07                	jge    1941 <vver_classify_alarm_zone+0x2b>
+    193a:	49 39 d1             	cmp    r9,rdx
+    193d:	7d 08                	jge    1947 <vver_classify_alarm_zone+0x31>
+    193f:	eb 0a                	jmp    194b <vver_classify_alarm_zone+0x35>
+    1941:	48 83 c3 64          	add    rbx,0x64
+    1945:	eb 04                	jmp    194b <vver_classify_alarm_zone+0x35>
+    1947:	48 83 c3 0a          	add    rbx,0xa
+    194b:	49 ff c0             	inc    r8
+    194e:	eb dc                	jmp    192c <vver_classify_alarm_zone+0x16>
+    1950:	48 89 d8             	mov    rax,rbx
+    1953:	5b                   	pop    rbx
+    1954:	5d                   	pop    rbp
+    1955:	c3                   	ret
+    1956:	48 c7 c0 ff ff ff ff 	mov    rax,0xffffffffffffffff
+    195d:	5b                   	pop    rbx
+    195e:	5d                   	pop    rbp
+    195f:	c3                   	ret
+
+Disassembly of section .fini:

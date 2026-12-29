@@ -1,0 +1,4 @@
+vver_diag_debug
+vver_diag_release
+vver_diag_release_dbg
+*.o

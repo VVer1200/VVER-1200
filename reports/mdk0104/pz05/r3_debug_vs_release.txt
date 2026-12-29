@@ -1,0 +1,89 @@
+=== Р3.1: РАЗМЕРЫ БИНАРНЫХ ФАЙЛОВ ===
+-rwxrwxrwx 1 arina arina 54592 Dec 25 10:44 vver_diag_debug
+-rwxrwxrwx 1 arina arina 16400 Dec 25 10:44 vver_diag_release
+-rwxrwxrwx 1 arina arina 26848 Dec 25 10:44 vver_diag_release_dbg
+
+=== Р3.2: ПРОВЕРКА ASSERT (--assert-probe) ===
+$ ./vver_diag_debug --assert-probe
+vver_diag_debug: telemetry_diag.c:75: validate_nominal_margin: Assertion `margin_x10 >= 0 && "Thermal power margin must be non-negative"' failed.
+bash: line 34:   436 Aborted                 (core dumped) ./vver_diag_debug --assert-probe
+DEBUG_EXIT_CODE=134
+
+$ ./vver_diag_release --assert-probe
+ASSERT_PROBE_RETURNED margin=-5
+
+=== Р3.3: ОТЛАДЧИК GDB НА DEBUG (-O0 -g3) ===
+Breakpoint 1 at 0x187b: file telemetry_diag.c, line 64.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, evaluate_vver_batch (samples=0x7fffffffdee0, count=5, warn_limit=1020, crit_limit=1070) at telemetry_diag.c:64
+64	    int64_t effective_warn = warn_limit;
+
+--- DEBUG (-O0 -g3): пошаговое исполнение evaluate_vver_batch ---
+samples = 0x7fffffffdee0
+count = 5
+warn_limit = 1020
+crit_limit = 1070
+65	    int64_t effective_crit = crit_limit;
+66	    int64_t raw_score = vver_classify_alarm_zone(samples, count, effective_warn, effective_crit);
+67	    if (raw_score < 0) {
+70	    int64_t adjusted = compute_weighted_bonus(raw_score, count);
+effective_warn = 1020
+effective_crit = 1070
+raw_score = 120
+adjusted = 140737354001867
+compute_weighted_bonus (base_score=120, count=5) at telemetry_diag.c:50
+50	    int64_t normalized = base_score;
+
+--- DEBUG (-O0 -g3): вход в compute_weighted_bonus (не встроена) ---
+#0  compute_weighted_bonus (base_score=120, count=5) at telemetry_diag.c:50
+#1  0x00005555555558c7 in evaluate_vver_batch (samples=0x7fffffffdee0, count=5, warn_limit=1020, crit_limit=1070) at telemetry_diag.c:70
+#2  0x0000555555555300 in run_asm_check () at main.c:35
+#3  0x000055555555561b in main (argc=2, argv=0x7fffffffe098) at main.c:87
+base_score = 120
+count = 5
+normalized = 140737488347288
+0x00005555555558c7 in evaluate_vver_batch (samples=0x7fffffffdee0, count=5, warn_limit=1020, crit_limit=1070) at telemetry_diag.c:70
+70	    int64_t adjusted = compute_weighted_bonus(raw_score, count);
+Value returned is $1 = 130
+effective_warn = 1020
+effective_crit = 1070
+raw_score = 120
+adjusted = 140737354001867
+
+=== Р3.4: ОТЛАДЧИК GDB НА RELEASE (-O2 -g -DNDEBUG) ===
+Breakpoint 1 at 0x1630: file telemetry_diag.c, line 63.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, evaluate_vver_batch (samples=samples@entry=0x7fffffffdec0, count=count@entry=5, warn_limit=warn_limit@entry=1020, crit_limit=crit_limit@entry=1070) at telemetry_diag.c:63
+63	) {
+
+--- RELEASE (-O2 -g -DNDEBUG): пошаговое исполнение evaluate_vver_batch ---
+samples = 0x7fffffffdec0
+count = 5
+warn_limit = 1020
+crit_limit = 1070
+effective_warn = <optimized out>
+effective_crit = <optimized out>
+raw_score = <optimized out>
+adjusted = <optimized out>
+66	    int64_t raw_score = vver_classify_alarm_zone(samples, count, effective_warn, effective_crit);
+effective_warn = 1020
+effective_crit = 1070
+raw_score = <optimized out>
+adjusted = <optimized out>
+67	    if (raw_score < 0) {
+effective_warn = 1020
+effective_crit = 1070
+raw_score = 120
+adjusted = <optimized out>
+70	    int64_t adjusted = compute_weighted_bonus(raw_score, count);
+#0  evaluate_vver_batch (samples=samples@entry=0x7fffffffdec0, count=count@entry=5, warn_limit=warn_limit@entry=1020, crit_limit=crit_limit@entry=1070) at telemetry_diag.c:70
+#1  0x0000555555555290 in run_asm_check () at main.c:35
+#2  main (argc=<optimized out>, argv=<optimized out>) at main.c:87
+effective_warn = 1020
+effective_crit = 1070
+raw_score = 120
+adjusted = <optimized out>
