@@ -1,0 +1,10 @@
+=== Р2: ПРОВЕРКА ПОСЛЕ ИСПРАВЛЕНИЯ (record_ring_sample: % VVER_RING_CAP) ===
+$ ./vver_diag_debug --stream
+STREAM_CHECK warn=1 crit=3 peak=1150 final_crit_limit=1070
+STATUS=PASS
+EXIT_CODE=0
+
+$ ./vver_diag_release --stream
+STREAM_CHECK warn=1 crit=3 peak=1150 final_crit_limit=1070
+STATUS=PASS
+EXIT_CODE=0

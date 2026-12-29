@@ -1,0 +1,63 @@
+Breakpoint 1 at 0x1916: file vver_alarm_check.s, line 18.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, vver_classify_alarm_zone () at vver_alarm_check.s:18
+18	    push rbp
+
+=== ВЫЗОВ 1 (штатный: count=5, warn=1020, crit=1070) — ВХОД В vver_classify_alarm_zone ===
+rdi            0x7fffffffdee0      140737488346848
+rsi            0x5                 5
+rdx            0x3fc               1020
+rcx            0x42e               1070
+rax            0x7fffffffdee0      140737488346848
+rbx            0x7fffffffe098      140737488347288
+rsp            0x7fffffffde48      0x7fffffffde48
+rbp            0x7fffffffde90      0x7fffffffde90
+rip            0x555555555916      0x555555555916 <vver_classify_alarm_zone>
+0x7fffffffde48:	0x5555555558a3 <evaluate_vver_batch+68>
+0x7fffffffdee0:	980	1015
+0x7fffffffdef0:	1030	1065
+0x7fffffffdf00:	1085
+19	    mov rbp, rsp
+20	    push rbx                    # сохраняем callee-saved регистр rbx (ABI System V AMD64)
+22	    test rdi, rdi               # проверка values == NULL
+#0  vver_classify_alarm_zone () at vver_alarm_check.s:22
+#1  0x00005555555558a3 in evaluate_vver_batch (samples=0x7fffffffdee0, count=5, warn_limit=1020, crit_limit=1070) at telemetry_diag.c:66
+0x00005555555558a3 in evaluate_vver_batch (samples=0x7fffffffdee0, count=5, warn_limit=1020, crit_limit=1070) at telemetry_diag.c:66
+66	    int64_t raw_score = vver_classify_alarm_zone(samples, count, effective_warn, effective_crit);
+
+=== ВЫЗОВ 1 — ПОСЛЕ ВОЗВРАТА (ret) ===
+rax            0x78                120
+rbx            0x7fffffffe098      140737488347288
+rsp            0x7fffffffde50      0x7fffffffde50
+rip            0x5555555558a3      0x5555555558a3 <evaluate_vver_batch+68>
+
+Breakpoint 1, vver_classify_alarm_zone () at vver_alarm_check.s:18
+18	    push rbp
+
+=== ВЫЗОВ 2 (изменённые аргументы: count=6, warn=1020, crit=1050) — ВХОД В vver_classify_alarm_zone ===
+rdi            0x7fffffffdf10      140737488346896
+rsi            0x6                 6
+rdx            0x3fc               1020
+rcx            0x41a               1050
+rax            0x7fffffffdf10      140737488346896
+rbx            0x7fffffffe098      140737488347288
+rsp            0x7fffffffde48      0x7fffffffde48
+rbp            0x7fffffffde90      0x7fffffffde90
+rip            0x555555555916      0x555555555916 <vver_classify_alarm_zone>
+0x7fffffffde48:	0x5555555558a3 <evaluate_vver_batch+68>
+0x7fffffffdf10:	980	1015
+0x7fffffffdf20:	1030	1065
+0x7fffffffdf30:	1085	1050
+19	    mov rbp, rsp
+20	    push rbx                    # сохраняем callee-saved регистр rbx (ABI System V AMD64)
+22	    test rdi, rdi               # проверка values == NULL
+0x00005555555558a3 in evaluate_vver_batch (samples=0x7fffffffdf10, count=6, warn_limit=1020, crit_limit=1050) at telemetry_diag.c:66
+66	    int64_t raw_score = vver_classify_alarm_zone(samples, count, effective_warn, effective_crit);
+
+=== ВЫЗОВ 2 — ПОСЛЕ ВОЗВРАТА (ret) ===
+rax            0x136               310
+rbx            0x7fffffffe098      140737488347288
+rsp            0x7fffffffde50      0x7fffffffde50
+rip            0x5555555558a3      0x5555555558a3 <evaluate_vver_batch+68>

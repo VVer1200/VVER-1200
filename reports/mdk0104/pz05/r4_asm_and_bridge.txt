@@ -1,0 +1,14 @@
+=== Р4.1: ПРОВЕРКА vver_classify_alarm_zone (Debug и Release) ===
+$ ./vver_diag_debug --asm-test
+ASM_CHECK call1=130 call2=322 exact=114 empty=-1 null=-1
+STATUS=PASS
+EXIT_CODE=0
+$ ./vver_diag_release --asm-test
+ASM_CHECK call1=130 call2=322 exact=114 empty=-1 null=-1
+STATUS=PASS
+EXIT_CODE=0
+
+=== Р4.2: МОСТ NODE.JS (ВЕБ-ИНТЕРФЕЙС) -> НАТИВНАЯ УТИЛИТА ===
+Node->Native Bridge input (0.1% Nnom): 980 1015 1030 1065 1085
+Native x86-64 asm response: {count:5,severityScore:130}
+BRIDGE CHECK: PASS
