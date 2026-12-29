@@ -1,23 +1,160 @@
-// Назначение файла: Каталог учебных сценариев с выбором и подробным описанием.
+// Назначение файла: Визуальная библиотека объёмных 3D-симуляций сценариев энергоблока ВВЭР-1200.
 import React, { useState } from 'react';
-import './ScenariosPage.css';
+import StatusBadge from '../components/StatusBadge';
+import ScenarioFaultSimulator, { SCENARIO_MEDIA } from '../components/ScenarioFaultSimulator';
 import UiIcon from '../components/UiIcon';
-const symbols = { rcp: 'pump', pressure: 'gauge', sg: 'activity', grid: 'bolt' };
-const images = ['/assets/main_coolant_pump_shutdown.png', '/assets/primary_circuit_pressure_increase.png', '/assets/steam_generator_water_level_decrease.png', '/assets/generator_disconnection_from_the_power_grid.png'];
-export default function ScenariosPage({ scenarios = [], setPage }) {
-    const [selected, setSelected] = useState(null);
-    const [category, setCategory] = useState('all');
-    const filtered = scenarios.filter(s => category === 'all' || s.category === category);
-    return <div className="ux-page scenario-rebuild">
-   <header className="ux-heading"><div><span className="ux-eyebrow">SCENARIO LIBRARY / 06</span><h2>Библиотека сценариев</h2><p>Откройте карточку, чтобы изучить условия учебного события</p></div><div className="ux-heading-symbol"><UiIcon name="layers" size={34}/></div></header>
-   <div className="scenario-visual-header"><img src="/assets/neon-waves.webp" alt="Неоновая визуализация энергетического потока"/><div><span>VVER-1200 / TRAINING LAB</span><strong>Сценарное моделирование</strong><p>Выбор условий, анализ и запуск учебной сессии</p></div></div>
-   <div className="ux-scenario-filters">{['all', ...new Set(scenarios.map(s => s.category))].map(c => <button type="button" className={category === c ? 'selected' : ''} onClick={() => { setCategory(c); setSelected(null); }} key={c}>{c === 'all' ? 'Все сценарии' : c}</button>)}</div>
-   <div className="scenario-cards-v4">{filtered.map((sc, i) => <article key={sc.id} className={`scenario-card-v4 ${selected === sc.id ? 'open' : ''}`}>
-     <div className="scenario-card-v4-art"><img src={images[scenarios.indexOf(sc) % images.length]} alt="Тематическая иллюстрация сценария"/><span>SCN / {String(scenarios.indexOf(sc) + 1).padStart(2, '0')}</span><UiIcon name={symbols[sc.id] || 'activity'} size={24}/></div>
-     <div className="scenario-card-v4-body"><small>{sc.category} · {sc.level}</small><h3>{sc.title}</h3><p>{sc.description}</p>
-     <button type="button" className="scenario-details-button" aria-expanded={selected === sc.id} onClick={() => setSelected(selected === sc.id ? null : sc.id)}><UiIcon name="eye" size={18}/>{selected === sc.id ? 'Скрыть подробности' : 'Подробнее о сценарии'}</button>
-     {selected === sc.id && <div className="scenario-inline-details"><h4>Паспорт учебного события</h4><dl><div><dt>Система</dt><dd>{sc.category}</dd></div><div><dt>Сложность</dt><dd>{sc.level}</dd></div><div><dt>Описание</dt><dd>{sc.description}</dd></div></dl><p>Событие будет доступно для выбора при создании тренировки. Конкретные действия оператора оцениваются серверной логикой, если она подключена.</p><button type="button" className="ux-primary ux-action-centered" onClick={() => setPage('create')}><UiIcon name="plus" size={18}/> Создать сессию</button></div>}
-     </div></article>)}</div>
- </div>;
-}
 
+export default function ScenariosPage({ scenarios = [], setPage }) {
+  const [category, setCategory] = useState('all');
+  const [selectedId, setSelectedId] = useState(scenarios[0]?.id || null);
+
+  const categories = ['all', ...new Set(scenarios.map((s) => s.category))];
+  const filtered = scenarios.filter((s) => category === 'all' || s.category === category);
+  const activeScenario =
+    filtered.find((s) => s.id === selectedId) || filtered[0] || scenarios[0] || null;
+
+  return (
+    <div className="scenarios-studio">
+      <div className="surface-panel scenarios-filter-bar">
+        <div className="underline-tabs" role="tablist" aria-label="Фильтр сценариев по системе">
+          {categories.map((cat) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={category === cat}
+              key={cat}
+              className={`underline-tab ${category === cat ? 'active' : ''}`}
+              onClick={() => {
+                setCategory(cat);
+                const nextList = scenarios.filter((s) => cat === 'all' || s.category === cat);
+                setSelectedId(nextList[0]?.id || null);
+              }}
+            >
+              <span>{cat === 'all' ? 'Все системы' : cat}</span>
+              <span className="underline-tab-count" aria-hidden="true">
+                {cat === 'all'
+                  ? scenarios.length
+                  : scenarios.filter((s) => s.category === cat).length}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <button type="button" className="btn btn-primary" onClick={() => setPage('create')}>
+          <UiIcon name="plus" size={16} />
+          Перейти к планированию
+        </button>
+      </div>
+
+      {/* Асимметричный master-detail: слева галерея с 3D-превью, справа крупная 3D-лаборатория сценария */}
+      <div className="scenarios-master-layout">
+        <div className="scenarios-index-col" aria-label="Каталог сценариев">
+          {filtered.length > 0 ? (
+            filtered.map((sc) => {
+              const isSelected = activeScenario && activeScenario.id === sc.id;
+              const media = SCENARIO_MEDIA[sc.id] || SCENARIO_MEDIA.rcp;
+              return (
+                <article
+                  key={sc.id}
+                  className={`surface-panel scenario-visual-card ${isSelected ? 'selected' : ''}`}
+                  onClick={() => setSelectedId(sc.id)}
+                >
+                  <div className="scenario-thumb-wrap">
+                    <img src={media.image} alt={sc.short} className="scenario-thumb-img" />
+                  </div>
+                  <div className="scenario-card-body">
+                    <div className="scenario-index-top">
+                      <span className="mono scenario-index-num">{sc.category}</span>
+                      <StatusBadge type={sc.level === 'Сложная' ? 'warning' : 'info'}>
+                        {sc.level}
+                      </StatusBadge>
+                    </div>
+                    <h3>{sc.title}</h3>
+                    <p>{sc.description}</p>
+                    <div className="scenario-index-foot">
+                      <span className="mono">Код: {sc.short}</span>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPage('create');
+                        }}
+                      >
+                        Использовать
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
+          ) : (
+            <div className="empty-state">В выбранной категории сценариев не найдено.</div>
+          )}
+        </div>
+
+        <section
+          className="hud-stage scenario-study-canvas"
+          aria-label="Инженерный паспорт выбранного сценария"
+        >
+          {activeScenario ? (
+            <>
+              <div className="surface-panel-head">
+                <span className="surface-panel-title">
+                  {`SCN-${String(scenarios.indexOf(activeScenario) + 1).padStart(2, '0')}: ${activeScenario.title}`}
+                </span>
+                <span className="scenario-level-text">
+                  Сложность: {activeScenario.level}
+                </span>
+              </div>
+
+              <div className="scenario-study-inner">
+                <p className="scenario-study-objective">
+                  {`Цель испытания: ${activeScenario.description}`}
+                </p>
+
+                <ScenarioFaultSimulator scenarioId={activeScenario.id} />
+
+                <dl className="scenario-spec-strip">
+                  <div>
+                    <dt>Технологический узел</dt>
+                    <dd>{activeScenario.category}</dd>
+                  </div>
+                  <div>
+                    <dt>Обозначение в сводке</dt>
+                    <dd>{activeScenario.short}</dd>
+                  </div>
+                  <div>
+                    <dt>Уровень сложности</dt>
+                    <dd>{activeScenario.level}</dd>
+                  </div>
+                  <div>
+                    <dt>Режимы запуска</dt>
+                    <dd>Тренировка / Экзамен</dd>
+                  </div>
+                </dl>
+
+                <div className="scenario-study-foot">
+                  <p>
+                    Сценарий подключается при создании сессии. Оценка реакций оператора выполняется по
+                    живой телеметрии модели ВВЭР-1200.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-lg"
+                    onClick={() => setPage('create')}
+                  >
+                    <UiIcon name="play" size={16} />
+                    Использовать в новой сессии
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="empty-state">Выберите сценарий в каталоге слева.</div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,18 +1,244 @@
-// Назначение файла: Конструктор учебной сессии с выбором режима и сценария.
+// Назначение файла: Визуальный конфигуратор учебной симуляции с открытой структурой настроек, единой шкалой сложности и спецификацией.
 import React, { useState } from 'react';
-import './CreateTrainingPage.css';
+import StatusBadge from '../components/StatusBadge';
+import SessionTimelinePreview from '../components/SessionTimelinePreview';
+import { SCENARIO_MEDIA } from '../components/ScenarioFaultSimulator';
 import UiIcon from '../components/UiIcon';
-export default function CreateTrainingPage({ scenarios = [], onStart }) {
-    const [mode, setMode] = useState('Тренировка'), [difficulty, setDifficulty] = useState('Средняя'), [scenarioId, setScenarioId] = useState(scenarios[0]?.id || 'rcp');
-    const [plannedDate, setPlannedDate] = useState(() => new Date().toISOString().slice(0, 10)), [plannedTime, setPlannedTime] = useState('14:00');
-    const scenario = scenarios.find(s => s.id === scenarioId) || scenarios[0];
-    return <div className="ux-page">
- <header className="ux-heading"><div><span className="ux-eyebrow">SESSION BUILDER / 01</span><h2>Конструктор учебной сессии</h2><p>Настройте параметры и выберите испытание для оператора</p></div><div className="ux-heading-symbol"><UiIcon name="shield" size={34}/></div></header>
- <div className="ux-builder-grid"><div className="ux-builder-main">
- <section className="ux-surface"><div className="ux-section-head"><span className="ux-step">01</span><div><h3>Режим проведения</h3><p>Определяет формат учебного занятия</p></div></div><div className="ux-mode-grid">{[['Тренировка', 'activity', 'С подсказками и вмешательством инструктора'], ['Экзамен', 'shield', 'Фиксация действий без подсказок']].map(([m, icon, desc]) => <button key={m} className={`ux-mode ${mode === m ? 'selected' : ''}`} onClick={() => setMode(m)}><UiIcon name={icon} size={25}/><strong>{m}</strong><span>{desc}</span><span className="ux-select-indicator"><UiIcon name="check" size={14}/></span></button>)}</div></section>
- <section className="ux-surface"><div className="ux-section-head"><span className="ux-step">02</span><div><h3>Сложность испытания</h3><p>Выберите уровень подготовки оператора</p></div></div><div className="ux-difficulty">{['Начальная', 'Средняя', 'Сложная', 'Экспертная'].map((d, i) => <button key={d} className={difficulty === d ? 'selected' : ''} onClick={() => setDifficulty(d)}><span className="ux-difficulty-bars">{[0, 1, 2, 3].map(j => <i key={j} className={j <= i ? 'lit' : ''}/>)}</span>{d}</button>)}</div></section>
- <section className="ux-surface"><div className="ux-section-head"><span className="ux-step">03</span><div><h3>Сценарий тренировки</h3><p>Нажмите на сценарий, чтобы увидеть его паспорт справа</p></div></div><div className="ux-scenario-choices">{scenarios.map((sc, i) => <button key={sc.id} className={scenarioId === sc.id ? 'selected' : ''} onClick={() => setScenarioId(sc.id)}><span className="ux-scenario-index">{String(i + 1).padStart(2, '0')}</span><span><strong>{sc.short || sc.title}</strong><small>{sc.category}</small></span><UiIcon name="chevron" size={17}/></button>)}</div></section>
- <section className="ux-surface ux-schedule"><div className="ux-section-head"><span className="ux-step">04</span><div><h3>Планирование</h3><p>Параметры начала учебной сессии</p></div></div><div className="ux-fields"><label>Дата<input type="date" value={plannedDate} onChange={e => setPlannedDate(e.target.value)}/></label><label>Время<input type="time" value={plannedTime} onChange={e => setPlannedTime(e.target.value)}/></label></div></section>
- </div><aside className="ux-builder-aside"><div className="ux-passport"><div className="ux-passport-art"><img src="/assets/reactor-hologram.webp" alt="Голографическая визуализация реактора"/><span>SCENARIO / {scenario?.id?.toUpperCase()}</span></div><div className="ux-passport-content"><span className="ux-eyebrow">ПАСПОРТ СЦЕНАРИЯ</span><h3>{scenario?.title || 'Сценарий не выбран'}</h3><p>{scenario?.description}</p><div className="ux-passport-row"><span>Категория</span><strong>{scenario?.category}</strong></div><div className="ux-passport-row"><span>Сложность сценария</span><strong>{scenario?.level}</strong></div><div className="ux-passport-row"><span>Режим</span><strong>{mode}</strong></div></div></div><div className="ux-launch"><div className="ux-operator-line"><UiIcon name="info" size={18}/><span>Подключение оператора проверяется в мониторинге; эта форма не подтверждает наличие связи с Unity.</span></div><button className="ux-primary ux-action-centered" onClick={() => onStart({ mode, operatorId: 1, difficulty, scenarioId, plannedDate, plannedTime })}><UiIcon name="play" size={19}/> Запустить {mode.toLowerCase()}</button></div></aside></div></div>;
-}
 
+const MODES = [
+  {
+    id: 'Тренировка',
+    icon: 'activity',
+    desc: 'Обучающий режим с поэтапными вмешательствами и разбором действий'
+  },
+  {
+    id: 'Экзамен',
+    icon: 'shield',
+    desc: 'Контрольная аттестация действий оператора без подсказок инструктора'
+  }
+];
+
+const DIFFICULTIES = [
+  { id: 'Начальная', hint: 'Базовая скорость развития' },
+  { id: 'Средняя', hint: 'Штатный регламент БЩУ' },
+  { id: 'Сложная', hint: 'Сокращённое окно реакции' },
+  { id: 'Экспертная', hint: 'Максимальная нагрузка смены' }
+];
+
+export default function CreateTrainingPage({ scenarios = [], onStart }) {
+  const [mode, setMode] = useState('Тренировка');
+  const [difficulty, setDifficulty] = useState('Средняя');
+  const [scenarioId, setScenarioId] = useState(scenarios[0]?.id || 'rcp');
+  const [plannedDate, setPlannedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [plannedTime, setPlannedTime] = useState('14:00');
+
+  const scenario = scenarios.find((s) => s.id === scenarioId) || scenarios[0];
+  const media = SCENARIO_MEDIA[scenario?.id] || SCENARIO_MEDIA.rcp;
+  const diffIdx = Math.max(0, DIFFICULTIES.findIndex((d) => d.id === difficulty));
+  const diffFillPct = (diffIdx / (DIFFICULTIES.length - 1)) * 100;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (typeof onStart === 'function') {
+      onStart({ mode, operatorId: 1, difficulty, scenarioId, plannedDate, plannedTime });
+    }
+  };
+
+  return (
+    <form className="configurator-split" onSubmit={handleSubmit}>
+      {/* Левая рабочая область: единая спокойная поверхность с открытыми секциями и разделителями */}
+      <div className="surface-panel config-left-studio">
+        <div className="surface-panel-head">
+          <h2 className="surface-panel-title">Параметры учебной сессии</h2>
+          {mode === 'Экзамен' && <StatusBadge type="warning">ЭКЗАМЕНАЦИОННЫЙ РЕЖИМ</StatusBadge>}
+        </div>
+
+        <div className="config-sections-flow">
+          {/* 01. Режим проведения */}
+          <section className="config-section">
+            <div className="config-section-head">
+              <h3>Режим проведения</h3>
+            </div>
+            <div className="mode-switch-grid">
+              {MODES.map((m) => (
+                <button
+                  type="button"
+                  key={m.id}
+                  className={`mode-tile ${mode === m.id ? 'selected active' : ''}`}
+                  onClick={() => setMode(m.id)}
+                  aria-pressed={mode === m.id}
+                >
+                  <div className="mode-tile-top">
+                    <span>{m.id}</span>
+                    <UiIcon name={m.icon} size={18} />
+                  </div>
+                  <p>{m.desc}</p>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* 02. Единая интерактивная шкала сложности */}
+          <section className="config-section">
+            <div className="config-section-head">
+              <h3>Уровень сложности</h3>
+              <span>{DIFFICULTIES[diffIdx]?.hint}</span>
+            </div>
+
+            <div className="unified-diff-scale" role="radiogroup" aria-label="Уровень сложности">
+              <div className="unified-diff-track" aria-hidden="true">
+                <span className="unified-diff-fill" style={{ width: `${diffFillPct}%` }} />
+              </div>
+              <div className="unified-diff-stops">
+                {DIFFICULTIES.map((level, idx) => {
+                  const isActive = difficulty === level.id;
+                  const isReached = idx <= diffIdx;
+                  return (
+                    <button
+                      type="button"
+                      key={level.id}
+                      className={`unified-diff-stop ${isActive ? 'selected' : ''} ${isReached ? 'reached' : ''}`}
+                      onClick={() => setDifficulty(level.id)}
+                      aria-pressed={isActive}
+                    >
+                      <span className="unified-diff-node" aria-hidden="true" />
+                      <span className="unified-diff-label">{level.id}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* 03. Выбор сценария (инженерный реестр с полным, необрезанным кадром оборудования) */}
+          <section className="config-section" aria-label="Выбор учебного сценария">
+            <div className="config-section-head">
+              <h3>Учебный сценарий</h3>
+            </div>
+
+            <div className="config-scn-list">
+              {scenarios.map((sc, idx) => {
+                const scMedia = SCENARIO_MEDIA[sc.id] || SCENARIO_MEDIA.rcp;
+                const isSelected = scenarioId === sc.id;
+                return (
+                  <button
+                    type="button"
+                    key={sc.id}
+                    className={`config-scn-row ${isSelected ? 'selected' : ''}`}
+                    onClick={() => setScenarioId(sc.id)}
+                    aria-pressed={isSelected}
+                  >
+                    <div className="config-scn-frame">
+                      <img src={scMedia.image} alt={sc.short} />
+                    </div>
+                    <div className="config-scn-info">
+                      <div className="config-scn-meta">
+                        <span className="mono config-scn-idx">0{idx + 1}</span>
+                        <span className="config-scn-cat">{sc.category}</span>
+                      </div>
+                      <strong>{sc.title}</strong>
+                    </div>
+                    <StatusBadge type={sc.level === 'Сложная' ? 'warning' : 'info'}>
+                      {sc.level}
+                    </StatusBadge>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 04. Дата и время начала */}
+          <section className="config-section">
+            <div className="config-section-head">
+              <h3>Дата и время начала</h3>
+            </div>
+            <div className="schedule-fields">
+              <div className="field-group">
+                <label className="field-label" htmlFor="session-date">
+                  Дата проведения
+                </label>
+                <input
+                  id="session-date"
+                  type="date"
+                  className="input"
+                  value={plannedDate}
+                  onChange={(e) => setPlannedDate(e.target.value)}
+                />
+              </div>
+              <div className="field-group">
+                <label className="field-label" htmlFor="session-time">
+                  Время начала
+                </label>
+                <input
+                  id="session-time"
+                  type="time"
+                  className="input"
+                  value={plannedTime}
+                  onChange={(e) => setPlannedTime(e.target.value)}
+                />
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* Правая рабочая область: интерактивная спецификация с чистым необрезанным изображением без наложения текста */}
+      <aside className="configurator-blueprint">
+        <div className="surface-panel blueprint-sheet">
+          <div className="blueprint-visual-stage" key={scenario?.id}>
+            <img src={media.image} alt={media.unitName} className="blueprint-clean-img" />
+          </div>
+
+          <div className="blueprint-body">
+            <div className="blueprint-title-block">
+              <div className="blueprint-title-meta">
+                <span>{scenario?.category || 'ВВЭР-1200'}</span>
+                <StatusBadge type={scenario?.level === 'Сложная' ? 'warning' : 'info'}>
+                  {scenario?.level || 'Средняя'}
+                </StatusBadge>
+              </div>
+              <h3>{scenario?.title || 'Сценарий не выбран'}</h3>
+              <p>{scenario?.description}</p>
+            </div>
+
+            <SessionTimelinePreview mode={mode} difficulty={difficulty} scenarioId={scenario?.id} />
+
+            <dl className="blueprint-kv-grid">
+              <div>
+                <dt>Режим</dt>
+                <dd>{mode}</dd>
+              </div>
+              <div>
+                <dt>Сложность</dt>
+                <dd>{difficulty}</dd>
+              </div>
+              <div>
+                <dt>Дата и время</dt>
+                <dd className="mono">
+                  {plannedDate} · {plannedTime}
+                </dd>
+              </div>
+              <div>
+                <dt>Узел модели</dt>
+                <dd>{scenario?.short || '—'}</dd>
+              </div>
+            </dl>
+
+            <div className="spec-note">
+              <UiIcon name="info" size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
+              <span>
+                Подключение к серверу модели и живая телеметрия проверяются после запуска на экране
+                мониторинга.
+              </span>
+            </div>
+
+            <button type="submit" className="btn btn-primary btn-lg btn-wide">
+              <UiIcon name="play" size={16} />
+              Запустить: {mode}
+            </button>
+          </div>
+        </div>
+      </aside>
+    </form>
+  );
+}
